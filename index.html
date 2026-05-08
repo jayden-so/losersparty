@@ -1,0 +1,251 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REMINISCENT</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #050505;
+      --fg: #e8e8e8;
+      --accent: #e8e8e8;
+      --dim: #444;
+      --red: #888;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: 'Share Tech Mono', monospace;
+      cursor: none;
+      overflow: hidden;
+    }
+
+    #cursor {
+      position: fixed;
+      width: 12px; height: 12px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.08s ease, width 0.15s ease, height 0.15s ease;
+      mix-blend-mode: difference;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(0,0,0,0.18) 2px,
+        rgba(0,0,0,0.18) 4px
+      );
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 99;
+      opacity: 0.4;
+    }
+
+    #gate {
+      position: fixed; inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      background: var(--bg);
+      transition: opacity 0.8s ease;
+    }
+
+    #gate.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .gate-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.3em;
+      color: var(--dim);
+      margin-bottom: 20px;
+      animation: blink 2s step-end infinite;
+    }
+
+    .gate-btn {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(24px, 4vw, 42px);
+      letter-spacing: 0.15em;
+      color: var(--fg);
+      background: none;
+      border: none;
+      cursor: none;
+      position: relative;
+      transition: color 0.2s;
+    }
+
+    .gate-btn::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transition: transform 0.3s ease;
+      transform-origin: left;
+    }
+
+    .gate-btn:hover { color: var(--accent); }
+    .gate-btn:hover::after { transform: scaleX(1); }
+
+    #main {
+      position: fixed; inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 1s ease 0.3s;
+      pointer-events: none;
+    }
+
+    #main.visible {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .site-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(60px, 14vw, 160px);
+      letter-spacing: 0.08em;
+      line-height: 1;
+      text-align: center;
+      position: relative;
+    }
+
+    .site-title .glitch {
+      position: relative;
+      display: inline-block;
+    }
+
+    .site-title .glitch::before,
+    .site-title .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+    }
+
+    .site-title .glitch::before {
+      color: var(--red);
+      clip-path: polygon(0 20%, 100% 20%, 100% 40%, 0 40%);
+      animation: glitch1 4s infinite;
+      opacity: 0.8;
+    }
+
+    .site-title .glitch::after {
+      color: var(--accent);
+      clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%);
+      animation: glitch2 4s infinite;
+      opacity: 0.8;
+    }
+
+    .tagline {
+      font-size: 11px;
+      letter-spacing: 0.4em;
+      color: var(--dim);
+      margin-top: 16px;
+      text-transform: uppercase;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    @keyframes glitch1 {
+      0%, 90%, 100% { transform: translate(0); }
+      92% { transform: translate(-3px, 1px); }
+      94% { transform: translate(3px, -1px); }
+      96% { transform: translate(-2px, 0); }
+    }
+
+    @keyframes glitch2 {
+      0%, 88%, 100% { transform: translate(0); }
+      90% { transform: translate(3px, 2px); }
+      93% { transform: translate(-3px, -1px); }
+      96% { transform: translate(2px, 0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-up {
+      opacity: 0;
+      animation: fadeUp 0.7s ease forwards;
+    }
+
+    .fade-up:nth-child(1) { animation-delay: 0.1s; }
+    .fade-up:nth-child(2) { animation-delay: 0.3s; }
+  </style>
+</head>
+<body>
+
+<div id="cursor"></div>
+
+<div id="gate">
+  <div class="gate-label">▸ CLICK TO PROCEED</div>
+  <button class="gate-btn" onclick="enter()">ENTER</button>
+</div>
+
+<div id="main">
+  <div class="site-title fade-up">
+    <span class="glitch" data-text="REMINISCENT">REMINISCENT</span>
+  </div>
+  <div class="tagline fade-up">MAY GOD BE WITH US ALL</div>
+</div>
+
+<script>
+  const cursor = document.getElementById('cursor');
+
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top  = e.clientY + 'px';
+  });
+
+  document.addEventListener('mousedown', () => {
+    cursor.style.width = '20px';
+    cursor.style.height = '20px';
+  });
+
+  document.addEventListener('mouseup', () => {
+    cursor.style.width = '12px';
+    cursor.style.height = '12px';
+  });
+
+  function enter() {
+    document.getElementById('gate').classList.add('hidden');
+    setTimeout(() => {
+      document.getElementById('main').classList.add('visible');
+    }, 300);
+  }
+</script>
+</body>
+</html>
+```

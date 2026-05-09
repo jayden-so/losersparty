@@ -85,14 +85,20 @@ function populateCustomize(data) {
   
   // Glow settings
   if (data.glowSettings) {
-    if (!data.glowSettings.username) document.getElementById('glowUsername').classList.remove('active');
-    if (!data.glowSettings.socials) document.getElementById('glowSocials').classList.remove('active');
+    if (data.glowSettings.username) document.getElementById('glowUsername').classList.add('active');
+    else document.getElementById('glowUsername').classList.remove('active');
+    
+    if (data.glowSettings.socials) document.getElementById('glowSocials').classList.add('active');
+    else document.getElementById('glowSocials').classList.remove('active');
+    
     if (data.glowSettings.badges) document.getElementById('glowBadges').classList.add('active');
+    else document.getElementById('glowBadges').classList.remove('active');
   }
   
   // Show uploaded assets previews
   if (data.backgroundImage) {
-    showUploadPreview('bgPreview', data.backgroundImage, 'image');
+    const isVideo = data.backgroundImage.endsWith('.mp4') || data.backgroundImage.endsWith('.webm');
+    showUploadPreview('bgPreview', data.backgroundImage, isVideo ? 'video' : 'image');
   }
   if (data.avatar) {
     showUploadPreview('avatarPreview', data.avatar, 'image');
@@ -126,13 +132,17 @@ async function uploadFile(event, previewId, field) {
     const data = await res.json();
     if (res.ok) {
       profileData[field] = data.url;
-      const type = file.type.startsWith('audio') ? 'audio' : 'image';
+      let type = 'image';
+      if (file.type.startsWith('audio')) type = 'audio';
+      else if (file.type.startsWith('video')) type = 'video';
+      
       showUploadPreview(previewId, data.url, type);
       showToast('File uploaded!', 'success');
     } else {
       showToast(data.error || 'Upload failed', 'error');
     }
   } catch (err) {
+    console.error(err);
     showToast('Upload failed', 'error');
   }
 }
@@ -143,7 +153,9 @@ function showUploadPreview(previewId, url, type) {
   
   if (type === 'image') {
     preview.innerHTML = `<img src="${url}" alt="Preview">`;
-  } else {
+  } else if (type === 'video') {
+    preview.innerHTML = `<video src="${url}" muted autoplay loop style="width:100%; height:100%; object-fit:cover; border-radius:8px;"></video>`;
+  } else if (type === 'audio') {
     preview.innerHTML = `<div class="audio-indicator"><i class="fas fa-music"></i> Audio uploaded</div>`;
   }
   preview.classList.add('active');
@@ -160,15 +172,15 @@ const colorPairs = [
 ];
 
 colorPairs.forEach(([picker, hex]) => {
-  document.getElementById(picker).addEventListener('input', (e) => {
-    document.getElementById(hex).value = e.target.value;
-  });
-  document.getElementById(hex).addEventListener('input', (e) => {
-    const val = e.target.value;
-    if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
-      document.getElementById(picker).value = val;
-    }
-  });
+  const p = document.getElementById(picker);
+  const h = document.getElementById(hex);
+  if (p && h) {
+    p.addEventListener('input', (e) => { h.value = e.target.value; });
+    h.addEventListener('input', (e) => {
+      const val = e.target.value;
+      if (/^#[0-9A-Fa-f]{6}$/.test(val)) { p.value = val; }
+    });
+  }
 });
 
 // ============ GLOW TOGGLES ============
@@ -181,9 +193,11 @@ let gradientEnabled = true;
 function toggleProfileGradient() {
   gradientEnabled = !gradientEnabled;
   const btn = document.getElementById('disableGradientBtn');
-  btn.textContent = gradientEnabled ? 'Disable Profile Gradient' : 'Enable Profile Gradient';
-  btn.classList.toggle('btn-primary');
-  btn.classList.toggle('btn-secondary');
+  if (btn) {
+    btn.textContent = gradientEnabled ? 'Disable Profile Gradient' : 'Enable Profile Gradient';
+    btn.classList.toggle('btn-primary');
+    btn.classList.toggle('btn-secondary');
+  }
 }
 
 // ============ SAVE ALL ============

@@ -1,1 +1,66 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Reminiscent Premium</title><link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/dashboard.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"></head><body style="background:#050505;color:white;font-family:Inter,sans-serif"><div class="main-content" style="margin-left:0;max-width:1200px;padding:40px;margin:auto"><h1>Profile Customization</h1><div class="stats-card"><div class="overview-grid"><div class="overview-card"><div class="overview-label">Profile Layout</div><div class="overview-value">Modern</div></div><div class="overview-card"><div class="overview-label">Profile Animation</div><div class="overview-value">Fade</div></div></div></div><h1 style="margin-top:30px">Special Customization</h1><div class="stats-card"><div class="overview-grid"><div class="overview-card"><div class="overview-label">Cursor Effects</div><div class="overview-value">None</div></div><div class="overview-card"><div class="overview-label">Cursor Effect Color</div><div class="overview-value">#d13535</div></div></div></div></div></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Premium - Reminiscent</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <a href="/">
+        <div class="brand-icon">✦</div>
+        <span>reminiscent</span>
+      </a>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="/dashboard" class="nav-item"><i class="fas fa-user"></i><span>Account</span></a>
+      <a href="/customize" class="nav-item"><i class="fas fa-paint-brush"></i><span>Customize</span></a>
+      <a href="/links" class="nav-item"><i class="fas fa-link"></i><span>Links</span></a>
+      <a href="/premium" class="nav-item active"><i class="fas fa-crown"></i><span>Premium</span></a>
+      <a href="/icons" class="nav-item"><i class="fas fa-images"></i><span>Badges</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar" id="sidebarAvatar">👤</div>
+        <div class="sidebar-user-info">
+          <span class="sidebar-user-name" id="sidebarUsername">username</span>
+          <span class="sidebar-user-uid" id="sidebarUid">UID 000000</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <main class="main-content">
+    <section class="content-section">
+      <h2 class="section-heading">Premium Features</h2>
+      <div class="overview-grid">
+        <div class="overview-card">
+          <div class="overview-card-header"><span class="overview-label">Custom Effects</span><i class="fas fa-magic"></i></div>
+          <div class="overview-value">Unlocked</div>
+          <div class="overview-sub">Cursor trails & sparkles</div>
+        </div>
+        <div class="overview-card">
+          <div class="overview-card-header"><span class="overview-label">Premium Fonts</span><i class="fas fa-font"></i></div>
+          <div class="overview-value">50+ Fonts</div>
+          <div class="overview-sub">Exclusive typography</div>
+        </div>
+      </div>
+      <div class="stats-card" style="margin-top: 32px;">
+        <h3>Purchase Premium</h3>
+        <p style="color: var(--text-secondary); margin: 16px 0;">Get lifetime access to all premium features for only 5.00€.</p>
+        <button class="btn btn-primary">Upgrade to Premium</button>
+      </div>
+    </section>
+  </main>
+  <script src="/js/auth.js"></script>
+  <script>
+    if (!requireAuth()) window.location.href = '/login';
+    const user = getCurrentUser();
+    document.getElementById('sidebarUsername').textContent = user.username;
+    document.getElementById('sidebarUid').textContent = 'UID ' + (user.id ? user.id.slice(0,6) : '000000');
+  </script>
+</body>
+</html>

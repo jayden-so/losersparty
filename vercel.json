@@ -1,24 +1,15 @@
 {
   "version": 2,
   "builds": [
-    { "src": "serve.js", "use": "@vercel/node" },
+    { "src": "api/server.js", "use": "@vercel/node" },
     { "src": "public/**", "use": "@vercel/static" }
   ],
   "routes": [
-    /* Send ALL API calls to the server */
-    { "src": "/api/(.*)", "dest": "/serve.js" },
-    
-    /* Static Pages */
-    { "src": "/admin", "dest": "/public/admin.html" },
-    { "src": "/login", "dest": "/public/login.html" },
-    { "src": "/signup", "dest": "/public/signup.html" },
-    { "src": "/dashboard", "dest": "/public/dashboard.html" },
-    { "src": "/customize", "dest": "/public/customize.html" },
-    { "src": "/links", "dest": "/public/links.html" },
-    { "src": "/", "dest": "/public/index.html" },
-
-    /* Everything else is a profile */
-    { "src": "/([^/.]+)", "dest": "/public/profile.html" },
-    { "src": "/(.*)", "dest": "/serve.js" }
+    { "src": "/api/(.*)", "dest": "api/server.js" },
+    { "src": "/uploads/(.*)", "dest": "api/server.js" },
+    { "src": "/(.*\\.html)", "dest": "public/$1" },
+    { "src": "/css/(.*)", "dest": "public/css/$1" },
+    { "src": "/js/(.*)", "dest": "public/js/$1" },
+    { "src": "/", "dest": "public/index.html" }
   ]
 }

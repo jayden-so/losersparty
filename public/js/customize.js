@@ -46,8 +46,10 @@ function populateCustomize(data) {
   const colors = ['accentColor', 'primaryColor', 'textColor', 'secondaryColor', 'backgroundColor', 'iconColor'];
   colors.forEach(c => {
     if (data[c]) {
-      document.getElementById(c).value = data[c];
-      document.getElementById(c + 'Hex').value = data[c];
+      const el = document.getElementById(c);
+      const hex = document.getElementById(c + 'Hex');
+      if (el) el.value = data[c];
+      if (hex) hex.value = data[c];
     }
   });
   
@@ -80,7 +82,7 @@ function populateCustomize(data) {
   
   // Show uploaded assets previews
   if (data.backgroundImage) {
-    const isVideo = data.backgroundImage.endsWith('.mp4') || data.backgroundImage.endsWith('.webm');
+    const isVideo = data.backgroundImage.endsWith('.mp4') || data.backgroundImage.endsWith('.webm') || data.backgroundImage.includes('video');
     showUploadPreview('bgPreview', data.backgroundImage, isVideo ? 'video' : 'image');
   }
   if (data.avatar) showUploadPreview('avatarPreview', data.avatar, 'image');
@@ -101,29 +103,51 @@ async function uploadFile(event, previewId, field) {
   const file = event.target.files[0];
   if (!file) return;
   
-  const formData = new FormData();
-  formData.append('file', file);
-  
+  // Max size check (5MB for safety)
+  if (file.size > 5 * 1024 * 1024) {
+    showToast('File too large (Max 5MB)', 'error');
+    return;
+  }
+
   try {
     showToast('Uploading...', 'info');
-    const res = await fetch('/api/upload', {
-      method: 'POST',
-      headers: { 'Authorization': `Bearer ${getToken()}` },
-      body: formData
-    });
     
-    const data = await res.json();
-    if (res.ok) {
-      profileData[field] = data.url;
-      let type = 'image';
-      if (file.type.startsWith('audio')) type = 'audio';
-      else if (file.type.startsWith('video')) type = 'video';
-      
-      showUploadPreview(previewId, data.url, type);
-      showToast('File uploaded!', 'success');
-    } else {
-      showToast(data.error || 'Upload failed', 'error');
-    }
+    // We'll use Base64 upload as it's more reliable across different server environments
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const res = await fetch('/api/upload', {
+          method: 'POST',
+          headers: { 
+            'Authorization': `Bearer ${getToken()}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            file: reader.result,
+            name: file.name,
+            type: file.type
+          })
+        });
+        
+        const data = await res.json();
+        if (res.ok) {
+          profileData[field] = data.url;
+          let type = 'image';
+          if (file.type.startsWith('audio')) type = 'audio';
+          else if (file.type.startsWith('video')) type = 'video';
+          
+          showUploadPreview(previewId, data.url, type);
+          showToast('File uploaded!', 'success');
+        } else {
+          showToast(data.error || 'Upload failed', 'error');
+        }
+      } catch (err) {
+        showToast('Connection error', 'error');
+      }
+    };
+    reader.onerror = () => showToast('File read error', 'error');
+    reader.readAsDataURL(file);
+    
   } catch (err) {
     showToast('Upload failed', 'error');
   }

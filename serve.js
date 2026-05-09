@@ -55,26 +55,39 @@ function signToken(username) {
 function verifyToken(token) {
   try {
     const secret = getSecret();
-    const decoded = Buffer.from(token, "base64url").toString();
-    const parts = decoded.split(":");
-    if (parts.length < 3) return null;
-    const sig = parts.pop();
-    const payload = parts.join(":");
-    const [username, ts] = payload.split(":");
+    const clean = (token || "").trim();
+    if (!clean) return null;
+    const decoded = Buffer.from(clean, "base64url").toString("utf8");
+    // Format: username:timestamp_ms:hmac_hex
+    const lastColon = decoded.lastIndexOf(":");
+    if (lastColon === -1) return null;
+    const sig = decoded.slice(lastColon + 1);
+    const payload = decoded.slice(0, lastColon);
+    const secondLastColon = payload.lastIndexOf(":");
+    if (secondLastColon === -1) return null;
+    const username = payload.slice(0, secondLastColon);
+    const ts = payload.slice(secondLastColon + 1);
+    if (!username || !ts || !sig) return null;
     const expected = crypto.createHmac("sha256", secret).update(payload).digest("hex");
     if (sig.length !== expected.length) return null;
     if (!crypto.timingSafeEqual(Buffer.from(sig, "hex"), Buffer.from(expected, "hex"))) return null;
     if (Date.now() - parseInt(ts, 10) > TOKEN_TTL) return null;
     return username.toLowerCase();
-  } catch { return null; }
+  } catch (e) {
+    console.error("[verifyToken error]", e.message);
+    return null;
+  }
 }
 
 // ── Auth middleware ───────────────────────────────────────────────────────────
 function requireAuth(req, res, next) {
   const h = req.headers.authorization || "";
-  const token = h.startsWith("Bearer ") ? h.slice(7) : null;
+  const token = h.startsWith("Bearer ") ? h.slice(7).trim() : null;
   const username = token ? verifyToken(token) : null;
-  if (!username) return res.status(401).json({ error: "Unauthorized" });
+  if (!username) {
+    console.warn("[401] path:", req.path, "| token present:", !!token);
+    return res.status(401).json({ error: "Unauthorized" });
+  }
   req.username = username;
   next();
 }

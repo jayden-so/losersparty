@@ -1,0 +1,389 @@
+/* =========================================================
+   LANDING PAGE — guns.lol-inspired dark aesthetic
+   ========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+/* ── Reset for landing ── */
+.landing-body {
+  overflow-x: hidden;
+  background: #080808;
+  font-family: 'Inter', -apple-system, sans-serif;
+}
+
+/* ── Animated background ── */
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 0%, black 40%, transparent 100%);
+  pointer-events: none;
+}
+
+.bg-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(120px);
+  pointer-events: none;
+  z-index: 0;
+  animation: orbFloat 8s ease-in-out infinite alternate;
+}
+
+.bg-orb-1 {
+  width: 700px;
+  height: 700px;
+  top: -200px;
+  left: -100px;
+  background: radial-gradient(circle, rgba(245,158,11,.10) 0%, transparent 70%);
+}
+
+.bg-orb-2 {
+  width: 500px;
+  height: 500px;
+  top: 60%;
+  right: -100px;
+  background: radial-gradient(circle, rgba(245,158,11,.07) 0%, transparent 70%);
+  animation-delay: -4s;
+}
+
+@keyframes orbFloat {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(20px, 30px) scale(1.05); }
+}
+
+/* ── Navbar ── */
+.land-nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 48px;
+  background: rgba(8,8,8,.7);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+
+.land-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .95rem;
+  font-weight: 700;
+  color: #f0f0f0;
+  text-decoration: none;
+  letter-spacing: -.01em;
+  transition: color .2s;
+}
+.land-brand:hover { color: #f59e0b; }
+
+.land-brand-icon {
+  color: #f59e0b;
+  font-size: 1rem;
+}
+
+.land-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.land-nav-links a {
+  font-size: .82rem;
+  font-weight: 500;
+  color: rgba(255,255,255,.5);
+  text-decoration: none;
+  transition: color .2s;
+}
+.land-nav-links a:hover { color: #f0f0f0; }
+
+.land-nav-cta {
+  padding: 7px 16px;
+  background: #f59e0b !important;
+  color: #000 !important;
+  border-radius: 8px;
+  font-weight: 700 !important;
+  transition: background .15s, transform .15s !important;
+}
+.land-nav-cta:hover {
+  background: #d97706 !important;
+  transform: translateY(-1px);
+}
+
+/* ── Hero ── */
+.land-hero {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 120px 24px 80px;
+  gap: 0;
+}
+
+.land-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 16px;
+  background: rgba(245,158,11,.08);
+  border: 1px solid rgba(245,158,11,.25);
+  border-radius: 100px;
+  font-size: .75rem;
+  font-weight: 600;
+  color: #f59e0b;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  margin-bottom: 28px;
+}
+
+.land-h1 {
+  font-size: clamp(3rem, 8vw, 5.5rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -.03em;
+  color: #f0f0f0;
+  margin-bottom: 20px;
+}
+
+.land-gradient-text {
+  background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 40%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.land-sub {
+  max-width: 480px;
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: rgba(255,255,255,.45);
+  margin-bottom: 40px;
+  font-weight: 400;
+}
+
+/* ── Claim bar ── */
+.land-claim-wrap {
+  margin-bottom: 28px;
+}
+
+.land-claim-bar {
+  display: flex;
+  align-items: stretch;
+  max-width: 440px;
+  margin: 0 auto 10px;
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: border-color .2s;
+}
+.land-claim-bar:focus-within {
+  border-color: rgba(245,158,11,.5);
+  box-shadow: 0 0 0 3px rgba(245,158,11,.08);
+}
+
+.land-claim-prefix {
+  padding: 13px 12px 13px 16px;
+  font-size: .85rem;
+  color: rgba(255,255,255,.35);
+  font-weight: 500;
+  white-space: nowrap;
+  border-right: 1px solid rgba(255,255,255,.07);
+  background: rgba(255,255,255,.02);
+  display: flex;
+  align-items: center;
+}
+
+.land-claim-input {
+  flex: 1;
+  padding: 13px 12px;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #f0f0f0;
+  font-size: .88rem;
+  font-family: inherit;
+  font-weight: 500;
+  min-width: 0;
+}
+.land-claim-input::placeholder { color: rgba(255,255,255,.2); }
+
+.land-claim-btn {
+  padding: 13px 20px;
+  background: #f59e0b;
+  border: none;
+  color: #000;
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background .15s;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.land-claim-btn:hover { background: #d97706; }
+.land-claim-btn i { font-size: .72rem; }
+
+.land-claim-hint {
+  font-size: .73rem;
+  color: rgba(255,255,255,.25);
+  text-align: center;
+}
+
+/* ── CTA buttons ── */
+.land-ctas {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.land-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 26px;
+  background: #f59e0b;
+  color: #000;
+  font-weight: 700;
+  font-size: .85rem;
+  border-radius: 10px;
+  text-decoration: none;
+  transition: background .15s, transform .15s, box-shadow .15s;
+  box-shadow: 0 4px 24px rgba(245,158,11,.25);
+}
+.land-btn-primary:hover {
+  background: #d97706;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(245,158,11,.35);
+}
+
+.land-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 26px;
+  background: transparent;
+  color: rgba(255,255,255,.6);
+  font-weight: 600;
+  font-size: .85rem;
+  border-radius: 10px;
+  text-decoration: none;
+  border: 1px solid rgba(255,255,255,.12);
+  transition: all .15s;
+}
+.land-btn-ghost:hover {
+  background: rgba(255,255,255,.04);
+  color: #f0f0f0;
+  border-color: rgba(255,255,255,.2);
+}
+
+/* ── Features ── */
+.land-features {
+  position: relative;
+  z-index: 1;
+  padding: 80px 24px 100px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.land-features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.land-feature-card {
+  padding: 28px 24px;
+  background: rgba(255,255,255,.025);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 16px;
+  transition: border-color .2s, background .2s, transform .2s;
+  cursor: default;
+}
+.land-feature-card:hover {
+  background: rgba(255,255,255,.04);
+  border-color: rgba(245,158,11,.2);
+  transform: translateY(-3px);
+}
+
+.land-feature-icon {
+  width: 42px;
+  height: 42px;
+  background: rgba(245,158,11,.1);
+  border: 1px solid rgba(245,158,11,.2);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .95rem;
+  color: #f59e0b;
+  margin-bottom: 16px;
+}
+
+.land-feature-card h3 {
+  font-size: .9rem;
+  font-weight: 700;
+  color: #f0f0f0;
+  margin-bottom: 8px;
+  letter-spacing: -.01em;
+}
+
+.land-feature-card p {
+  font-size: .79rem;
+  line-height: 1.6;
+  color: rgba(255,255,255,.38);
+}
+
+/* ── Footer ── */
+.land-footer {
+  position: relative;
+  z-index: 1;
+  padding: 28px 48px;
+  border-top: 1px solid rgba(255,255,255,.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.land-footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: .85rem;
+  font-weight: 700;
+  color: rgba(255,255,255,.5);
+}
+
+.land-footer-copy {
+  font-size: .73rem;
+  color: rgba(255,255,255,.2);
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .land-nav { padding: 14px 20px; }
+  .land-nav-links a:not(.land-nav-cta) { display: none; }
+  .land-h1 { font-size: clamp(2.4rem, 10vw, 3.5rem); }
+  .land-features-grid { grid-template-columns: 1fr 1fr; }
+  .land-footer { flex-direction: column; gap: 10px; text-align: center; }
+}
+
+@media (max-width: 500px) {
+  .land-features-grid { grid-template-columns: 1fr; }
+  .land-claim-bar { flex-wrap: wrap; }
+  .land-claim-prefix { border-right: none; border-bottom: 1px solid rgba(255,255,255,.07); width: 100%; }
+  .land-claim-btn { width: 100%; justify-content: center; }
+}

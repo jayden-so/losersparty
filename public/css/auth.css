@@ -7,7 +7,7 @@
   justify-content: space-between;
   padding: 16px 40px;
   background: rgba(42, 31, 61, 0.3);
-  border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+  border-bottom: 1px solid rgba(245, 158, 11, 0.2);
   backdrop-filter: blur(10px);
   position: sticky;
   top: 0;
@@ -55,7 +55,7 @@
   width: 100%;
   max-width: 420px;
   background: rgba(42, 31, 61, 0.5);
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  border: 1px solid rgba(245, 158, 11, 0.3);
   border-radius: 16px;
   padding: 40px;
   backdrop-filter: blur(20px);
@@ -118,7 +118,7 @@
   top: 50%;
   width: calc(50% - 20px);
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(168, 85, 247, 0.3), transparent);
+  background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.3), transparent);
 }
 
 .auth-divider::before {
@@ -134,7 +134,7 @@
   text-align: center;
   margin-top: 24px;
   padding-top: 24px;
-  border-top: 1px solid rgba(168, 85, 247, 0.2);
+  border-top: 1px solid rgba(245, 158, 11, 0.2);
 }
 
 .auth-footer p {
@@ -157,11 +157,11 @@
 .btn-ghost {
   background: transparent;
   color: var(--text-secondary);
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  border: 1px solid rgba(245, 158, 11, 0.3);
 }
 
 .btn-ghost:hover {
-  background: rgba(168, 85, 247, 0.1);
+  background: rgba(245, 158, 11, 0.1);
   border-color: var(--accent);
   color: var(--accent);
 }

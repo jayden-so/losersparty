@@ -67,7 +67,7 @@
 
 .badge-card:hover {
   border-color: var(--accent);
-  background: rgba(168, 85, 247, 0.05);
+  background: rgba(245, 158, 11, 0.05);
   transform: translateY(-4px);
 }
 
@@ -107,7 +107,7 @@
 .badge-category {
   font-size: 0.7rem;
   padding: 4px 8px;
-  background: rgba(168, 85, 247, 0.1);
+  background: rgba(245, 158, 11, 0.1);
   color: var(--accent);
   border-radius: 4px;
   font-weight: 500;
@@ -136,7 +136,7 @@
 }
 
 .badge-status.purchased {
-  background: rgba(168, 85, 247, 0.1);
+  background: rgba(245, 158, 11, 0.1);
   color: var(--accent);
 }
 
@@ -148,7 +148,7 @@
 .badge-new {
   font-size: 0.65rem;
   padding: 3px 8px;
-  background: linear-gradient(135deg, var(--accent), #6366f1);
+  background: linear-gradient(135deg, var(--accent), #d97706);
   color: white;
   border-radius: 3px;
   font-weight: 700;
@@ -173,7 +173,7 @@
 
 .custom-badge-placeholder:hover {
   border-color: var(--accent);
-  background: rgba(168, 85, 247, 0.05);
+  background: rgba(245, 158, 11, 0.05);
 }
 
 .custom-badge-placeholder i {

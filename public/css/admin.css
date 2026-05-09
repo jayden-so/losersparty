@@ -19,8 +19,8 @@
   align-items: center;
   gap: 6px;
   padding: 8px 12px;
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(99, 102, 241, 0.2));
-  border: 1px solid rgba(168, 85, 247, 0.4);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(99, 102, 241, 0.2));
+  border: 1px solid rgba(245, 158, 11, 0.4);
   border-radius: 6px;
   font-size: 0.8rem;
   font-weight: 600;
@@ -102,7 +102,7 @@
 .input-field:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
 }
 
 /* ============ BADGE PREVIEW ============ */
@@ -229,14 +229,14 @@
 
 .stat-card:hover {
   border-color: var(--accent);
-  background: rgba(168, 85, 247, 0.05);
+  background: rgba(245, 158, 11, 0.05);
 }
 
 .stat-icon {
   width: 50px;
   height: 50px;
   border-radius: 10px;
-  background: rgba(168, 85, 247, 0.1);
+  background: rgba(245, 158, 11, 0.1);
   display: flex;
   align-items: center;
   justify-content: center;

@@ -64,11 +64,13 @@ function renderProfile(p) {
   
   // Avatar
   const avatarWrap = document.getElementById('avatarWrap');
-  if (p.avatar) {
-    avatarWrap.innerHTML = `<img src="${p.avatar}" alt="${p.displayName}">`;
+  if (avatarWrap) {
+    if (p.avatar) {
+      avatarWrap.innerHTML = `<img src="${p.avatar}" alt="${p.displayName || p.username}">`;
+    }
+    avatarWrap.style.borderColor = accent;
+    avatarWrap.style.boxShadow = `0 0 20px ${accent}4d`;
   }
-  avatarWrap.style.borderColor = accent;
-  avatarWrap.style.boxShadow = `0 0 20px ${accent}4d`;
   
   // Display name with effects
   const nameEl = document.getElementById('displayName');
@@ -88,30 +90,45 @@ function renderProfile(p) {
   const badgesEl = document.getElementById('badges');
   badgesEl.innerHTML = '';
   if (p.settings && p.settings.showBadges !== false) {
-    const badges = p.badges || [];
-    const isMonochrome = p.settings && p.settings.monochromeBadges;
-    const badgeColor = p.settings && p.settings.badgeColor || '#ffffff';
+    // Custom badge system
+    let badgeMap = {};
+    try {
+      const badgeRes = await fetch('/api/admin/badges');
+      if (badgeRes.ok) badgeMap = await badgeRes.json();
+    } catch (e) {
+      // Fallback if API fails
+      badgeMap = {
+        'owner': { icon: '👑', title: 'Owner', desc: 'Founder & Owner of Reminiscent', class: 'badge-owner' },
+        'admin': { icon: '🛡️', title: 'Admin', desc: 'Platform Administrator', class: 'badge-admin' },
+        'verified': { icon: '✅', title: 'Verified', desc: 'Verified User', class: 'badge-verified' },
+        'premium': { icon: '💎', title: 'Premium', desc: 'Premium Subscriber', class: 'badge-premium' },
+        'developer': { icon: '👨‍💻', title: 'Developer', desc: 'Platform Developer', class: 'badge-dev' },
+        'booster': { icon: '🚀', title: 'Server Booster', desc: 'Server Booster', class: 'badge-booster' },
+        'member': { icon: '👤', title: 'Member', desc: 'Community Member', class: 'badge-member' },
+        'popular': { icon: '🔥', title: 'Popular', desc: 'Highly Viewed Profile', class: 'badge-popular' },
+        'og': { icon: '🌟', title: 'OG', desc: 'Original Member', class: 'badge-og' },
+        'artist': { icon: '🎨', title: 'Artist', desc: 'Community Artist', class: 'badge-artist' },
+        'donator': { icon: '💰', title: 'Donator', desc: 'Platform Supporter', class: 'badge-donator' }
+      };
+    }
 
-    badges.forEach(badge => {
-      const img = document.createElement('img');
-      img.src = badge.icon;
-      img.alt = badge.name;
-      img.title = badge.name;
-      img.className = 'badge-icon';
-      
-      if (isMonochrome) {
-        img.style.filter = 'brightness(0) invert(1)';
-        img.style.backgroundColor = badgeColor;
-        img.style.webkitMaskImage = `url(${badge.icon})`;
-        img.style.webkitMaskSize = 'contain';
-        img.style.webkitMaskRepeat = 'no-repeat';
-        img.style.maskImage = `url(${badge.icon})`;
-        img.style.maskSize = 'contain';
-        img.style.maskRepeat = 'no-repeat';
-      }
-      
-      badgesEl.appendChild(img);
-    });
+    // Add badges from profile data
+    if (p.badges && Array.isArray(p.badges)) {
+      p.badges.forEach(badgeKey => {
+        const badge = badgeMap[badgeKey.toLowerCase()];
+        if (badge) {
+          badgesEl.innerHTML += `<span class="badge-icon ${badge.class}" title="${badge.title}: ${badge.desc}">${badge.icon}</span>`;
+        }
+      });
+    }
+
+    // Auto-badges
+    if (!p.badges || !p.badges.includes('member')) {
+       badgesEl.innerHTML += `<span class="badge-icon badge-member" title="Member">👤</span>`;
+    }
+    if ((p.profileViews || 0) >= 100 && (!p.badges || !p.badges.includes('popular'))) {
+      badgesEl.innerHTML += `<span class="badge-icon badge-popular" title="Popular">🔥</span>`;
+    }
   }
   
   // Bio
@@ -219,60 +236,6 @@ function renderProfile(p) {
     document.getElementById('profileContent').style.padding = '24px';
     document.getElementById('profileContent').style.background = 'rgba(0,0,0,0.3)';
   }
-
-  // PREMIUM: Profile Animation
-  if (p.settings && p.settings.profileAnimation) {
-    const wrapper = document.getElementById('profileWrapper');
-    wrapper.style.animation = `${p.settings.profileAnimation} 1s ease-out forwards`;
-  }
-
-  // PREMIUM: Cursor Effects
-  if (p.settings && p.settings.cursorEffect && p.settings.cursorEffect !== 'none') {
-    enableCursorEffect(p.settings.cursorEffect, p.settings.cursorEffectColor || '#d13333');
-  }
-
-  // PREMIUM: Page Enter Text
-  if (p.settings && p.settings.enterText) {
-    showEnterText(p.settings.enterText);
-  }
-
-  // PREMIUM: Parallax
-  if (p.settings && p.settings.parallaxEnabled) {
-    enableParallax();
-  }
-}
-
-function showEnterText(text) {
-  const el = document.createElement('div');
-  el.className = 'enter-text-overlay';
-  el.innerHTML = `<div class="enter-text-content">${text}</div>`;
-  document.body.appendChild(el);
-  setTimeout(() => {
-    el.classList.add('fade-out');
-    setTimeout(() => el.remove(), 2000);
-  }, 3000);
-}
-
-function enableCursorEffect(type, color) {
-  // Simple cursor effect implementation
-  document.addEventListener('mousemove', (e) => {
-    const spark = document.createElement('div');
-    spark.className = `cursor-spark ${type}`;
-    spark.style.left = e.pageX + 'px';
-    spark.style.top = e.pageY + 'px';
-    spark.style.backgroundColor = color;
-    document.body.appendChild(spark);
-    setTimeout(() => spark.remove(), 1000);
-  });
-}
-
-function enableParallax() {
-  document.addEventListener('mousemove', (e) => {
-    const moveX = (e.clientX - window.innerWidth / 2) * 0.01;
-    const moveY = (e.clientY - window.innerHeight / 2) * 0.01;
-    const bg = document.getElementById('bgLayer');
-    if (bg) bg.style.transform = `translate(${moveX}px, ${moveY}px) scale(1.1)`;
-  });
 }
 
 // ============ EFFECTS ============
@@ -443,15 +406,16 @@ function updateMusicUI() {
 
 // ============ UTILS ============
 function showNotFound() {
-  document.getElementById('pageLoader').classList.add('hidden');
-  document.getElementById('notFound').style.display = 'flex';
+  const loader = document.getElementById('pageLoader');
+  if (loader) loader.classList.add('hidden');
+  const notFound = document.getElementById('notFound');
+  if (notFound) notFound.style.display = 'flex';
 }
-
 function escapeHtml(text) {
+  if (!text) return '';
   const d = document.createElement('div');
   d.textContent = text;
   return d.innerHTML;
 }
-
 // Init
 loadProfile();

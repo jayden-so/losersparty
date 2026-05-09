@@ -139,7 +139,24 @@ const server = http.createServer((req, res) => {
   
   // Profile endpoint
   if (pathname.startsWith('/api/profile/') && req.method === 'GET') {
-    const username = pathname.split('/').pop().toLowerCase();
+    let username = pathname.split('/').pop().toLowerCase();
+    
+    // Handle "me" endpoint for authenticated users
+    if (username === 'me') {
+      const authHeader = req.headers['authorization'];
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        const token = authHeader.split(' ')[1];
+        try {
+          const decoded = Buffer.from(token, 'base64').toString();
+          username = decoded.split(':')[0].toLowerCase();
+        } catch (e) {
+          res.writeHead(401); res.end(JSON.stringify({ error: 'Invalid token' })); return;
+        }
+      } else {
+        res.writeHead(401); res.end(JSON.stringify({ error: 'Unauthorized' })); return;
+      }
+    }
+
     const profile = profiles.find(p => p.username.toLowerCase() === username);
     
     if (profile) {

@@ -93,7 +93,7 @@ function requireAuth(req, res, next) {
 }
 
 // ── Middleware ────────────────────────────────────────────────────────────────
-app.use(express.json({ limit: "12mb" }));
+app.use(express.json({ limit: "25mb" })); // base64 inflates ~33%, so 16MB binary needs ~22MB limit
 
 // Robust static serving — works both locally and on Vercel serverless
 // __dirname may differ on Vercel; try multiple candidate paths

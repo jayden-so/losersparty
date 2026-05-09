@@ -192,15 +192,22 @@ app.post("/api/upload", requireAuth, async (req, res) => {
     return res.status(500).json({ error: "Cloudinary env vars not set" });
   }
 
+  // Server-side size guard (~12MB base64 ≈ ~9MB binary)
+  if (file.length > 16 * 1024 * 1024) {
+    return res.status(413).json({ error: "File too large (max ~12MB)" });
+  }
+
   try {
     const timestamp = Math.floor(Date.now() / 1000);
     const folder = "reminiscent";
+    // Cloudinary signature: params sorted alphabetically
     const sigString = `folder=${folder}&timestamp=${timestamp}${CLOUDINARY_API_SECRET}`;
     const signature = crypto.createHash("sha256").update(sigString).digest("hex");
 
-    const form = new URLSearchParams();
-    form.append("file", file);
-    form.append("timestamp", timestamp);
+    // Use FormData (available in Node 18+) for proper multipart upload
+    const form = new FormData();
+    form.append("file", file);          // Cloudinary accepts data: URIs directly
+    form.append("timestamp", String(timestamp));
     form.append("api_key", CLOUDINARY_API_KEY);
     form.append("signature", signature);
     form.append("folder", folder);

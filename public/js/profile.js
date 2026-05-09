@@ -15,226 +15,249 @@ const username = pathParts[pathParts.length - 1] || pathParts[pathParts.length -
 let isPlaying = false;
 let audio = document.getElementById('bgMusic');
 
+// ============ UTILS ============
+function showNotFound() {
+  const loader = document.getElementById('pageLoader');
+  if (loader) loader.classList.add('hidden');
+  const notFound = document.getElementById('notFound');
+  if (notFound) notFound.style.display = 'flex';
+}
+
+function escapeHtml(text) {
+  if (!text) return '';
+  const d = document.createElement('div');
+  d.textContent = text;
+  return d.innerHTML;
+}
+
 async function loadProfile() {
   try {
     const res = await fetch(`/api/profile/${username}`);
     if (res.status === 404) return showNotFound();
     const profile = await res.json();
-    if (res.ok) renderProfile(profile);
+    if (res.ok) await renderProfile(profile);
     else showNotFound();
   } catch (err) {
+    console.error("Load error:", err);
     showNotFound();
   }
 }
 
-function renderProfile(p) {
-  document.getElementById('pageLoader').classList.add('hidden');
-  document.getElementById('profileWrapper').style.display = 'flex';
-  document.title = `${p.displayName || p.username} - Reminiscent`;
-  
-  // Apply colors
-  const accent = p.accentColor || '#a855f7';
-  const textCol = p.textColor || '#ffffff';
-  const secondaryCol = p.secondaryColor || '#a0a0b0';
-  const iconCol = p.iconColor || accent;
-  
-  document.documentElement.style.setProperty('--accent', accent);
-  document.documentElement.style.setProperty('--accent-glow', accent + '4d');
-  document.documentElement.style.setProperty('--accent-subtle', accent + '1a');
-  document.documentElement.style.setProperty('--text-primary', textCol);
-  document.documentElement.style.setProperty('--text-secondary', secondaryCol);
-  
-  // Background
-  const bgLayer = document.getElementById('bgLayer');
-  if (p.backgroundImage) {
-    bgLayer.style.backgroundImage = `url(${p.backgroundImage})`;
-    bgLayer.style.backgroundColor = p.backgroundColor || '#000';
-  } else {
-    bgLayer.style.background = p.backgroundColor || '#000';
-  }
-  
-  // Overlay with blur & opacity
-  const overlay = document.getElementById('bgOverlay');
-  const blur = p.profileBlur || 0;
-  const opacity = p.profileOpacity !== undefined ? p.profileOpacity / 100 : 1;
-  if (blur > 0) {
-    overlay.style.backdropFilter = `blur(${blur}px)`;
-    overlay.style.background = `rgba(0,0,0,${1 - opacity})`;
-  }
-  
-  // Avatar
-  const avatarWrap = document.getElementById('avatarWrap');
-  if (avatarWrap) {
-    if (p.avatar) {
-      avatarWrap.innerHTML = `<img src="${p.avatar}" alt="${p.displayName || p.username}">`;
+async function renderProfile(p) {
+  try {
+    document.title = `${p.displayName || p.username} - Reminiscent`;
+    
+    // Apply colors
+    const accent = p.accentColor || '#a855f7';
+    const textCol = p.textColor || '#ffffff';
+    const secondaryCol = p.secondaryColor || '#a0a0b0';
+    const iconCol = p.iconColor || accent;
+    
+    document.documentElement.style.setProperty('--accent', accent);
+    document.documentElement.style.setProperty('--accent-glow', accent + '4d');
+    document.documentElement.style.setProperty('--accent-subtle', accent + '1a');
+    document.documentElement.style.setProperty('--text-primary', textCol);
+    document.documentElement.style.setProperty('--text-secondary', secondaryCol);
+    
+    // Background
+    const bgLayer = document.getElementById('bgLayer');
+    if (p.backgroundImage) {
+      bgLayer.style.backgroundImage = `url(${p.backgroundImage})`;
+      bgLayer.style.backgroundColor = p.backgroundColor || '#000';
+    } else {
+      bgLayer.style.background = p.backgroundColor || '#000';
     }
-    avatarWrap.style.borderColor = accent;
-    avatarWrap.style.boxShadow = `0 0 20px ${accent}4d`;
-  }
-  
-  // Display name with effects
-  const nameEl = document.getElementById('displayName');
-  nameEl.textContent = p.displayName || p.username;
-  nameEl.style.color = textCol;
-  
-  if (p.usernameEffect && p.usernameEffect !== 'none') {
-    nameEl.classList.add(`effect-${p.usernameEffect}`);
-  }
-  
-  // Glow on username
-  if (p.glowSettings && p.glowSettings.username) {
-    nameEl.style.textShadow = `0 0 10px ${accent}, 0 0 20px ${accent}`;
-  }
-  
-  // Badges
-  const badgesEl = document.getElementById('badges');
-  badgesEl.innerHTML = '';
-  if (p.settings && p.settings.showBadges !== false) {
-    // Custom badge system
-    let badgeMap = {};
-    try {
-      const badgeRes = await fetch('/api/admin/badges');
-      if (badgeRes.ok) badgeMap = await badgeRes.json();
-    } catch (e) {
-      // Fallback if API fails
-      badgeMap = {
-        'owner': { icon: '👑', title: 'Owner', desc: 'Founder & Owner of Reminiscent', class: 'badge-owner' },
-        'admin': { icon: '🛡️', title: 'Admin', desc: 'Platform Administrator', class: 'badge-admin' },
-        'verified': { icon: '✅', title: 'Verified', desc: 'Verified User', class: 'badge-verified' },
-        'premium': { icon: '💎', title: 'Premium', desc: 'Premium Subscriber', class: 'badge-premium' },
-        'developer': { icon: '👨‍💻', title: 'Developer', desc: 'Platform Developer', class: 'badge-dev' },
-        'booster': { icon: '🚀', title: 'Server Booster', desc: 'Server Booster', class: 'badge-booster' },
-        'member': { icon: '👤', title: 'Member', desc: 'Community Member', class: 'badge-member' },
-        'popular': { icon: '🔥', title: 'Popular', desc: 'Highly Viewed Profile', class: 'badge-popular' },
-        'og': { icon: '🌟', title: 'OG', desc: 'Original Member', class: 'badge-og' },
-        'artist': { icon: '🎨', title: 'Artist', desc: 'Community Artist', class: 'badge-artist' },
-        'donator': { icon: '💰', title: 'Donator', desc: 'Platform Supporter', class: 'badge-donator' }
-      };
+    
+    // Overlay with blur & opacity
+    const overlay = document.getElementById('bgOverlay');
+    const blur = p.profileBlur || 0;
+    const opacity = p.profileOpacity !== undefined ? p.profileOpacity / 100 : 1;
+    if (blur > 0) {
+      overlay.style.backdropFilter = `blur(${blur}px)`;
+      overlay.style.background = `rgba(0,0,0,${1 - opacity})`;
     }
+    
+    // Avatar
+    const avatarWrap = document.getElementById('avatarWrap');
+    if (avatarWrap) {
+      if (p.avatar) {
+        avatarWrap.innerHTML = `<img src="${p.avatar}" alt="${p.displayName || p.username}">`;
+      }
+      avatarWrap.style.borderColor = accent;
+      avatarWrap.style.boxShadow = `0 0 20px ${accent}4d`;
+    }
+    
+    // Display name with effects
+    const nameEl = document.getElementById('displayName');
+    nameEl.textContent = p.displayName || p.username;
+    nameEl.style.color = textCol;
+    
+    if (p.usernameEffect && p.usernameEffect !== 'none') {
+      nameEl.classList.add(`effect-${p.usernameEffect}`);
+    }
+    
+    // Glow on username
+    if (p.glowSettings && p.glowSettings.username) {
+      nameEl.style.textShadow = `0 0 10px ${accent}, 0 0 20px ${accent}`;
+    }
+    
+    // Badges
+    const badgesEl = document.getElementById('badges');
+    badgesEl.innerHTML = '';
+    if (p.settings && p.settings.showBadges !== false) {
+      // Custom badge system
+      let badgeMap = {};
+      try {
+        const badgeRes = await fetch('/api/admin/badges');
+        if (badgeRes.ok) badgeMap = await badgeRes.json();
+      } catch (e) {
+        // Fallback if API fails
+        badgeMap = {
+          'owner': { icon: '👑', title: 'Owner', desc: 'Founder & Owner of Reminiscent', class: 'badge-owner' },
+          'admin': { icon: '🛡️', title: 'Admin', desc: 'Platform Administrator', class: 'badge-admin' },
+          'verified': { icon: '✅', title: 'Verified', desc: 'Verified User', class: 'badge-verified' },
+          'premium': { icon: '💎', title: 'Premium', desc: 'Premium Subscriber', class: 'badge-premium' },
+          'developer': { icon: '👨‍💻', title: 'Developer', desc: 'Platform Developer', class: 'badge-dev' },
+          'booster': { icon: '🚀', title: 'Server Booster', desc: 'Server Booster', class: 'badge-booster' },
+          'member': { icon: '👤', title: 'Member', desc: 'Community Member', class: 'badge-member' },
+          'popular': { icon: '🔥', title: 'Popular', desc: 'Highly Viewed Profile', class: 'badge-popular' },
+          'og': { icon: '🌟', title: 'OG', desc: 'Original Member', class: 'badge-og' },
+          'artist': { icon: '🎨', title: 'Artist', desc: 'Community Artist', class: 'badge-artist' },
+          'donator': { icon: '💰', title: 'Donator', desc: 'Platform Supporter', class: 'badge-donator' }
+        };
+      }
 
-    // Add badges from profile data
-    if (p.badges && Array.isArray(p.badges)) {
-      p.badges.forEach(badgeKey => {
-        const badge = badgeMap[badgeKey.toLowerCase()];
-        if (badge) {
-          badgesEl.innerHTML += `<span class="badge-icon ${badge.class}" title="${badge.title}: ${badge.desc}">${badge.icon}</span>`;
+      // Add badges from profile data
+      if (p.badges && Array.isArray(p.badges)) {
+        p.badges.forEach(badgeKey => {
+          const badge = badgeMap[badgeKey.toLowerCase()];
+          if (badge) {
+            badgesEl.innerHTML += `<span class="badge-icon ${badge.class}" title="${badge.title}: ${badge.desc}">${badge.icon}</span>`;
+          }
+        });
+      }
+
+      // Auto-badges
+      if (!p.badges || !p.badges.includes('member')) {
+         badgesEl.innerHTML += `<span class="badge-icon badge-member" title="Member">👤</span>`;
+      }
+      if ((p.profileViews || 0) >= 100 && (!p.badges || !p.badges.includes('popular'))) {
+        badgesEl.innerHTML += `<span class="badge-icon badge-popular" title="Popular">🔥</span>`;
+      }
+    }
+    
+    // Bio
+    const bioEl = document.getElementById('profileBio');
+    bioEl.textContent = p.bio || '';
+    bioEl.style.color = secondaryCol;
+    
+    // Discord Presence
+    if (p.discordPresence === 'enabled') {
+      const presenceEl = document.getElementById('discordPresence');
+      presenceEl.style.display = 'flex';
+      document.getElementById('discordName').textContent = p.username;
+      document.getElementById('discordStatus').textContent = 'last seen unknown';
+      document.getElementById('discordName').style.color = accent;
+      document.getElementById('discordStatus').style.color = secondaryCol;
+    }
+    
+    // Social Icons
+    const socialsEl = document.getElementById('socialIcons');
+    socialsEl.innerHTML = '';
+    if (p.socialLinks && p.socialLinks.length > 0) {
+      p.socialLinks.forEach(link => {
+        const icon = platformIcons[link.platform] || 'fas fa-link';
+        let url = link.url;
+        if (link.platform === 'email' && !url.startsWith('mailto:')) url = `mailto:${url}`;
+        else if (!url.startsWith('http') && !url.startsWith('mailto:')) url = `https://${url}`;
+        
+        const a = document.createElement('a');
+        a.className = 'social-icon-btn';
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.title = link.platform;
+        a.innerHTML = `<i class="${icon}"></i>`;
+        
+        // Apply icon color
+        if (p.settings && p.settings.monochromeIcons) {
+          a.style.color = iconCol;
         }
+        
+        // Glow on socials
+        if (p.glowSettings && p.glowSettings.socials) {
+          a.style.boxShadow = `0 0 8px ${accent}4d`;
+        }
+        
+        socialsEl.appendChild(a);
       });
     }
+    
+    // Meta - Views
+    if (p.settings && p.settings.showViews === false) {
+      document.getElementById('viewsItem').style.display = 'none';
+    } else {
+      document.getElementById('viewCount').textContent = p.profileViews || 0;
+    }
+    document.getElementById('profileMeta').style.color = secondaryCol;
+    
+    // Meta - Location
+    if (p.location && (p.settings ? p.settings.showLocation !== false : true)) {
+      document.getElementById('locationItem').style.display = 'flex';
+      document.getElementById('locationText').textContent = p.location;
+    }
+    
+    // Custom Links
+    const linksEl = document.getElementById('customLinks');
+    linksEl.innerHTML = '';
+    if (p.customLinks && p.customLinks.length > 0) {
+      p.customLinks.forEach(link => {
+        let url = link.url;
+        if (!url.startsWith('http')) url = `https://${url}`;
+        const a = document.createElement('a');
+        a.className = 'profile-link-btn';
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.innerHTML = `<i class="${link.icon || 'fas fa-link'}"></i> ${escapeHtml(link.title)}`;
+        linksEl.appendChild(a);
+      });
+    }
+    
+    // Background Effects
+    if (p.bgEffect && p.bgEffect !== 'none') {
+      renderEffect(p.bgEffect);
+    }
+    
+    // Custom cursor
+    if (p.customCursor) {
+      document.body.style.cursor = `url(${p.customCursor}), auto`;
+    }
+    
+    // Cursor trail
+    if (p.settings && p.settings.cursorTrail) {
+      enableCursorTrail(accent);
+    }
+    
+    // Music
+    if (p.musicUrl) {
+      setupMusic(p.musicUrl, p.musicTitle, p.audioVolume || 50, p.settings ? p.settings.autoplayMusic : true);
+    }
+    
+    // Profile border
+    if (p.settings && p.settings.profileBorder) {
+      document.getElementById('profileContent').style.border = `1px solid ${accent}33`;
+      document.getElementById('profileContent').style.borderRadius = '16px';
+      document.getElementById('profileContent').style.padding = '24px';
+      document.getElementById('profileContent').style.background = 'rgba(0,0,0,0.3)';
+    }
 
-    // Auto-badges
-    if (!p.badges || !p.badges.includes('member')) {
-       badgesEl.innerHTML += `<span class="badge-icon badge-member" title="Member">👤</span>`;
-    }
-    if ((p.profileViews || 0) >= 100 && (!p.badges || !p.badges.includes('popular'))) {
-      badgesEl.innerHTML += `<span class="badge-icon badge-popular" title="Popular">🔥</span>`;
-    }
-  }
-  
-  // Bio
-  const bioEl = document.getElementById('profileBio');
-  bioEl.textContent = p.bio || '';
-  bioEl.style.color = secondaryCol;
-  
-  // Discord Presence
-  if (p.discordPresence === 'enabled') {
-    const presenceEl = document.getElementById('discordPresence');
-    presenceEl.style.display = 'flex';
-    document.getElementById('discordName').textContent = p.username;
-    document.getElementById('discordStatus').textContent = 'last seen unknown';
-    document.getElementById('discordName').style.color = accent;
-    document.getElementById('discordStatus').style.color = secondaryCol;
-  }
-  
-  // Social Icons
-  const socialsEl = document.getElementById('socialIcons');
-  socialsEl.innerHTML = '';
-  if (p.socialLinks && p.socialLinks.length > 0) {
-    p.socialLinks.forEach(link => {
-      const icon = platformIcons[link.platform] || 'fas fa-link';
-      let url = link.url;
-      if (link.platform === 'email' && !url.startsWith('mailto:')) url = `mailto:${url}`;
-      else if (!url.startsWith('http') && !url.startsWith('mailto:')) url = `https://${url}`;
-      
-      const a = document.createElement('a');
-      a.className = 'social-icon-btn';
-      a.href = url;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.title = link.platform;
-      a.innerHTML = `<i class="${icon}"></i>`;
-      
-      // Apply icon color
-      if (p.settings && p.settings.monochromeIcons) {
-        a.style.color = iconCol;
-      }
-      
-      // Glow on socials
-      if (p.glowSettings && p.glowSettings.socials) {
-        a.style.boxShadow = `0 0 8px ${accent}4d`;
-      }
-      
-      socialsEl.appendChild(a);
-    });
-  }
-  
-  // Meta - Views
-  if (p.settings && p.settings.showViews === false) {
-    document.getElementById('viewsItem').style.display = 'none';
-  } else {
-    document.getElementById('viewCount').textContent = p.profileViews || 0;
-  }
-  document.getElementById('profileMeta').style.color = secondaryCol;
-  
-  // Meta - Location
-  if (p.location && (p.settings ? p.settings.showLocation !== false : true)) {
-    document.getElementById('locationItem').style.display = 'flex';
-    document.getElementById('locationText').textContent = p.location;
-  }
-  
-  // Custom Links
-  const linksEl = document.getElementById('customLinks');
-  linksEl.innerHTML = '';
-  if (p.customLinks && p.customLinks.length > 0) {
-    p.customLinks.forEach(link => {
-      let url = link.url;
-      if (!url.startsWith('http')) url = `https://${url}`;
-      const a = document.createElement('a');
-      a.className = 'profile-link-btn';
-      a.href = url;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.innerHTML = `<i class="${link.icon || 'fas fa-link'}"></i> ${escapeHtml(link.title)}`;
-      linksEl.appendChild(a);
-    });
-  }
-  
-  // Background Effects
-  if (p.bgEffect && p.bgEffect !== 'none') {
-    renderEffect(p.bgEffect);
-  }
-  
-  // Custom cursor
-  if (p.customCursor) {
-    document.body.style.cursor = `url(${p.customCursor}), auto`;
-  }
-  
-  // Cursor trail
-  if (p.settings && p.settings.cursorTrail) {
-    enableCursorTrail(accent);
-  }
-  
-  // Music
-  if (p.musicUrl) {
-    setupMusic(p.musicUrl, p.musicTitle, p.audioVolume || 50, p.settings ? p.settings.autoplayMusic : true);
-  }
-  
-  // Profile border
-  if (p.settings && p.settings.profileBorder) {
-    document.getElementById('profileContent').style.border = `1px solid ${accent}33`;
-    document.getElementById('profileContent').style.borderRadius = '16px';
-    document.getElementById('profileContent').style.padding = '24px';
-    document.getElementById('profileContent').style.background = 'rgba(0,0,0,0.3)';
+    // FINALLY HIDE LOADER
+    document.getElementById('pageLoader').classList.add('hidden');
+    document.getElementById('profileWrapper').style.display = 'flex';
+  } catch (err) {
+    console.error("Render error:", err);
+    showNotFound();
   }
 }
 
@@ -285,8 +308,6 @@ function renderEffect(type) {
       for (let i = 0; i < 60; i++) {
         const star = document.createElement('div');
         star.style.position = 'absolute';
-        star.style.left = Math.random() * 100 + '%';
-        star.style.top = Math.random() * 100 + '%';
         star.style.width = (Math.random() * 2 + 1) + 'px';
         star.style.height = star.style.width;
         star.style.background = 'white';
@@ -404,18 +425,5 @@ function updateMusicUI() {
   document.getElementById('musicStatus').textContent = isPlaying ? 'Now playing' : 'Click to play';
 }
 
-// ============ UTILS ============
-function showNotFound() {
-  const loader = document.getElementById('pageLoader');
-  if (loader) loader.classList.add('hidden');
-  const notFound = document.getElementById('notFound');
-  if (notFound) notFound.style.display = 'flex';
-}
-function escapeHtml(text) {
-  if (!text) return '';
-  const d = document.createElement('div');
-  d.textContent = text;
-  return d.innerHTML;
-}
 // Init
 loadProfile();

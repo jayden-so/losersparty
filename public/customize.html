@@ -12,16 +12,16 @@
   <main class="main-content">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
       <div class="page-title" style="margin-bottom:0">Customize</div>
-      <button class="btn btn-primary" onclick="save()"><i class="fas fa-save"></i> Save Changes</button>
+      <button class="btn btn-primary" onclick="saveAllCustomization()"><i class="fas fa-save"></i> Save Changes</button>
     </div>
 
     <div class="section-title">Assets Uploader</div>
     <div class="card" style="margin-bottom:18px"><div class="card-body">
       <div class="grid-4">
-        <div><div class="upload-box-label">Background</div><div class="upload-box" id="bgBox" onclick="document.getElementById('bgFileInput').click()"><i class="fas fa-image"></i><span>Click to upload a file</span><div id="bgPreview"></div><input type="file" id="bgFileInput" accept="image/*,video/*,image/gif" hidden onchange="uploadFile(this,'background','bgPreview')"></div></div>
-        <div><div class="upload-box-label">Audio</div><div class="upload-box" id="audioBox" onclick="document.getElementById('audioFileInput').click()"><i class="fas fa-music"></i><span>Click to open audio manager</span><div id="audioPreview"></div><input type="file" id="audioFileInput" accept="audio/*" hidden onchange="uploadFile(this,'songUrl','audioPreview')"></div></div>
-        <div><div class="upload-box-label">Profile Avatar</div><div class="upload-box" id="avatarBox" onclick="document.getElementById('avatarFileInput').click()"><i class="fas fa-image"></i><span>Click to upload a file</span><div id="avatarPreview"></div><input type="file" id="avatarFileInput" accept="image/*,image/gif" hidden onchange="uploadFile(this,'avatar','avatarPreview')"></div></div>
-        <div><div class="upload-box-label">Custom Cursor</div><div class="upload-box" id="cursorBox" onclick="document.getElementById('cursorFileInput').click()"><i class="fas fa-mouse-pointer"></i><span>Click to upload a file</span><div id="cursorPreview"></div><input type="file" id="cursorFileInput" accept="image/*,image/gif" hidden onchange="uploadFile(this,'cursor','cursorPreview')"></div></div>
+        <div><div class="upload-box-label">Background</div><div class="upload-box" id="bgBox" onclick="document.getElementById('bgFileInput').click()"><i class="fas fa-image"></i><span>Click to upload a file</span><div id="bgPreview"></div><input type="file" id="bgFileInput" accept="image/*,video/*,image/gif" hidden></div></div>
+        <div><div class="upload-box-label">Audio</div><div class="upload-box" id="audioBox" onclick="document.getElementById('audioFileInput').click()"><i class="fas fa-music"></i><span>Click to open audio manager</span><div id="audioPreview"></div><input type="file" id="audioFileInput" accept="audio/*" hidden></div></div>
+        <div><div class="upload-box-label">Profile Avatar</div><div class="upload-box" id="avatarBox" onclick="document.getElementById('avatarFileInput').click()"><i class="fas fa-image"></i><span>Click to upload a file</span><div id="avatarPreview"></div><input type="file" id="avatarFileInput" accept="image/*,image/gif" hidden></div></div>
+        <div><div class="upload-box-label">Custom Cursor</div><div class="upload-box" id="cursorBox" onclick="document.getElementById('cursorFileInput').click()"><i class="fas fa-mouse-pointer"></i><span>Click to upload a file</span><div id="cursorPreview"></div><input type="file" id="cursorFileInput" accept="image/*,image/gif" hidden></div></div>
       </div>
     </div></div>
 
@@ -29,7 +29,7 @@
     <div class="card" style="margin-bottom:18px"><div class="card-body">
       <div class="grid-2" style="gap:20px">
         <div>
-          <div class="customize-field"><label class="customize-label">Description</label><input id="bio" class="field-input" placeholder="Your bio..."></div>
+          <div class="customize-field"><label class="customize-label">Description</label><input id="profileDescription" class="field-input" placeholder="Your bio..."></div>
           <div class="customize-field"><label class="customize-label">Discord Presence</label><select class="field-input"><option>Enabled</option><option>Disabled</option></select></div>
           <div class="customize-field"><label class="customize-label">Background Effects</label><select id="bgEffect" class="field-input"><option value="none">None</option><option value="particles">Particles</option><option value="snow">Snow</option><option value="rain">Rain</option></select></div>
           <div class="customize-field"><label class="customize-label">Username Effects</label><select id="usernameEffect" class="field-input"><option value="none">Username Effects</option><option value="glow">Glow</option><option value="rainbow">Rainbow</option><option value="wave">Wave</option><option value="glitch">Glitch</option><option value="neon">Neon</option></select></div>
@@ -37,7 +37,7 @@
         <div>
           <div class="customize-field"><label class="customize-label">Profile Opacity</label><input type="range" min="0" max="100" id="opacity" class="field-slider" value="100"><div class="slider-labels"><span>20%</span><span>50%</span><span>80%</span></div></div>
           <div class="customize-field"><label class="customize-label">Profile Blur</label><input type="range" min="0" max="80" id="blur" class="field-slider" value="0"><div class="slider-labels"><span>20px</span><span>50px</span><span>80px</span></div></div>
-          <div class="customize-field"><label class="customize-label">Location</label><input id="location" class="field-input" placeholder="Your location..."></div>
+          <div class="customize-field"><label class="customize-label">Location</label><input id="profileLocation" class="field-input" placeholder="Your location..."></div>
           <div class="customize-field"><label class="customize-label">Glow Settings</label>
             <div class="glow-toggle-group">
               <button class="glow-btn" id="glowUsername" onclick="toggleGlow('username')"><i class="fas fa-star"></i> Username</button>
@@ -52,8 +52,10 @@
     <div class="section-title">Color Customization</div>
     <div class="card" style="margin-bottom:18px"><div class="card-body">
       <div class="grid-2" style="gap:20px">
-        <div id="colorsLeft"></div>
-        <div id="colorsRight"></div>
+        <div>
+          <div class="customize-field"><label class="customize-label">Accent Color</label><div class="color-row"><input type="color" id="accentColor" value="#f59e0b"></div></div>
+          <div class="customize-field"><label class="customize-label">Background Color</label><div class="color-row"><input type="color" id="backgroundColor" value="#0a0a0f"></div></div>
+        </div>
       </div>
     </div></div>
 
@@ -71,104 +73,9 @@
 <div class="toast-container" id="toastContainer"></div>
 <script src="/js/auth.js"></script>
 <script>
-requireAuth();
-document.getElementById("app").innerHTML = buildSidebar("customize");
-
-const colorFields = [
-  {id:"accentColor",label:"Accent Color",left:true},{id:"textColor",label:"Text Color",left:true},
-  {id:"backgroundColor",label:"Background Color",left:true},{id:"iconColor",label:"Icon Color",left:true},
-  {id:"primaryColor",label:"Primary Color",left:false},{id:"secondaryColor",label:"Secondary Color",left:false},
-];
-let colors = {accentColor:"#f59e0b",textColor:"#ffffff",backgroundColor:"#000000",iconColor:"#c21515",primaryColor:"#000000",secondaryColor:"#0c0c0c"};
-let glowSettings = {};
-
-function renderColors() {
-  ["Left","Right"].forEach(side => {
-    document.getElementById("colors"+side).innerHTML = colorFields.filter(f=>side==="Left"?f.left:!f.left).map(f=>
-      `<div class="customize-field"><label class="customize-label">${f.label}</label>
-      <div class="color-row">
-        <div class="color-dot" id="dot_${f.id}" style="background:${colors[f.id]}"></div>
-        <span class="color-val" id="val_${f.id}">${colors[f.id]}</span>
-        <label class="color-edit"><i class="fas fa-pencil-alt"></i><input type="color" value="${colors[f.id]}" oninput="updateColor('${f.id}',this.value)" style="position:absolute;opacity:0;width:0;height:0"></label>
-      </div></div>`
-    ).join("") + (side==="Right" ? `<button class="disable-gradient-btn" onclick="toast('Gradient disabled','info')">Disable Profile Gradient</button>` : "");
-  });
-}
-
-function updateColor(id, val) { colors[id]=val; document.getElementById("dot_"+id).style.background=val; document.getElementById("val_"+id).textContent=val; }
-
-function toggleGlow(key) {
-  glowSettings[key] = !glowSettings[key];
-  document.getElementById("glow"+key.charAt(0).toUpperCase()+key.slice(1)).classList.toggle("active", glowSettings[key]);
-}
-
-async function uploadFile(input, field, previewId) {
-  const file = input.files[0]; if (!file) return;
-  if (file.size > 8*1024*1024) { toast("8MB max","error"); return; }
-  toast("Uploading...","info");
-  const reader = new FileReader();
-  reader.onload = async () => {
-    try {
-      const res = await fetch("/api/upload",{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${getToken()}`},body:JSON.stringify({file:reader.result,name:file.name})});
-      const data = await res.json();
-      if (!res.ok) { toast(data.error||"Failed","error"); return; }
-      window._profile = window._profile || {};
-      window._profile[field] = data.url;
-      const preview = document.getElementById(previewId);
-      if (field === "songUrl") {
-        preview.innerHTML = `<audio controls style="width:100%;margin-top:4px"><source src="${data.url}"></audio>`;
-      } else if (file.type.startsWith("video")) {
-        preview.innerHTML = `<video autoplay loop muted playsinline style="width:100%;height:100px;object-fit:cover;border-radius:8px;margin-top:4px"><source src="${data.url}"></video>`;
-      } else {
-        preview.innerHTML = `<img src="${data.url}" style="width:100%;height:100px;object-fit:cover;border-radius:8px;margin-top:4px">`;
-      }
-      toast("Uploaded!","success");
-    } catch(e) {
-      toast("Upload failed","error");
-    }
-  };
-  reader.readAsDataURL(file);
-  input.value="";
-}
-
-async function save() {
-  const payload = {
-    bio: document.getElementById("bio").value,
-    location: document.getElementById("location").value,
-    songTitle: document.getElementById("songTitle").value,
-    usernameEffect: document.getElementById("usernameEffect").value,
-    bgEffect: document.getElementById("bgEffect").value,
-    profileOpacity: document.getElementById("opacity").value,
-    profileBlur: document.getElementById("blur").value,
-    glowSettings, ...colors, ...(window._profile||{})
-  };
-  const res = await apiRequest("/api/profile/me",{method:"PUT",body:JSON.stringify(payload)});
-  if (res.ok) toast("Saved!","success"); else toast("Failed","error");
-}
-
-async function load() {
-  const res = await apiRequest("/api/profile/me"); if (!res.ok) return;
-  const p = await res.json();
-  if (p.avatar) { const a=document.getElementById("sidebarAvatar"); if(a)a.innerHTML=`<img src="${p.avatar}" alt="">`; }
-  if (p.bio) document.getElementById("bio").value = p.bio;
-  if (p.location) document.getElementById("location").value = p.location;
-  if (p.songTitle) document.getElementById("songTitle").value = p.songTitle;
-  if (p.usernameEffect) document.getElementById("usernameEffect").value = p.usernameEffect;
-  if (p.bgEffect) document.getElementById("bgEffect").value = p.bgEffect;
-  if (p.profileOpacity) document.getElementById("opacity").value = p.profileOpacity;
-  if (p.profileBlur) document.getElementById("blur").value = p.profileBlur;
-  if (p.glowSettings) { glowSettings = p.glowSettings; Object.keys(glowSettings).forEach(k => { const el=document.getElementById("glow"+k.charAt(0).toUpperCase()+k.slice(1)); if(el&&glowSettings[k])el.classList.add("active"); }); }
-  colorFields.forEach(f => { if (p[f.id]) colors[f.id]=p[f.id]; });
-  // restore previews from saved profile
-  if (p.background) document.getElementById("bgPreview").innerHTML = `<img src="${p.background}" style="width:100%;height:100px;object-fit:cover;border-radius:8px;margin-top:4px">`;
-  if (p.avatar) document.getElementById("avatarPreview").innerHTML = `<img src="${p.avatar}" style="width:100%;height:100px;object-fit:cover;border-radius:8px;margin-top:4px">`;
-  if (p.cursor) document.getElementById("cursorPreview").innerHTML = `<img src="${p.cursor}" style="width:100%;height:100px;object-fit:cover;border-radius:8px;margin-top:4px">`;
-  if (p.songUrl) document.getElementById("audioPreview").innerHTML = `<audio controls style="width:100%;margin-top:4px"><source src="${p.songUrl}"></audio>`;
-  renderColors();
-}
-
-renderColors();
-load();
+  requireAuth();
+  document.getElementById("app").innerHTML = buildSidebar("customize");
 </script>
+<script src="/js/customize.js"></script>
 </body>
 </html>

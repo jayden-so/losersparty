@@ -68,8 +68,6 @@ const server = http.createServer((req, res) => {
   const pathname = parsedUrl.pathname;
 
   // --- API Routes ---
-
-  // Admin: Get all users
   if (pathname === '/api/admin/users' && req.method === 'GET') {
     const userList = profiles.map(p => {
       const user = Object.values(users).find(u => u.username.toLowerCase() === p.username.toLowerCase());
@@ -85,14 +83,12 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // Admin: Get badge map
   if (pathname === '/api/admin/badges' && req.method === 'GET') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify(badgeMap));
     return;
   }
 
-  // Admin: Update badge icon
   if (pathname === '/api/admin/update-badge' && req.method === 'POST') {
     let body = '';
     req.on('data', chunk => { body += chunk; });
@@ -113,7 +109,6 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // Admin: Update user badges
   if (pathname === '/api/admin/update-user' && req.method === 'POST') {
     let body = '';
     req.on('data', chunk => { body += chunk; });
@@ -137,11 +132,9 @@ const server = http.createServer((req, res) => {
     return;
   }
   
-  // Profile endpoint
   if (pathname.startsWith('/api/profile/') && req.method === 'GET') {
     let username = pathname.split('/').pop().toLowerCase();
     
-    // Handle "me" endpoint for authenticated users
     if (username === 'me') {
       const authHeader = req.headers['authorization'];
       if (authHeader && authHeader.startsWith('Bearer ')) {
@@ -158,7 +151,6 @@ const server = http.createServer((req, res) => {
     }
 
     const profile = profiles.find(p => p.username.toLowerCase() === username);
-    
     if (profile) {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify(profile));
@@ -204,14 +196,11 @@ const server = http.createServer((req, res) => {
         };
         profiles.push(newProfile);
         
-        // Persist to disk
         try {
           if (!fs.existsSync(path.join(__dirname, 'data'))) fs.mkdirSync(path.join(__dirname, 'data'));
           fs.writeFileSync(path.join(__dirname, 'data', 'users.json'), JSON.stringify(users, null, 2));
           fs.writeFileSync(path.join(__dirname, 'data', 'profiles.json'), JSON.stringify(profiles, null, 2));
-        } catch (e) {
-          console.error('Failed to save data:', e);
-        }
+        } catch (e) {}
 
         const token = Buffer.from(`${username}:${Date.now()}`).toString('base64');
         res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -248,24 +237,23 @@ const server = http.createServer((req, res) => {
 
   // --- Static File Serving ---
   let filePath = path.join(publicDir, pathname === '/' ? 'index.html' : pathname);
-
-  const isProfileRoute = pathname.split('/').length === 2 && pathname !== '/' && !pathname.includes('.');
   
-  if (isProfileRoute) {
-    filePath = path.join(publicDir, 'profile.html');
-  } else if (!path.extname(filePath)) {
-    filePath += '.html';
+  // If no extension, check if .html file exists
+  if (!path.extname(filePath)) {
+    const htmlPath = filePath + '.html';
+    if (fs.existsSync(htmlPath)) {
+      filePath = htmlPath;
+    } else if (!pathname.startsWith('/api/')) {
+      // It's a profile route
+      filePath = path.join(publicDir, 'profile.html');
+    }
   }
 
   fs.access(filePath, fs.constants.F_OK, (err) => {
     if (err) {
-      if (!pathname.startsWith('/api/') && !pathname.includes('.')) {
-        filePath = path.join(publicDir, 'profile.html');
-      } else {
-        res.writeHead(404);
-        res.end('Not found');
-        return;
-      }
+      res.writeHead(404);
+      res.end('Not found');
+      return;
     }
     fs.readFile(filePath, (err2, data) => {
       if (err2) {

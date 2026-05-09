@@ -2,10 +2,10 @@
   "name": "reminiscent",
   "version": "1.0.0",
   "description": "Bio hosting platform - customize your profile with music, social links, and more",
-  "main": "api/server.js",
+  "main": "serve.js",
   "scripts": {
-    "start": "node api/server.js",
-    "dev": "node api/server.js"
+    "start": "node serve.js",
+    "dev": "node serve.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

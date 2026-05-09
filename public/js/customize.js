@@ -36,7 +36,7 @@ async function loadProfile() {
 
     document.getElementById(
       'accentColor'
-    ).value = data.accentColor || '#a855f7';
+    ).value = data.accentColor || '#f59e0b';
 
     document.getElementById(
       'backgroundColor'
@@ -78,7 +78,7 @@ async function loadProfile() {
 
     console.error(err);
 
-    showToast(
+    toast(
       'Failed loading profile',
       'error'
     );
@@ -151,7 +151,7 @@ async function uploadFile(
 
   if (file.size > MAX_SIZE) {
 
-    showToast(
+    toast(
       '8MB max file size',
       'error'
     );
@@ -161,7 +161,7 @@ async function uploadFile(
 
   try {
 
-    showToast(
+    toast(
       'Uploading...',
       'info'
     );
@@ -228,7 +228,7 @@ async function uploadFile(
           type
         );
 
-        showToast(
+        toast(
           'Upload successful',
           'success'
         );
@@ -237,7 +237,7 @@ async function uploadFile(
 
         console.error(err);
 
-        showToast(
+        toast(
           'Upload failed',
           'error'
         );
@@ -250,7 +250,7 @@ async function uploadFile(
 
     console.error(err);
 
-    showToast(
+    toast(
       'Upload failed',
       'error'
     );
@@ -316,7 +316,7 @@ async function saveAllCustomization() {
       );
     }
 
-    showToast(
+    toast(
       'Saved successfully',
       'success'
     );
@@ -325,7 +325,7 @@ async function saveAllCustomization() {
 
     console.error(err);
 
-    showToast(
+    toast(
       'Failed saving profile',
       'error'
     );

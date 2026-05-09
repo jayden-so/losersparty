@@ -8,7 +8,14 @@ function logout() { localStorage.clear(); window.location.href = "/login.html"; 
 async function apiRequest(path, opts = {}) {
   const token = getToken();
   const headers = { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(opts.headers || {}) };
-  return fetch(API + path, { ...opts, headers });
+  const res = await fetch(API + path, { ...opts, headers });
+  // If any authenticated request returns 401, the token is invalid/expired — force re-login
+  if (res.status === 401) {
+    localStorage.clear();
+    toast("Session expired — please log in again", "error");
+    setTimeout(() => window.location.href = "/login.html", 1500);
+  }
+  return res;
 }
 
 function toast(msg, type = "info") {

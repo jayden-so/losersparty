@@ -1,40 +1,127 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>reminiscent — your bio, your way</title>
+  <meta name="description" content="Create a stunning bio link page with custom themes, music, social links & more.">
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/landing.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body>
-<nav class="navbar">
-  <a href="/" class="navbar-brand"><div class="brand-icon">✦</div>reminiscent</a>
-  <div class="navbar-links">
-    <a href="/login.html">Login</a>
-    <a href="/signup.html" class="btn btn-primary btn-sm">Get Started</a>
+<body class="landing-body">
+
+<!-- Animated background -->
+<div class="bg-grid"></div>
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+
+<!-- Navbar -->
+<nav class="land-nav">
+  <a href="/" class="land-brand">
+    <span class="land-brand-icon">✦</span>
+    reminiscent
+  </a>
+  <div class="land-nav-links">
+    <a href="/login.html">Log in</a>
+    <a href="/signup.html" class="land-nav-cta">Get Started</a>
   </div>
 </nav>
 
-<section class="hero">
-  <h1>Your bio page,<br><span>your way.</span></h1>
-  <p>Create a beautiful bio link page with custom themes, social links, music, and more — all in one place.</p>
-  <div class="claim-input-row" style="margin-bottom:24px">
-    <span class="claim-prefix">reminiscent.pw/</span>
-    <input class="claim-input" id="claimInput" placeholder="yourname" maxlength="20">
-    <button class="claim-btn" onclick="claimUsername()">Claim</button>
+<!-- Hero -->
+<section class="land-hero">
+  <div class="land-badge">✦ Your link-in-bio, elevated</div>
+  <h1 class="land-h1">
+    One link.<br>
+    <span class="land-gradient-text">Everything you are.</span>
+  </h1>
+  <p class="land-sub">
+    Build a stunning bio page in minutes. Custom themes, music, social links,
+    animated effects — all in one place.
+  </p>
+
+  <!-- Claim bar -->
+  <div class="land-claim-wrap">
+    <div class="land-claim-bar">
+      <span class="land-claim-prefix">reminiscent.pw/</span>
+      <input
+        id="claimInput"
+        class="land-claim-input"
+        placeholder="yourname"
+        maxlength="20"
+        autocomplete="off"
+        spellcheck="false"
+      >
+      <button class="land-claim-btn" onclick="claimUsername()">
+        Claim <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+    <p class="land-claim-hint">Free forever. No credit card required.</p>
   </div>
-  <div class="hero-actions">
-    <a href="/signup.html" class="btn btn-primary">Get Started Free</a>
-    <a href="/login.html" class="btn btn-secondary">Sign In</a>
+
+  <!-- CTA buttons -->
+  <div class="land-ctas">
+    <a href="/signup.html" class="land-btn-primary">
+      <i class="fas fa-rocket"></i> Create Your Page
+    </a>
+    <a href="/login.html" class="land-btn-ghost">
+      Sign In
+    </a>
   </div>
 </section>
+
+<!-- Features -->
+<section class="land-features">
+  <div class="land-features-grid">
+    <div class="land-feature-card">
+      <div class="land-feature-icon"><i class="fas fa-paint-brush"></i></div>
+      <h3>Custom Themes</h3>
+      <p>Full control over colors, backgrounds, fonts, and visual effects. Make it yours.</p>
+    </div>
+    <div class="land-feature-card">
+      <div class="land-feature-icon"><i class="fas fa-music"></i></div>
+      <h3>Music Player</h3>
+      <p>Embed your favorite track. Visitors hear what you're listening to.</p>
+    </div>
+    <div class="land-feature-card">
+      <div class="land-feature-icon"><i class="fas fa-link"></i></div>
+      <h3>All Your Links</h3>
+      <p>Social profiles, custom URLs, Discord, Spotify — one clean page for all of them.</p>
+    </div>
+    <div class="land-feature-card">
+      <div class="land-feature-icon"><i class="fas fa-award"></i></div>
+      <h3>Badges & Roles</h3>
+      <p>Flex exclusive badges. Show off your status in the community.</p>
+    </div>
+    <div class="land-feature-card">
+      <div class="land-feature-icon"><i class="fas fa-magic"></i></div>
+      <h3>Effects & Animations</h3>
+      <p>Glow, rainbow, glitch, neon username effects and animated backgrounds.</p>
+    </div>
+    <div class="land-feature-card">
+      <div class="land-feature-icon"><i class="fas fa-chart-bar"></i></div>
+      <h3>Profile Analytics</h3>
+      <p>See who's visiting your page. Track views and link clicks over time.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="land-footer">
+  <div class="land-footer-brand">
+    <span class="land-brand-icon">✦</span> reminiscent
+  </div>
+  <p class="land-footer-copy">© 2025 reminiscent. All rights reserved.</p>
+</footer>
 
 <script>
 function claimUsername() {
   const v = document.getElementById("claimInput").value.trim();
   window.location.href = v ? `/signup.html?claim=${encodeURIComponent(v)}` : "/signup.html";
 }
-document.getElementById("claimInput").addEventListener("keydown", e => { if (e.key === "Enter") claimUsername(); });
+document.getElementById("claimInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") claimUsername();
+});
 </script>
 </body>
 </html>

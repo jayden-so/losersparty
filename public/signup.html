@@ -4,45 +4,65 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Sign Up — reminiscent</title>
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/landing.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body>
-<nav class="navbar">
-  <a href="/" class="navbar-brand"><div class="brand-icon">✦</div>reminiscent</a>
-  <div class="navbar-links"><a href="/login.html" class="btn btn-secondary btn-sm">Login</a></div>
+<body class="landing-body">
+<div class="bg-grid"></div>
+<div class="bg-orb bg-orb-1"></div>
+
+<nav class="land-nav">
+  <a href="/" class="land-brand"><span class="land-brand-icon">✦</span>reminiscent</a>
+  <div class="land-nav-links">
+    <a href="/login.html">Log in</a>
+  </div>
 </nav>
 
-<div class="auth-page">
-  <div class="auth-container">
-    <div class="auth-header">
-      <h1>Create Account</h1>
-      <p>Set up your bio page in seconds</p>
+<div class="auth-page-new">
+  <div class="auth-card">
+    <div class="auth-card-header">
+      <div class="auth-logo">✦</div>
+      <h1>Create your page</h1>
+      <p>Free forever. Set up in seconds.</p>
     </div>
-    <div class="auth-form">
-      <div class="field-group">
-        <label class="field-label">Username</label>
-        <input id="username" class="field-input" type="text" placeholder="Choose a username" required minlength="3" maxlength="20" pattern="[a-zA-Z0-9_]+" oninput="document.getElementById('preview').textContent=this.value||'username'">
-        <small style="color:var(--text-3);font-size:.71rem;margin-top:4px;display:block">reminiscent.pw/<span id="preview">username</span></small>
+    <div class="auth-card-body">
+      <div class="auth-field">
+        <label>Username</label>
+        <div class="auth-input-wrap">
+          <span class="auth-input-prefix">reminiscent.pw/</span>
+          <input id="username" type="text" placeholder="yourname" maxlength="20"
+            pattern="[a-zA-Z0-9_]+" autocomplete="username"
+            oninput="document.getElementById('preview').textContent=this.value||'yourname'" required>
+        </div>
+        <div class="auth-field-hint">reminiscent.pw/<span id="preview">yourname</span></div>
       </div>
-      <div class="field-group">
-        <label class="field-label">Email</label>
-        <input id="email" class="field-input" type="email" placeholder="Enter your email" required>
+      <div class="auth-field">
+        <label>Email</label>
+        <div class="auth-input-wrap">
+          <i class="fas fa-envelope"></i>
+          <input id="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+        </div>
       </div>
-      <div class="field-group">
-        <label class="field-label">Password</label>
-        <input id="password" class="field-input" type="password" placeholder="Min 6 characters" required minlength="6">
+      <div class="auth-field">
+        <label>Password</label>
+        <div class="auth-input-wrap">
+          <i class="fas fa-lock"></i>
+          <input id="password" type="password" placeholder="At least 6 characters" autocomplete="new-password" required minlength="6">
+        </div>
       </div>
-      <div class="field-group">
-        <label class="field-label">Confirm Password</label>
-        <input id="confirm" class="field-input" type="password" placeholder="Confirm your password" required>
+      <div class="auth-field">
+        <label>Confirm Password</label>
+        <div class="auth-input-wrap">
+          <i class="fas fa-lock"></i>
+          <input id="confirm" type="password" placeholder="Repeat your password" autocomplete="new-password" required>
+        </div>
       </div>
-      <button class="btn btn-primary btn-full" id="signupBtn" onclick="doSignup()">
-        <i class="fas fa-rocket"></i> Create Account
+      <button class="auth-submit-btn" id="signupBtn" onclick="doSignup()">
+        <span>Create Account</span>
+        <i class="fas fa-rocket"></i>
       </button>
-      <div class="auth-divider">or</div>
-      <a href="/login.html" class="btn btn-secondary btn-full"><i class="fas fa-sign-in-alt"></i> Already have an account</a>
+      <div class="auth-alt">Already have an account? <a href="/login.html">Sign in</a></div>
     </div>
-    <div class="auth-footer">Already have an account? <a href="/login.html">Sign in</a></div>
   </div>
 </div>
 
@@ -51,28 +71,38 @@
 <script>
 if (localStorage.getItem("token")) window.location.href = "/dashboard.html";
 const claim = new URLSearchParams(location.search).get("claim");
-if (claim) { document.getElementById("username").value = claim; document.getElementById("preview").textContent = claim; }
-
+if (claim) {
+  document.getElementById("username").value = claim;
+  document.getElementById("preview").textContent = claim;
+}
 async function doSignup() {
   const btn = document.getElementById("signupBtn");
-  const username = document.getElementById("username").value;
-  const email = document.getElementById("email").value;
+  const username = document.getElementById("username").value.trim();
+  const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
   const confirm = document.getElementById("confirm").value;
+  if (!username || !email || !password || !confirm) { toast("Fill in all fields", "error"); return; }
   if (password !== confirm) { toast("Passwords do not match", "error"); return; }
-  btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Creating...';
-  const res = await fetch("/api/auth/register", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({username,email,password}) });
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+  const res = await fetch("/api/auth/register", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({username, email, password})
+  });
   const data = await res.json();
   if (res.ok) {
     localStorage.setItem("token", data.token);
     localStorage.setItem("user", JSON.stringify(data.user));
-    toast("Account created!", "success");
+    toast("Account created! Welcome 🎉", "success");
     setTimeout(() => window.location.href = "/dashboard.html", 700);
   } else {
     toast(data.error || "Registration failed", "error");
-    btn.disabled=false; btn.innerHTML='<i class="fas fa-rocket"></i> Create Account';
+    btn.disabled = false;
+    btn.innerHTML = '<span>Create Account</span><i class="fas fa-rocket"></i>';
   }
 }
+document.addEventListener("keydown", e => { if (e.key === "Enter") doSignup(); });
 </script>
 </body>
 </html>

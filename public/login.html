@@ -4,36 +4,48 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Login — reminiscent</title>
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/landing.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body>
-<nav class="navbar">
-  <a href="/" class="navbar-brand"><div class="brand-icon">✦</div>reminiscent</a>
-  <div class="navbar-links"><a href="/signup.html" class="btn btn-secondary btn-sm">Sign Up</a></div>
+<body class="landing-body">
+<div class="bg-grid"></div>
+<div class="bg-orb bg-orb-1"></div>
+
+<nav class="land-nav">
+  <a href="/" class="land-brand"><span class="land-brand-icon">✦</span>reminiscent</a>
+  <div class="land-nav-links">
+    <a href="/signup.html" class="land-nav-cta">Sign Up</a>
+  </div>
 </nav>
 
-<div class="auth-page">
-  <div class="auth-container">
-    <div class="auth-header">
-      <h1>Welcome Back</h1>
-      <p>Sign in to manage your bio page</p>
+<div class="auth-page-new">
+  <div class="auth-card">
+    <div class="auth-card-header">
+      <div class="auth-logo">✦</div>
+      <h1>Welcome back</h1>
+      <p>Sign in to your account</p>
     </div>
-    <div class="auth-form">
-      <div class="field-group">
-        <label class="field-label">Username or Email</label>
-        <input id="login" class="field-input" type="text" placeholder="Enter your username or email" required>
+    <div class="auth-card-body">
+      <div class="auth-field">
+        <label>Username or Email</label>
+        <div class="auth-input-wrap">
+          <i class="fas fa-user"></i>
+          <input id="login" type="text" placeholder="yourname or email@example.com" autocomplete="username" required>
+        </div>
       </div>
-      <div class="field-group">
-        <label class="field-label">Password</label>
-        <input id="password" class="field-input" type="password" placeholder="Enter your password" required>
+      <div class="auth-field">
+        <label>Password</label>
+        <div class="auth-input-wrap">
+          <i class="fas fa-lock"></i>
+          <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+        </div>
       </div>
-      <button class="btn btn-primary btn-full" id="loginBtn" onclick="doLogin()">
-        <i class="fas fa-sign-in-alt"></i> Sign In
+      <button class="auth-submit-btn" id="loginBtn" onclick="doLogin()">
+        <span>Sign In</span>
+        <i class="fas fa-arrow-right"></i>
       </button>
-      <div class="auth-divider">or</div>
-      <a href="/signup.html" class="btn btn-secondary btn-full"><i class="fas fa-user-plus"></i> Create an Account</a>
+      <div class="auth-alt">Don't have an account? <a href="/signup.html">Create one</a></div>
     </div>
-    <div class="auth-footer">Don't have an account? <a href="/signup.html">Sign up</a></div>
   </div>
 </div>
 
@@ -41,23 +53,23 @@
 <script src="/js/auth.js"></script>
 <script>
 if (localStorage.getItem("token")) window.location.href = "/dashboard.html";
-
 async function doLogin() {
   const btn = document.getElementById("loginBtn");
-  btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
-  const login = document.getElementById("login").value;
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+  const login = document.getElementById("login").value.trim();
   const password = document.getElementById("password").value;
-  if (!login || !password) { toast("Fill in all fields", "error"); btn.disabled=false; btn.innerHTML='<i class="fas fa-sign-in-alt"></i> Sign In'; return; }
+  if (!login || !password) { toast("Fill in all fields", "error"); btn.disabled=false; btn.innerHTML='<span>Sign In</span><i class="fas fa-arrow-right"></i>'; return; }
   const res = await fetch("/api/auth/login", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({login,password}) });
   const data = await res.json();
   if (res.ok) {
     localStorage.setItem("token", data.token);
     localStorage.setItem("user", JSON.stringify(data.user));
-    toast("Login successful!", "success");
-    setTimeout(() => window.location.href = "/dashboard.html", 700);
+    toast("Welcome back!", "success");
+    setTimeout(() => window.location.href = "/dashboard.html", 600);
   } else {
     toast(data.error || "Login failed", "error");
-    btn.disabled=false; btn.innerHTML='<i class="fas fa-sign-in-alt"></i> Sign In';
+    btn.disabled=false; btn.innerHTML='<span>Sign In</span><i class="fas fa-arrow-right"></i>';
   }
 }
 document.addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });

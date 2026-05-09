@@ -62,10 +62,18 @@ async function renderProfile(p) {
     // Background
     const bgLayer = document.getElementById('bgLayer');
     if (p.backgroundImage) {
-      bgLayer.style.backgroundImage = `url(${p.backgroundImage})`;
-      bgLayer.style.backgroundColor = p.backgroundColor || '#000';
+      const isVideo = p.backgroundImage.endsWith('.mp4') || p.backgroundImage.endsWith('.webm');
+      if (isVideo) {
+        bgLayer.innerHTML = `<video src="${p.backgroundImage}" autoplay loop muted playsinline style="width:100%; height:100%; object-fit:cover;"></video>`;
+        bgLayer.style.background = 'none';
+      } else {
+        bgLayer.style.backgroundImage = `url(${p.backgroundImage})`;
+        bgLayer.style.backgroundColor = p.backgroundColor || '#000';
+        bgLayer.innerHTML = '';
+      }
     } else {
       bgLayer.style.background = p.backgroundColor || '#000';
+      bgLayer.innerHTML = '';
     }
     
     // Overlay with blur & opacity
@@ -111,7 +119,6 @@ async function renderProfile(p) {
         const badgeRes = await fetch('/api/admin/badges');
         if (badgeRes.ok) badgeMap = await badgeRes.json();
       } catch (e) {
-        // Fallback if API fails
         badgeMap = {
           'owner': { icon: '👑', title: 'Owner', desc: 'Founder & Owner of Reminiscent', class: 'badge-owner' },
           'admin': { icon: '🛡️', title: 'Admin', desc: 'Platform Administrator', class: 'badge-admin' },
@@ -127,7 +134,6 @@ async function renderProfile(p) {
         };
       }
 
-      // Add badges from profile data
       if (p.badges && Array.isArray(p.badges)) {
         p.badges.forEach(badgeKey => {
           const badge = badgeMap[badgeKey.toLowerCase()];
@@ -137,7 +143,6 @@ async function renderProfile(p) {
         });
       }
 
-      // Auto-badges
       if (!p.badges || !p.badges.includes('member')) {
          badgesEl.innerHTML += `<span class="badge-icon badge-member" title="Member">👤</span>`;
       }
@@ -179,12 +184,10 @@ async function renderProfile(p) {
         a.title = link.platform;
         a.innerHTML = `<i class="${icon}"></i>`;
         
-        // Apply icon color
         if (p.settings && p.settings.monochromeIcons) {
           a.style.color = iconCol;
         }
         
-        // Glow on socials
         if (p.glowSettings && p.glowSettings.socials) {
           a.style.boxShadow = `0 0 8px ${accent}4d`;
         }
@@ -252,7 +255,6 @@ async function renderProfile(p) {
       document.getElementById('profileContent').style.background = 'rgba(0,0,0,0.3)';
     }
 
-    // FINALLY HIDE LOADER
     document.getElementById('pageLoader').classList.add('hidden');
     document.getElementById('profileWrapper').style.display = 'flex';
   } catch (err) {
@@ -264,6 +266,7 @@ async function renderProfile(p) {
 // ============ EFFECTS ============
 function renderEffect(type) {
   const layer = document.getElementById('effectsLayer');
+  layer.innerHTML = ''; // Clear previous effects
   
   switch(type) {
     case 'particles':
@@ -316,52 +319,6 @@ function renderEffect(type) {
         star.style.animationDelay = (Math.random() * 3) + 's';
         layer.appendChild(star);
       }
-      break;
-      
-    case 'fireflies':
-      for (let i = 0; i < 20; i++) {
-        const f = document.createElement('div');
-        f.style.position = 'absolute';
-        f.style.left = Math.random() * 100 + '%';
-        f.style.top = Math.random() * 100 + '%';
-        f.style.width = '4px';
-        f.style.height = '4px';
-        f.style.background = '#ffff00';
-        f.style.borderRadius = '50%';
-        f.style.boxShadow = '0 0 6px #ffff00, 0 0 12px #ffff00';
-        f.style.animation = `float ${Math.random() * 4 + 3}s ease-in-out infinite, pulse ${Math.random() * 2 + 1}s ease-in-out infinite`;
-        f.style.animationDelay = (Math.random() * 5) + 's';
-        layer.appendChild(f);
-      }
-      break;
-      
-    case 'matrix':
-      for (let i = 0; i < 30; i++) {
-        const col = document.createElement('div');
-        col.style.position = 'absolute';
-        col.style.left = (i / 30 * 100) + '%';
-        col.style.top = '-100px';
-        col.style.color = '#00ff00';
-        col.style.fontFamily = 'monospace';
-        col.style.fontSize = '14px';
-        col.style.opacity = '0.4';
-        col.style.animation = `snowfall ${Math.random() * 5 + 3}s linear infinite`;
-        col.style.animationDelay = (Math.random() * 5) + 's';
-        col.textContent = String.fromCharCode(0x30A0 + Math.random() * 96);
-        layer.appendChild(col);
-      }
-      break;
-      
-    case 'oldtv':
-      const scanlines = document.createElement('div');
-      scanlines.style.position = 'absolute';
-      scanlines.style.top = '0';
-      scanlines.style.left = '0';
-      scanlines.style.right = '0';
-      scanlines.style.bottom = '0';
-      scanlines.style.background = 'repeating-linear-gradient(0deg, rgba(0,0,0,0.1) 0px, rgba(0,0,0,0.1) 1px, transparent 1px, transparent 3px)';
-      scanlines.style.opacity = '0.3';
-      layer.appendChild(scanlines);
       break;
   }
 }

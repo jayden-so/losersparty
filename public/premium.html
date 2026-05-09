@@ -1,66 +1,63 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Premium - Reminiscent</title>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Premium — reminiscent</title>
   <link rel="stylesheet" href="/css/style.css">
-  <link rel="stylesheet" href="/css/dashboard.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-brand">
-      <a href="/">
-        <div class="brand-icon">✦</div>
-        <span>reminiscent</span>
-      </a>
-    </div>
-    <nav class="sidebar-nav">
-      <a href="/dashboard" class="nav-item"><i class="fas fa-user"></i><span>Account</span></a>
-      <a href="/customize" class="nav-item"><i class="fas fa-paint-brush"></i><span>Customize</span></a>
-      <a href="/links" class="nav-item"><i class="fas fa-link"></i><span>Links</span></a>
-      <a href="/premium" class="nav-item active"><i class="fas fa-crown"></i><span>Premium</span></a>
-      <a href="/icons" class="nav-item"><i class="fas fa-images"></i><span>Badges</span></a>
-    </nav>
-    <div class="sidebar-footer">
-      <div class="sidebar-user">
-        <div class="sidebar-user-avatar" id="sidebarAvatar">👤</div>
-        <div class="sidebar-user-info">
-          <span class="sidebar-user-name" id="sidebarUsername">username</span>
-          <span class="sidebar-user-uid" id="sidebarUid">UID 000000</span>
-        </div>
-      </div>
-    </div>
-  </aside>
+<div class="app-layout">
+  <div id="app"></div>
   <main class="main-content">
-    <section class="content-section">
-      <h2 class="section-heading">Premium Features</h2>
-      <div class="overview-grid">
-        <div class="overview-card">
-          <div class="overview-card-header"><span class="overview-label">Custom Effects</span><i class="fas fa-magic"></i></div>
-          <div class="overview-value">Unlocked</div>
-          <div class="overview-sub">Cursor trails & sparkles</div>
-        </div>
-        <div class="overview-card">
-          <div class="overview-card-header"><span class="overview-label">Premium Fonts</span><i class="fas fa-font"></i></div>
-          <div class="overview-value">50+ Fonts</div>
-          <div class="overview-sub">Exclusive typography</div>
+    <div class="section-title">Profile Customization</div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="prem-row"><div class="prem-label">Profile Layout</div><select class="prem-select"><option>Modern</option><option>Classic</option><option>Minimal</option><option>Card</option></select></div>
+      <div class="prem-row"><div class="prem-label">Profile Animation</div><select class="prem-select"><option>Fade</option><option>Slide</option><option>Zoom</option><option>None</option></select></div>
+    </div>
+
+    <div class="section-title">Special Customization</div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="prem-row"><div class="prem-label">Cursor Effects</div><select class="prem-select"><option>None</option><option>Trail</option><option>Sparkle</option><option>Snow</option><option>Stars</option></select></div>
+      <div class="prem-row">
+        <div class="prem-label">Cursor Effects Color</div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div id="cursorDot" style="width:14px;height:14px;border-radius:50%;background:#d13333;flex-shrink:0"></div>
+          <span id="cursorVal" style="font-size:.83rem;color:var(--text-2);flex:1">#d13333</span>
+          <label style="color:var(--text-3);cursor:pointer"><i class="fas fa-pencil-alt" style="font-size:.75rem"></i><input type="color" value="#d13333" oninput="document.getElementById('cursorDot').style.background=this.value;document.getElementById('cursorVal').textContent=this.value" style="position:absolute;opacity:0;width:0;height:0"></label>
         </div>
       </div>
-      <div class="stats-card" style="margin-top: 32px;">
-        <h3>Purchase Premium</h3>
-        <p style="color: var(--text-secondary); margin: 16px 0;">Get lifetime access to all premium features for only 5.00€.</p>
-        <button class="btn btn-primary">Upgrade to Premium</button>
+      <div class="prem-row"><div class="prem-label">Text Font</div><button class="btn btn-secondary btn-full" onclick="toast('Font manager coming soon!','info')"><i class="fas fa-font"></i> Manage Text Font</button></div>
+      <div class="prem-row"><div class="prem-label">Page Enter Text</div><input class="prem-input" id="enterText" placeholder='"may God be with us on the day of the dead"'></div>
+    </div>
+
+    <div class="section-title">Settings Customization</div>
+    <div class="card" style="margin-bottom:20px"><div class="card-body">
+      <div class="grid-2">
+        <div><div style="font-size:.75rem;color:var(--text-3);margin-bottom:7px">Typewriter Description</div><button class="btn btn-secondary btn-full" onclick="toast('Typewriter settings coming soon!','info')"><i class="fas fa-keyboard"></i> Manage Typewriter</button></div>
+        <div>
+          <div style="margin-bottom:14px"><div style="font-size:.77rem;color:var(--text-2);margin-bottom:6px">Parallax Profile Animation</div><label class="toggle-wrap"><input type="checkbox" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label></div>
+          <div><div style="font-size:.77rem;color:var(--text-2);margin-bottom:6px">Hide Views</div><label class="toggle-wrap"><input type="checkbox"><div class="toggle-track"></div><div class="toggle-thumb"></div></label></div>
+        </div>
       </div>
-    </section>
+    </div></div>
+
+    <div style="background:linear-gradient(135deg,#2d1b00,#1a0a00);border:1px solid rgba(245,158,11,.3);border-radius:12px;padding:20px;text-align:center">
+      <div style="font-size:1.3rem;margin-bottom:6px">💎 Unlock All Premium Features</div>
+      <div style="font-size:.82rem;color:var(--text-2);margin:0 auto 16px;max-width:400px">Get full access to layout customization, special effects, custom fonts, and exclusive badges.</div>
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="toast('Contact us on Discord to upgrade!','warning')">💎 Upgrade — $2.99/mo</button>
+        <button class="btn btn-secondary" onclick="toast('OG status: $9.99 one-time — contact on Discord','info')">👑 Get OG — $9.99 lifetime</button>
+      </div>
+    </div>
   </main>
-  <script src="/js/auth.js"></script>
-  <script>
-    if (!requireAuth()) window.location.href = '/login';
-    const user = getCurrentUser();
-    document.getElementById('sidebarUsername').textContent = user.username;
-    document.getElementById('sidebarUid').textContent = 'UID ' + (user.id ? user.id.slice(0,6) : '000000');
-  </script>
+</div>
+<div class="toast-container" id="toastContainer"></div>
+<script src="/js/auth.js"></script>
+<script>
+requireAuth();
+document.getElementById("app").innerHTML = buildSidebar("premium");
+apiRequest("/api/profile/me").then(async r => { if(r.ok){const p=await r.json();if(p.avatar){const a=document.getElementById("sidebarAvatar");if(a)a.innerHTML=`<img src="${p.avatar}" alt="">`;}} });
+</script>
 </body>
 </html>

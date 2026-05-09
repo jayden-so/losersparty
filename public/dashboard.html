@@ -1,361 +1,83 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Account - Reminiscent</title>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Account Settings — reminiscent</title>
   <link rel="stylesheet" href="/css/style.css">
-  <link rel="stylesheet" href="/css/dashboard.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-  <!-- Sidebar -->
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-brand">
-      <a href="/">
-        <div class="brand-icon">✦</div>
-        <span>reminiscent</span>
-      </a>
-    </div>
-    
-    <nav class="sidebar-nav">
-      <div class="nav-section">
-        <a href="/dashboard" class="nav-item active" data-page="account">
-          <i class="fas fa-user"></i>
-          <span>Account</span>
-          <i class="fas fa-chevron-down nav-arrow"></i>
-        </a>
-        <div class="nav-sub">
-          <a href="/dashboard" class="nav-sub-item active">Overview</a>
-          <a href="/dashboard#analytics" class="nav-sub-item">Analytics</a>
-          <a href="/dashboard#badges" class="nav-sub-item">Badges</a>
-          <a href="/dashboard#settings" class="nav-sub-item">Settings</a>
-        </div>
-      </div>
-      
-      <a href="/customize" class="nav-item" data-page="customize">
-        <i class="fas fa-paint-brush"></i>
-        <span>Customize</span>
-      </a>
-      
-      <a href="/links" class="nav-item" data-page="links">
-        <i class="fas fa-link"></i>
-        <span>Links</span>
-      </a>
-      
-      <div class="nav-section">
-        <a href="#" class="nav-item" data-page="premium">
-          <i class="fas fa-crown"></i>
-          <span>Premium</span>
-          <i class="fas fa-chevron-down nav-arrow"></i>
-        </a>
-      </div>
-      
-      <a href="#" class="nav-item" data-page="imagehost">
-        <i class="fas fa-images"></i>
-        <span>Image Host</span>
-      </a>
-      
-      <a href="#" class="nav-item" data-page="templates">
-        <i class="fas fa-palette"></i>
-        <span>Templates</span>
-      </a>
-    </nav>
-    
-    <div class="sidebar-footer">
-      <div class="sidebar-help">
-        <p>Have a question or need support?</p>
-        <a href="#" class="btn btn-sm" style="background: var(--accent); color: white; width: 100%; margin-top: 8px;">
-          <i class="fas fa-question-circle"></i> Help Center
-        </a>
-      </div>
-      <div class="sidebar-links">
-        <p>Check out your page</p>
-        <a href="#" id="myPageLink" class="btn btn-sm btn-secondary" style="width: 100%; margin-top: 8px;">
-          <i class="fas fa-external-link-alt"></i> My Page
-        </a>
-      </div>
-      <a href="#" class="btn btn-sm" style="background: var(--accent); color: white; width: 100%; margin-top: 12px;" id="shareBtn">
-        <i class="fas fa-share-alt"></i> Share Your Profile
-      </a>
-      <div class="sidebar-user">
-        <div class="sidebar-user-avatar" id="sidebarAvatar">👤</div>
-        <div class="sidebar-user-info">
-          <span class="sidebar-user-name" id="sidebarUsername">username</span>
-          <span class="sidebar-user-uid" id="sidebarUid">UID 000000</span>
-        </div>
-        <div class="sidebar-user-menu" onclick="logout()">
-          <i class="fas fa-ellipsis-h"></i>
-        </div>
-      </div>
-    </div>
-  </aside>
-
-  <!-- Main Content -->
+<div class="app-layout">
+  <div id="app"></div>
   <main class="main-content">
-    <!-- Account Overview -->
-    <section class="content-section">
-      <h2 class="section-heading">Account Overview</h2>
-      <div class="overview-grid">
-        <div class="overview-card">
-          <div class="overview-card-header">
-            <span class="overview-label">Username</span>
-            <i class="fas fa-pen"></i>
-          </div>
-          <div class="overview-value" id="overviewUsername">loading...</div>
-          <div class="overview-sub">Change available now</div>
-        </div>
-        <div class="overview-card">
-          <div class="overview-card-header">
-            <span class="overview-label">Alias</span>
-            <i class="fas fa-user-friends"></i>
-          </div>
-          <div class="overview-value" id="overviewAlias">0 Aliases Used</div>
-          <div class="overview-sub">5 Alias Slots Remaining</div>
-        </div>
-        <div class="overview-card">
-          <div class="overview-card-header">
-            <span class="overview-label">UID</span>
-            <i class="fas fa-hashtag"></i>
-          </div>
-          <div class="overview-value" id="overviewUid">000000</div>
-          <div class="overview-sub" id="overviewJoined">Joined recently</div>
-        </div>
-        <div class="overview-card">
-          <div class="overview-card-header">
-            <span class="overview-label">Profile Views</span>
-            <i class="fas fa-eye"></i>
-          </div>
-          <div class="overview-value" id="overviewViews">0</div>
-          <div class="overview-sub" id="overviewViewsSub">+0 views since last 14 days</div>
-        </div>
-      </div>
-    </section>
+    <div class="page-title">Account Settings</div>
 
-    <!-- Account Statistics -->
-    <section class="content-section">
-      <h2 class="section-heading">Account Statistics</h2>
-      <div class="stats-card">
-        <h3 class="stats-title">Profile Completion</h3>
-        <div class="progress-bar-container">
-          <div class="progress-bar" id="progressBar" style="width: 20%"></div>
-          <span class="progress-label" id="progressLabel">20% completed</span>
-        </div>
-        
-        <div class="completion-alert">
-          <i class="fas fa-exclamation-circle" style="color: var(--warning);"></i>
-          <div>
-            <strong>Your profile isn't complete yet!</strong>
-            <p>Complete your profile to make it more discoverable and appealing.</p>
-          </div>
-        </div>
-        
-        <div class="completion-tasks">
-          <div class="task-item" id="task-avatar">
-            <i class="fas fa-circle task-icon incomplete"></i>
-            <span>Upload An Avatar</span>
-            <i class="fas fa-chevron-right" style="margin-left: auto; color: var(--text-muted);"></i>
-          </div>
-          <div class="task-item" id="task-bio">
-            <i class="fas fa-circle task-icon incomplete"></i>
-            <span>Add A Description</span>
-            <i class="fas fa-chevron-right" style="margin-left: auto; color: var(--text-muted);"></i>
-          </div>
-          <div class="task-item" id="task-discord">
-            <i class="fas fa-circle task-icon incomplete"></i>
-            <span>Link Discord Account</span>
-            <i class="fas fa-chevron-right" style="margin-left: auto; color: var(--text-muted);"></i>
-          </div>
-          <div class="task-item" id="task-socials">
-            <i class="fas fa-circle task-icon incomplete"></i>
-            <span>Add Socials</span>
-            <i class="fas fa-chevron-right" style="margin-left: auto; color: var(--text-muted);"></i>
-          </div>
-          <div class="task-item" id="task-views">
-            <i class="fas fa-circle task-icon incomplete"></i>
-            <span>Reach 10 profile views</span>
-          </div>
-        </div>
-      </div>
-    </section>
+    <div class="section-title">General Information</div>
+    <div class="account-input-card" style="margin-bottom:16px">
+      <div class="account-field"><div class="account-field-label">Username</div><div class="account-field-value"><i class="fas fa-pencil-alt"></i><input id="fieldUsername" readonly></div></div>
+      <div class="account-field"><div class="account-field-label">Display Name</div><div class="account-field-value"><i class="fas fa-comment-alt"></i><input id="fieldDisplayName" placeholder="Your display name" onblur="saveDisplayName()"></div></div>
+      <div class="account-field"><div class="account-field-label">Alias</div><div class="account-field-value"><button class="alias-btn" onclick="toast('Alias manager coming soon','info')"><i class="fas fa-user"></i> Open Alias Manager</button></div></div>
+      <div class="account-field"><div class="account-field-label">Email</div><div class="account-field-value"><i class="fas fa-envelope"></i><input id="fieldEmail" readonly type="password"></div></div>
+    </div>
 
-    <!-- Manage Account -->
-    <section class="content-section">
-      <h2 class="section-heading">Manage your account</h2>
-      <p class="section-sub">Change your email, username and more.</p>
-      
-      <div class="manage-list">
-        <div class="manage-item" onclick="openModal('usernameModal')">
-          <i class="fas fa-pen"></i>
-          <span>Change Username</span>
-        </div>
-        <div class="manage-item" onclick="openModal('displayNameModal')">
-          <i class="fas fa-keyboard"></i>
-          <span>Change Display Name</span>
-        </div>
-        <div class="manage-item" onclick="openModal('emailModal')">
-          <i class="fas fa-envelope"></i>
-          <span>Change Email</span>
-        </div>
-        <div class="manage-item" onclick="openModal('passwordModal')">
-          <i class="fas fa-lock"></i>
-          <span>Change Password</span>
-        </div>
-        <div class="manage-item" onclick="openModal('settingsModal')">
-          <i class="fas fa-cog"></i>
-          <span>Account Settings</span>
-        </div>
-      </div>
-    </section>
+    <div class="section-title">Language Settings</div>
+    <div class="card" style="margin-bottom:16px"><div class="card-body">
+      <p style="font-size:.77rem;color:var(--text-3);margin-bottom:10px">Choose the language you want to use on reminiscent.</p>
+      <select class="field-input"><option>🇺🇸 English (US)</option><option>🇪🇸 Spanish</option><option>🇫🇷 French</option></select>
+    </div></div>
 
-    <!-- Connections -->
-    <section class="content-section">
-      <h2 class="section-heading">Connections</h2>
-      <p class="section-sub">Link your accounts to reminiscent.</p>
-      
-      <div class="connections-list">
-        <div class="connection-item" id="discordConnection">
-          <div class="connection-info">
-            <i class="fab fa-discord" style="color: #5865F2; font-size: 1.2rem;"></i>
-            <span>Discord Not Connected</span>
-          </div>
-          <button class="btn btn-sm btn-secondary" onclick="connectDiscord()">Connect</button>
-        </div>
-        <div class="connection-item">
-          <div class="connection-info">
-            <i class="fab fa-spotify" style="color: #1DB954; font-size: 1.2rem;"></i>
-            <span>Spotify Not Connected</span>
-          </div>
-          <button class="btn btn-sm btn-secondary">Connect</button>
-        </div>
-      </div>
-    </section>
+    <div class="section-title">Discord Settings</div>
+    <div class="card" style="margin-bottom:16px">
+      <div style="padding:12px 14px 10px;font-size:.77rem;color:var(--text-3)">Claim your reminiscent badges and perks as roles on the official Discord server</div>
+      <div style="padding:0 14px 14px"><button class="btn btn-secondary btn-full" onclick="toast('Join our Discord to claim perks!','info')">Claim Now</button></div>
+    </div>
 
-    <!-- Account Analytics -->
-    <section class="content-section">
-      <h2 class="section-heading">
-        Account Analytics
-        <span class="badge-btn">View More</span>
-      </h2>
-      <div class="analytics-card">
-        <h4>Profile Views in the last <span style="color: var(--accent);">14 days</span></h4>
-        <div class="analytics-chart" id="analyticsChart">
-          <canvas id="viewsChart" width="100%" height="200"></canvas>
-        </div>
-        <div class="analytics-summary">
-          <div class="analytics-stat">
-            <span class="analytics-stat-value" id="totalViews">0</span>
-            <span class="analytics-stat-label">Total Views</span>
-          </div>
-          <div class="analytics-stat">
-            <span class="analytics-stat-value" id="uniqueVisitors">0</span>
-            <span class="analytics-stat-label">Unique Visitors</span>
-          </div>
-          <div class="analytics-stat">
-            <span class="analytics-stat-value" id="avgDaily">0</span>
-            <span class="analytics-stat-label">Avg. Daily</span>
-          </div>
-        </div>
+    <div class="section-title">Security Settings</div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="setting-row">
+        <div><div class="setting-row-title">Multi-factor authentication</div><div class="setting-row-desc">Adds a layer of security to your account</div></div>
+        <label class="toggle-wrap"><input type="checkbox"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
       </div>
-    </section>
+      <div class="setting-row">
+        <div><div class="setting-row-title">Login with Discord</div><div class="setting-row-desc">Sign in to your account with Discord</div></div>
+        <label class="toggle-wrap"><input type="checkbox" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+      </div>
+    </div>
+
+    <div class="section-title">Email Marketing</div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="setting-row">
+        <div><div class="setting-row-title">Email updates</div><div class="setting-row-desc">Receive occasional emails about launches, features, and product updates.</div></div>
+        <label class="toggle-wrap"><input type="checkbox"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+      </div>
+    </div>
+
+    <div class="section-title">Account Actions</div>
+    <div class="card" style="margin-bottom:20px">
+      <div class="action-section">Recovery codes are one-time use. Used codes can't be reused.</div>
+      <div class="action-btn-row"><button class="btn" onclick="toast('Recovery codes regenerated!','success')">Regenerate Recovery Codes</button></div>
+      <div class="action-btn-row"><button class="btn" onclick="toast('Email change coming soon','info')">Change Email</button></div>
+      <div class="action-section">By changing your password, you will be logged out of every device.</div>
+      <div class="action-btn-row"><button class="btn" onclick="toast('Password change coming soon','info')">Change Password</button></div>
+      <div class="action-btn-row"><button class="btn" onclick="toast('Discord unlinked','info')">Unlink Discord</button></div>
+      <div class="action-btn-row"><button class="btn danger" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button></div>
+    </div>
+
+    <div class="section-title">Analytics</div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-label">Total Views</div><div class="stat-value" id="statViews">—</div></div>
+      <div class="stat-card"><div class="stat-label">Unique Visitors</div><div class="stat-value" id="statVisitors">—</div></div>
+      <div class="stat-card"><div class="stat-label">Member Since</div><div class="stat-value" id="statJoined" style="font-size:.85rem">—</div></div>
+      <div class="stat-card"><div class="stat-label">Social Links</div><div class="stat-value" id="statLinks">—</div></div>
+    </div>
+    <div class="card" style="margin-top:10px"><div class="card-body">
+      <div style="font-size:.82rem;margin-bottom:10px;color:var(--text-2)">Profile Views — last 14 days</div>
+      <div id="chart" style="height:140px;display:flex;align-items:flex-end;gap:3px;padding:0 4px"></div>
+    </div></div>
   </main>
-
-  <!-- Modals -->
-  <div class="modal-overlay" id="usernameModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>Change Username</h3>
-        <button class="modal-close" onclick="closeModal('usernameModal')">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div class="input-group">
-          <label>New Username</label>
-          <input type="text" class="input-field" id="newUsername" placeholder="Enter new username">
-        </div>
-        <button class="btn btn-primary" onclick="changeUsername()">Save Changes</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-overlay" id="displayNameModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>Change Display Name</h3>
-        <button class="modal-close" onclick="closeModal('displayNameModal')">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div class="input-group">
-          <label>New Display Name</label>
-          <input type="text" class="input-field" id="newDisplayName" placeholder="Enter display name">
-        </div>
-        <button class="btn btn-primary" onclick="changeDisplayName()">Save Changes</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-overlay" id="emailModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>Change Email</h3>
-        <button class="modal-close" onclick="closeModal('emailModal')">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div class="input-group">
-          <label>New Email</label>
-          <input type="email" class="input-field" id="newEmail" placeholder="Enter new email">
-        </div>
-        <button class="btn btn-primary" onclick="changeEmail()">Save Changes</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-overlay" id="passwordModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>Change Password</h3>
-        <button class="modal-close" onclick="closeModal('passwordModal')">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div class="input-group">
-          <label>Current Password</label>
-          <input type="password" class="input-field" id="currentPassword" placeholder="Current password">
-        </div>
-        <div class="input-group">
-          <label>New Password</label>
-          <input type="password" class="input-field" id="newPassword" placeholder="New password">
-        </div>
-        <button class="btn btn-primary" onclick="changePassword()">Save Changes</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-overlay" id="settingsModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>Account Settings</h3>
-        <button class="modal-close" onclick="closeModal('settingsModal')">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div class="setting-toggle">
-          <span>Profile Visibility</span>
-          <label class="toggle"><input type="checkbox" id="profileVisibility" checked><span class="toggle-slider"></span></label>
-        </div>
-        <div class="setting-toggle">
-          <span>Show Profile Views</span>
-          <label class="toggle"><input type="checkbox" id="showViews" checked><span class="toggle-slider"></span></label>
-        </div>
-        <div class="setting-toggle">
-          <span>Allow Search Indexing</span>
-          <label class="toggle"><input type="checkbox" id="searchIndex" checked><span class="toggle-slider"></span></label>
-        </div>
-        <button class="btn btn-primary" style="margin-top: 16px;" onclick="saveSettings()">Save Settings</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast-container" id="toastContainer"></div>
-
-  <script src="/js/auth.js"></script>
-  <script src="/js/dashboard.js"></script>
+</div>
+<div class="toast-container" id="toastContainer"></div>
+<script src="/js/auth.js"></script>
+<script src="/js/dashboard.js"></script>
 </body>
 </html>

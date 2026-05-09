@@ -1,171 +1,64 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Badges - Reminiscent</title>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Badges — reminiscent</title>
   <link rel="stylesheet" href="/css/style.css">
-  <link rel="stylesheet" href="/css/dashboard.css">
-  <link rel="stylesheet" href="/css/badges.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-  <!-- Sidebar -->
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-brand">
-      <a href="/">
-        <div class="brand-icon">✦</div>
-        <span>reminiscent</span>
-      </a>
-    </div>
-    
-    <nav class="sidebar-nav">
-      <div class="nav-section">
-        <a href="/dashboard" class="nav-item" data-page="account">
-          <i class="fas fa-user"></i>
-          <span>Account</span>
-          <i class="fas fa-chevron-down nav-arrow"></i>
-        </a>
-        <div class="nav-sub">
-          <a href="/dashboard" class="nav-sub-item">Overview</a>
-          <a href="/dashboard#analytics" class="nav-sub-item">Analytics</a>
-          <a href="/dashboard#badges" class="nav-sub-item">Badges</a>
-          <a href="/dashboard#settings" class="nav-sub-item">Settings</a>
-        </div>
-      </div>
-      
-      <a href="/customize" class="nav-item" data-page="customize">
-        <i class="fas fa-paint-brush"></i>
-        <span>Customize</span>
-      </a>
-      
-      <a href="/links" class="nav-item" data-page="links">
-        <i class="fas fa-link"></i>
-        <span>Links</span>
-      </a>
-      
-      <div class="nav-section">
-        <a href="/premium" class="nav-item" data-page="premium">
-          <i class="fas fa-crown"></i>
-          <span>Premium</span>
-        </a>
-      </div>
-      
-      <a href="/badges" class="nav-item active" data-page="badges">
-        <i class="fas fa-images"></i>
-        <span>Badges</span>
-      </a>
-      
-      <a href="#" class="nav-item" data-page="templates">
-        <i class="fas fa-palette"></i>
-        <span>Templates</span>
-      </a>
-    </nav>
-    
-    <div class="sidebar-footer">
-      <div class="sidebar-help">
-        <p>Have a question or need support?</p>
-        <a href="#" class="btn btn-sm" style="background: var(--accent); color: white; width: 100%; margin-top: 8px;">
-          <i class="fas fa-question-circle"></i> Help Center
-        </a>
-      </div>
-      <div class="sidebar-links">
-        <p>Check out your page</p>
-        <a href="#" id="myPageLink" class="btn btn-sm btn-secondary" style="width: 100%; margin-top: 8px;">
-          <i class="fas fa-external-link-alt"></i> My Page
-        </a>
-      </div>
-      <a href="#" class="btn btn-sm" style="background: var(--accent); color: white; width: 100%; margin-top: 12px;" id="shareBtn">
-        <i class="fas fa-share-alt"></i> Share Your Profile
-      </a>
-      <div class="sidebar-user">
-        <div class="sidebar-user-avatar" id="sidebarAvatar">👤</div>
-        <div class="sidebar-user-info">
-          <span class="sidebar-user-name" id="sidebarUsername">username</span>
-          <span class="sidebar-user-uid" id="sidebarUid">UID 000000</span>
-        </div>
-        <div class="sidebar-user-menu" onclick="logout()">
-          <i class="fas fa-ellipsis-h"></i>
-        </div>
-      </div>
-    </div>
-  </aside>
-
-  <!-- Main Content -->
+<div class="app-layout">
+  <div id="app"></div>
   <main class="main-content">
-    <!-- Badges Header -->
-    <section class="content-section">
-      <div class="badges-header">
-        <h2 class="section-heading">All Badges</h2>
-        <div class="badges-filter">
-          <select id="badgeFilter" class="badge-select">
-            <option value="all">All Badges</option>
-            <option value="owned">Owned Badges</option>
-            <option value="available">Available Badges</option>
-            <option value="special">Special</option>
-            <option value="seasonal">Seasonal</option>
-          </select>
-        </div>
-      </div>
-    </section>
-
-    <!-- Badges Grid -->
-    <section class="content-section">
-      <div class="badges-grid" id="badgesGrid">
-        <!-- Badges will be loaded here -->
-      </div>
-    </section>
-
-    <!-- Custom Badges Section -->
-    <section class="content-section">
-      <div class="custom-badges-header">
-        <h2 class="section-heading">
-          <i class="fas fa-star"></i> Custom Badges
-          <span class="badge-new">New</span>
-        </h2>
-        <p class="section-sub">Custom badges allow you to create your own badges with a custom icon and name. You can edit your custom badges by using edit credits.</p>
-      </div>
-      <div class="custom-badges-list" id="customBadgesList">
-        <div class="custom-badge-placeholder">
-          <i class="fas fa-plus"></i>
-          <p>No custom badges yet</p>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Badge Detail Modal -->
-  <div class="modal-overlay" id="badgeModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 id="badgeModalTitle">Badge Details</h3>
-        <button class="modal-close" onclick="closeBadgeModal()">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div class="badge-modal-content">
-          <div class="badge-modal-icon" id="badgeModalIcon">👑</div>
-          <div class="badge-modal-info">
-            <h4 id="badgeModalName">Badge Name</h4>
-            <p id="badgeModalDesc">Badge description goes here</p>
-            <div class="badge-modal-meta">
-              <span id="badgeModalCategory" class="badge-category">Special</span>
-              <span id="badgeModalStatus" class="badge-status">Available</span>
-            </div>
-          </div>
-        </div>
-        <div class="badge-modal-actions">
-          <button class="btn btn-primary" id="badgeModalAction" onclick="handleBadgeAction()">
-            <i class="fas fa-lock"></i> Unlock
-          </button>
-        </div>
-      </div>
+    <div class="badges-header">
+      <button class="badges-filter-btn" id="filterBtn" onclick="cycleFilter()">All Badges <i class="fas fa-chevron-down"></i></button>
     </div>
-  </div>
+    <div class="card"><div class="badge-list" id="badgeList"><div style="padding:40px;text-align:center;color:var(--text-3)">Loading...</div></div></div>
+  </main>
+</div>
+<div class="toast-container" id="toastContainer"></div>
+<script src="/js/auth.js"></script>
+<script>
+requireAuth();
+document.getElementById("app").innerHTML = buildSidebar("account");
 
-  <!-- Toast Container -->
-  <div class="toast-container" id="toastContainer"></div>
+const COLORS = { owner:"#fbbf24",admin:"#ef4444",verified:"#3b82f6",premium:"#a855f7",og:"#f59e0b",donor:"#f59e0b",gifter:"#10b981",imagehost:"#3b82f6",booster:"#5865F2",bughunter:"#22c55e" };
+const ACTIONS = { admin:{label:"Staff Only"}, verified:{label:"Unlock",msg:"Contact staff on Discord"}, premium:{label:"Purchase",msg:"Upgrade to Premium"}, og:{label:"Get OG",msg:"Purchase OG lifetime status"}, donor:{label:"Donate",msg:"Donate at least $10"}, gifter:{label:"Gift",msg:"Gift a product to another user"}, imagehost:{label:"Purchase",msg:"Purchase Image Host"}, booster:{label:"Boost",msg:"Boost the Discord server"}, bughunter:{label:"Report",msg:"Report a bug to the team"} };
 
-  <script src="/js/auth.js"></script>
-  <script src="/js/badges.js"></script>
+let allBadges = {}, myBadges = [], filter = "all";
+const filters = ["all","earned","locked"];
+
+async function load() {
+  const [bRes, pRes] = await Promise.all([fetch("/api/admin/badges"), apiRequest("/api/profile/me")]);
+  allBadges = await bRes.json();
+  if (pRes.ok) { const p = await pRes.json(); myBadges = p.badges || []; if (p.avatar) { const a=document.getElementById("sidebarAvatar"); if(a)a.innerHTML=`<img src="${p.avatar}" alt="">`; } }
+  render();
+}
+
+function render() {
+  document.getElementById("filterBtn").innerHTML = `${filter.charAt(0).toUpperCase()+filter.slice(1)} Badges <i class="fas fa-chevron-down"></i>`;
+  const entries = Object.entries(allBadges).filter(([k]) => filter==="all"||( filter==="earned"?myBadges.includes(k):!myBadges.includes(k)));
+  const list = document.getElementById("badgeList");
+  if (!entries.length) { list.innerHTML='<div style="padding:40px;text-align:center;color:var(--text-3)">No badges in this category.</div>'; return; }
+  list.innerHTML = entries.map(([key,b]) => {
+    const has = myBadges.includes(key);
+    const color = COLORS[key] || "#7c3aed";
+    const action = ACTIONS[key];
+    const actionHtml = has
+      ? `<span class="earned-tag">Purchased</span>`
+      : action?.label && action.label !== "Staff Only" && action.label !== "Earned"
+        ? `<button class="btn btn-sm" onclick="toast('${action.msg||""}','info')">${action.label}</button>`
+        : action?.label === "Staff Only" ? `<span style="font-size:.73rem;color:var(--text-3)">Staff Only</span>` : "";
+    return `<div class="badge-list-item">
+      <div class="badge-list-icon" style="background:${color}22;border-color:${color}44">${b.icon}</div>
+      <div class="badge-list-info"><div class="badge-list-name">${b.title}</div><div class="badge-list-desc">${b.desc}</div></div>
+      <div class="badge-list-action">${actionHtml}</div>
+    </div>`;
+  }).join("");
+}
+
+function cycleFilter() { filter = filters[(filters.indexOf(filter)+1)%filters.length]; render(); }
+load();
+</script>
 </body>
 </html>

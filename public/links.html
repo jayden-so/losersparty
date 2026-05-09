@@ -1,81 +1,123 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Links - Reminiscent</title>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Links — reminiscent</title>
   <link rel="stylesheet" href="/css/style.css">
-  <link rel="stylesheet" href="/css/dashboard.css">
-  <link rel="stylesheet" href="/css/customize.css">
-  <link rel="stylesheet" href="/css/links.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-  <!-- Sidebar -->
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-brand">
-      <a href="/"><div class="brand-icon">✦</div><span>reminiscent</span></a>
-    </div>
-    <nav class="sidebar-nav">
-      <div class="nav-section">
-        <a href="/dashboard" class="nav-item"><i class="fas fa-user"></i><span>Account</span></a>
-      </div>
-      <a href="/customize" class="nav-item"><i class="fas fa-paint-brush"></i><span>Customize</span></a>
-      <a href="/links" class="nav-item active"><i class="fas fa-link"></i><span>Links</span></a>
-      <div class="nav-section">
-        <a href="#" class="nav-item"><i class="fas fa-crown"></i><span>Premium</span></a>
-      </div>
-      <a href="#" class="nav-item"><i class="fas fa-images"></i><span>Image Host</span></a>
-      <a href="#" class="nav-item"><i class="fas fa-palette"></i><span>Templates</span></a>
-    </nav>
-    <div class="sidebar-footer">
-      <div class="sidebar-user">
-        <div class="sidebar-user-avatar" id="sidebarAvatar">👤</div>
-        <div class="sidebar-user-info">
-          <span class="sidebar-user-name" id="sidebarUsername">username</span>
-          <span class="sidebar-user-uid" id="sidebarUid">UID</span>
-        </div>
-        <div class="sidebar-user-menu" onclick="logout()"><i class="fas fa-ellipsis-h"></i></div>
-      </div>
-    </div>
-  </aside>
-
+<div class="app-layout">
+  <div id="app"></div>
   <main class="main-content">
-    <div class="customize-header">
-      <h1>Manage Links</h1>
-      <button class="btn btn-primary" onclick="saveLinks()">
-        <i class="fas fa-save"></i> Save Changes
-      </button>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;font-weight:600"><i class="fas fa-link" style="color:var(--accent)"></i> Link your social media profiles.</div>
+        <div class="links-intro">Pick a social media to add to your profile.</div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="save()"><i class="fas fa-save"></i> Save</button>
     </div>
 
-    <!-- Social Links -->
-    <section class="content-section">
-      <h2 class="section-heading">Social Links</h2>
-      <p class="section-sub">Add your social media profiles. They'll appear as icons on your page.</p>
-      
-      <div id="socialLinksContainer" class="links-list"></div>
-      
-      <button class="btn btn-secondary" style="margin-top: 12px;" onclick="addSocialLink()">
-        <i class="fas fa-plus"></i> Add Social Link
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-body" style="padding-bottom:12px">
+        <div class="social-icons-grid" id="socialGrid"></div>
+        <div id="urlInputRow" style="display:none;padding:12px 0 4px;border-top:1px solid var(--border)">
+          <div style="font-size:.75rem;color:var(--text-3);margin-bottom:6px" id="urlLabel"></div>
+          <input class="field-input" id="urlInput" placeholder="https://...">
+        </div>
+      </div>
+      <button class="add-custom-url-btn" onclick="addCustomLink()">
+        <div class="add-custom-url-icon"><i class="fas fa-globe"></i></div>
+        <div><strong style="display:block;font-size:.83rem;font-weight:600;margin-bottom:1px">Add Custom URL</strong><span style="font-size:.72rem;color:var(--text-3)">Use your own URL and choose an icon to match.</span></div>
       </button>
-    </section>
-
-    <!-- Custom Links -->
-    <section class="content-section">
-      <h2 class="section-heading">Custom Links</h2>
-      <p class="section-sub">Add custom buttons that link anywhere. They appear as clickable cards on your profile.</p>
-      
-      <div id="customLinksContainer" class="links-list"></div>
-      
-      <button class="btn btn-secondary" style="margin-top: 12px;" onclick="addCustomLink()">
-        <i class="fas fa-plus"></i> Add Custom Link
-      </button>
-    </section>
+      <div id="customLinks"></div>
+    </div>
   </main>
+</div>
+<div class="toast-container" id="toastContainer"></div>
+<script src="/js/auth.js"></script>
+<script>
+requireAuth();
+document.getElementById("app").innerHTML = buildSidebar("links");
 
-  <div class="toast-container" id="toastContainer"></div>
+const SOCIALS = [
+  {id:"snapchat",icon:"fab fa-snapchat",color:"#FFFC00"},{id:"youtube",icon:"fab fa-youtube",color:"#FF0000"},
+  {id:"discord",icon:"fab fa-discord",color:"#5865F2"},{id:"spotify",icon:"fab fa-spotify",color:"#1DB954"},
+  {id:"instagram",icon:"fab fa-instagram",color:"#E1306C"},{id:"twitter",icon:"fab fa-twitter",color:"#1DA1F2"},
+  {id:"tiktok",icon:"fab fa-tiktok",color:"#fff"},{id:"telegram",icon:"fab fa-telegram",color:"#2CA5E0"},
+  {id:"soundcloud",icon:"fab fa-soundcloud",color:"#FF5500"},{id:"paypal",icon:"fab fa-paypal",color:"#003087"},
+  {id:"github",icon:"fab fa-github",color:"#fff"},{id:"roblox",icon:"fas fa-gamepad",color:"#E2231A"},
+  {id:"twitch",icon:"fab fa-twitch",color:"#9146FF"},{id:"reddit",icon:"fab fa-reddit",color:"#FF4500"},
+  {id:"linkedin",icon:"fab fa-linkedin",color:"#0A66C2"},{id:"steam",icon:"fab fa-steam",color:"#1b2838"},
+  {id:"pinterest",icon:"fab fa-pinterest",color:"#BD081C"},{id:"facebook",icon:"fab fa-facebook",color:"#1877F2"},
+  {id:"patreon",icon:"fab fa-patreon",color:"#F96854"},{id:"threads",icon:"fas fa-at",color:"#fff"},
+  {id:"website",icon:"fas fa-globe",color:"#aaa"},{id:"email",icon:"fas fa-envelope",color:"#aaa"},
+];
 
-  <script src="/js/auth.js"></script>
-  <script src="/js/links.js"></script>
+let socials = {}, customLinks = [], selected = null;
+
+async function load() {
+  const res = await apiRequest("/api/profile/me");
+  if (!res.ok) return;
+  const p = await res.json();
+  if (p.avatar) { const a=document.getElementById("sidebarAvatar"); if(a)a.innerHTML=`<img src="${p.avatar}" alt="">`; }
+  (p.socialLinks||[]).forEach(l => socials[l.platform] = l.url);
+  customLinks = p.customLinks || [];
+  renderGrid(); renderCustom();
+}
+
+function renderGrid() {
+  document.getElementById("socialGrid").innerHTML = SOCIALS.map(s =>
+    `<button class="social-icon-btn ${selected===s.id?'selected':''}" title="${s.id}" onclick="selectSocial('${s.id}','${s.label||s.id}')">
+      <i class="${s.icon}" style="color:${s.color}"></i>
+    </button>`
+  ).join("");
+}
+
+function selectSocial(id, label) {
+  selected = selected === id ? null : id;
+  renderGrid();
+  const row = document.getElementById("urlInputRow");
+  if (selected) {
+    row.style.display = "block";
+    document.getElementById("urlLabel").textContent = label || id;
+    const inp = document.getElementById("urlInput");
+    inp.value = socials[id] || "";
+    inp.onchange = () => { socials[id] = inp.value; };
+    inp.focus();
+  } else {
+    row.style.display = "none";
+  }
+}
+
+function addCustomLink() {
+  customLinks.push({ title: "Custom URL", url: "", icon: "fas fa-link" });
+  renderCustom();
+}
+
+function renderCustom() {
+  document.getElementById("customLinks").innerHTML = customLinks.map((l, i) =>
+    `<div class="custom-link-card">
+      <div class="custom-link-header">
+        <i class="fas fa-grip-vertical" style="color:var(--text-3);cursor:grab"></i>
+        <span class="custom-link-header-title"><input value="${l.title}" onchange="customLinks[${i}].title=this.value" style="background:transparent;border:none;outline:none;color:var(--text);font-size:.83rem;font-weight:600;width:100%"></span>
+        <div class="custom-link-header-actions">
+          <button title="Preview" onclick="customLinks[${i}].url&&window.open(customLinks[${i}].url,'_blank')"><i class="fas fa-eye"></i></button>
+          <button class="del" title="Delete" onclick="customLinks.splice(${i},1);renderCustom()"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>
+      <div class="custom-link-url"><input value="${l.url}" onchange="customLinks[${i}].url=this.value" placeholder="https://..." style="background:transparent;border:none;outline:none;color:var(--text-3);font-size:.79rem;width:100%"></div>
+    </div>`
+  ).join("");
+}
+
+async function save() {
+  const socialLinks = Object.entries(socials).filter(([,v])=>v).map(([k,v])=>({platform:k,url:v}));
+  const res = await apiRequest("/api/profile/me",{method:"PUT",body:JSON.stringify({socialLinks,customLinks:customLinks.filter(l=>l.title&&l.url)})});
+  if (res.ok) toast("Links saved!","success"); else toast("Failed","error");
+}
+
+load();
+</script>
 </body>
 </html>

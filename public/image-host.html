@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Image Host — reminiscent</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div class="app-layout">
+  <div id="app"></div>
+  <main class="main-content">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+      <div class="page-title" style="margin-bottom:0">Image Host</div>
+      <button class="btn btn-secondary btn-sm" onclick="clearAll()"><i class="fas fa-trash"></i> Clear All</button>
+    </div>
+
+    <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()" ondrop="handleDrop(event)" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')">
+      <i class="fas fa-cloud-upload-alt"></i>
+      <strong>Click or drag &amp; drop files here</strong>
+      <span>PNG, JPG, GIF, WebP, MP3, MP4 — up to 10MB</span>
+      <input type="file" id="fileInput" multiple accept="image/*,audio/*,video/*" hidden onchange="handleFiles(this.files)">
+    </div>
+
+    <div id="filesGrid" class="files-grid"></div>
+    <div id="previewPanel" style="display:none" class="card" style="margin-top:16px"><div class="card-body" id="previewBody"></div></div>
+  </main>
+</div>
+<div class="toast-container" id="toastContainer"></div>
+<script src="/js/auth.js"></script>
+<script>
+requireAuth();
+document.getElementById("app").innerHTML = buildSidebar("image-host");
+
+let files = JSON.parse(localStorage.getItem("remi_files")||"[]");
+apiRequest("/api/profile/me").then(async r=>{if(r.ok){const p=await r.json();if(p.avatar){const a=document.getElementById("sidebarAvatar");if(a)a.innerHTML=`<img src="${p.avatar}" alt="">`;}}});
+renderFiles();
+
+function handleDrop(e){e.preventDefault();document.getElementById("dropzone").classList.remove("drag");handleFiles(e.dataTransfer.files);}
+function handleFiles(fl){[...fl].forEach(uploadFile);}
+
+async function uploadFile(file) {
+  if(file.size>10*1024*1024){toast("Max 10MB","error");return;}
+  const dz=document.getElementById("dropzone");
+  dz.innerHTML='<div class="loading-spinner"></div><strong>Uploading...</strong>';
+  const reader=new FileReader();
+  reader.onload=async()=>{
+    const res=await fetch("/api/upload",{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${getToken()}`},body:JSON.stringify({file:reader.result,name:file.name})});
+    const data=await res.json();
+    dz.innerHTML='<i class="fas fa-cloud-upload-alt"></i><strong>Click or drag &amp; drop files here</strong><span>PNG, JPG, GIF, WebP, MP3, MP4 — up to 10MB</span>';
+    if(!res.ok){toast(data.error||"Failed","error");return;}
+    files.unshift({name:file.name,url:data.url,type:file.type.split("/")[0]});
+    localStorage.setItem("remi_files",JSON.stringify(files));
+    toast("Uploaded!","success"); renderFiles();
+  };
+  reader.readAsDataURL(file);
+}
+
+function isImage(f){return f.type==="image"||/\.(png|jpg|jpeg|gif|webp|svg)$/i.test(f.url);}
+function isAudio(f){return f.type==="audio"||/\.(mp3|wav|ogg)$/i.test(f.url);}
+
+function renderFiles(){
+  document.getElementById("filesGrid").innerHTML=files.map((f,i)=>
+    `<div class="file-card" onclick="showPreview(${i})">
+      <div class="file-thumb">${isImage(f)?`<img src="${f.url}" alt="">`:`<i class="fas fa-${isAudio(f)?'music':'file'}"></i>`}</div>
+      <div class="file-info">
+        <div class="file-name" title="${f.name}">${f.name}</div>
+        <div class="file-actions">
+          <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();copyUrl('${f.url}')">Copy</button>
+          <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();removeFile(${i})"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>
+    </div>`
+  ).join("");
+}
+
+function showPreview(i){
+  const f=files[i]; const panel=document.getElementById("previewPanel"); const body=document.getElementById("previewBody");
+  panel.style.display="block";
+  body.innerHTML=(isImage(f)?`<img src="${f.url}" alt="" style="max-width:100%;max-height:320px;border-radius:8px;display:block;margin:0 auto 14px">`:isAudio(f)?`<audio controls style="width:100%;margin-bottom:14px"><source src="${f.url}"></audio>`:`<video controls style="width:100%;max-height:320px;border-radius:8px;margin-bottom:14px"><source src="${f.url}"></video>`)
+    +`<div style="display:flex;gap:8px;margin-bottom:10px"><input class="field-input" style="flex:1" readonly value="${location.origin}${f.url}" onclick="this.select()"><button class="btn btn-primary" onclick="copyUrl('${f.url}')"><i class="fas fa-copy"></i> Copy</button></div>
+    <div style="display:flex;gap:8px"><a href="${f.url}" target="_blank" class="btn btn-secondary btn-sm"><i class="fas fa-external-link-alt"></i> Open</a><a href="${f.url}" download class="btn btn-secondary btn-sm"><i class="fas fa-download"></i> Download</a></div>`;
+}
+
+function copyUrl(url){navigator.clipboard.writeText(location.origin+url).then(()=>toast("URL copied!","success")).catch(()=>toast("Failed","error"));}
+function removeFile(i){files.splice(i,1);localStorage.setItem("remi_files",JSON.stringify(files));document.getElementById("previewPanel").style.display="none";renderFiles();}
+function clearAll(){files=[];localStorage.removeItem("remi_files");document.getElementById("previewPanel").style.display="none";renderFiles();}
+</script>
+</body>
+</html>

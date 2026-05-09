@@ -185,17 +185,34 @@ const server = http.createServer((req, res) => {
           res.writeHead(400); res.end(JSON.stringify({ error: 'Username already exists' })); return;
         }
         users[username] = { username, email, password };
-        profiles.push({
+        const newProfile = {
+          userId: require('crypto').randomUUID(),
           username: username,
           displayName: username,
-          bio: 'New member',
+          bio: 'Welcome to my page ✨',
           avatar: '',
-          backgroundColor: '#000000',
+          backgroundColor: '#050508',
+          backgroundType: 'solid',
           accentColor: '#a855f7',
           textColor: '#ffffff',
           profileViews: 0,
-          badges: ['member']
-        });
+          badges: ['member'],
+          createdAt: new Date().toISOString(),
+          settings: { showBadges: true, showViews: true, showLocation: true, autoplayMusic: true },
+          glowSettings: { username: true, socials: true, badges: true },
+          effects: { particles: false, glow: true, animation: 'fadeIn' }
+        };
+        profiles.push(newProfile);
+        
+        // Persist to disk
+        try {
+          if (!fs.existsSync(path.join(__dirname, 'data'))) fs.mkdirSync(path.join(__dirname, 'data'));
+          fs.writeFileSync(path.join(__dirname, 'data', 'users.json'), JSON.stringify(users, null, 2));
+          fs.writeFileSync(path.join(__dirname, 'data', 'profiles.json'), JSON.stringify(profiles, null, 2));
+        } catch (e) {
+          console.error('Failed to save data:', e);
+        }
+
         const token = Buffer.from(`${username}:${Date.now()}`).toString('base64');
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ token, user: { username, email } }));

@@ -30,6 +30,7 @@ function populateCustomize(data) {
   document.getElementById('profileDescription').value = data.bio || '';
   document.getElementById('profileLocation').value = data.location || '';
   document.getElementById('songTitle').value = data.musicTitle || '';
+  if (data.profileStyle) document.getElementById('profileStyle').value = data.profileStyle;
   
   // Opacity & Blur
   if (data.profileOpacity !== undefined) document.getElementById('profileOpacity').value = data.profileOpacity;
@@ -42,57 +43,39 @@ function populateCustomize(data) {
   if (data.discordPresence) document.getElementById('discordPresence').value = data.discordPresence;
   
   // Colors
-  if (data.accentColor) {
-    document.getElementById('accentColor').value = data.accentColor;
-    document.getElementById('accentColorHex').value = data.accentColor;
-  }
-  if (data.textColor) {
-    document.getElementById('textColor').value = data.textColor;
-    document.getElementById('textColorHex').value = data.textColor;
-  }
-  if (data.backgroundColor) {
-    document.getElementById('backgroundColor').value = data.backgroundColor;
-    document.getElementById('backgroundColorHex').value = data.backgroundColor;
-  }
-  if (data.primaryColor) {
-    document.getElementById('primaryColor').value = data.primaryColor;
-    document.getElementById('primaryColorHex').value = data.primaryColor;
-  }
-  if (data.secondaryColor) {
-    document.getElementById('secondaryColor').value = data.secondaryColor;
-    document.getElementById('secondaryColorHex').value = data.secondaryColor;
-  }
-  if (data.iconColor) {
-    document.getElementById('iconColor').value = data.iconColor;
-    document.getElementById('iconColorHex').value = data.iconColor;
-  }
+  const colors = ['accentColor', 'primaryColor', 'textColor', 'secondaryColor', 'backgroundColor', 'iconColor'];
+  colors.forEach(c => {
+    if (data[c]) {
+      document.getElementById(c).value = data[c];
+      document.getElementById(c + 'Hex').value = data[c];
+    }
+  });
   
   // Toggles
   if (data.settings) {
-    if (data.settings.monochromeIcons !== undefined) document.getElementById('monochromeIcons').checked = data.settings.monochromeIcons;
-    if (data.settings.animatedTitle !== undefined) document.getElementById('animatedTitle').checked = data.settings.animatedTitle;
-    if (data.settings.swapColors !== undefined) document.getElementById('swapColors').checked = data.settings.swapColors;
-    if (data.settings.volumeControl !== undefined) document.getElementById('volumeControl').checked = data.settings.volumeControl;
-    if (data.settings.useDiscordAvatar !== undefined) document.getElementById('useDiscordAvatar').checked = data.settings.useDiscordAvatar;
-    if (data.settings.discordDecoration !== undefined) document.getElementById('discordDecoration').checked = data.settings.discordDecoration;
-    if (data.settings.showBadges !== undefined) document.getElementById('showBadges').checked = data.settings.showBadges;
-    if (data.settings.showViews !== undefined) document.getElementById('showViewsToggle').checked = data.settings.showViews;
-    if (data.settings.showLocation !== undefined) document.getElementById('showLocation').checked = data.settings.showLocation;
-    if (data.settings.autoplayMusic !== undefined) document.getElementById('autoplayMusic').checked = data.settings.autoplayMusic;
-    if (data.settings.cursorTrail !== undefined) document.getElementById('cursorTrail').checked = data.settings.cursorTrail;
-    if (data.settings.profileBorder !== undefined) document.getElementById('profileBorder').checked = data.settings.profileBorder;
+    const toggles = [
+      'monochromeIcons', 'animatedTitle', 'swapColors', 'volumeControl', 
+      'useDiscordAvatar', 'discordDecoration', 'showBadges', 
+      ['showViewsToggle', 'showViews'], 'showLocation', 'autoplayMusic', 
+      'cursorTrail', 'profileBorder'
+    ];
+    toggles.forEach(t => {
+      const id = Array.isArray(t) ? t[0] : t;
+      const key = Array.isArray(t) ? t[1] : t;
+      const el = document.getElementById(id);
+      if (el && data.settings[key] !== undefined) el.checked = data.settings[key];
+    });
   }
   
   // Glow settings
   if (data.glowSettings) {
-    if (data.glowSettings.username) document.getElementById('glowUsername').classList.add('active');
-    else document.getElementById('glowUsername').classList.remove('active');
-    
-    if (data.glowSettings.socials) document.getElementById('glowSocials').classList.add('active');
-    else document.getElementById('glowSocials').classList.remove('active');
-    
-    if (data.glowSettings.badges) document.getElementById('glowBadges').classList.add('active');
-    else document.getElementById('glowBadges').classList.remove('active');
+    ['username', 'socials', 'badges'].forEach(g => {
+      const btn = document.getElementById('glow' + g.charAt(0).toUpperCase() + g.slice(1));
+      if (btn) {
+        if (data.glowSettings[g]) btn.classList.add('active');
+        else btn.classList.remove('active');
+      }
+    });
   }
   
   // Show uploaded assets previews
@@ -100,19 +83,19 @@ function populateCustomize(data) {
     const isVideo = data.backgroundImage.endsWith('.mp4') || data.backgroundImage.endsWith('.webm');
     showUploadPreview('bgPreview', data.backgroundImage, isVideo ? 'video' : 'image');
   }
-  if (data.avatar) {
-    showUploadPreview('avatarPreview', data.avatar, 'image');
-  }
-  if (data.musicUrl) {
-    showUploadPreview('audioPreview', data.musicUrl, 'audio');
-  }
+  if (data.avatar) showUploadPreview('avatarPreview', data.avatar, 'image');
+  if (data.musicUrl) showUploadPreview('audioPreview', data.musicUrl, 'audio');
+  if (data.customCursor) showUploadPreview('cursorPreview', data.customCursor, 'image');
 }
 
 // ============ FILE UPLOADS ============
-document.getElementById('bgFileInput').addEventListener('change', (e) => uploadFile(e, 'bgPreview', 'backgroundImage'));
-document.getElementById('audioFileInput').addEventListener('change', (e) => uploadFile(e, 'audioPreview', 'musicUrl'));
-document.getElementById('avatarFileInput').addEventListener('change', (e) => uploadFile(e, 'avatarPreview', 'avatar'));
-document.getElementById('cursorFileInput').addEventListener('change', (e) => uploadFile(e, 'cursorPreview', 'customCursor'));
+['bg', 'audio', 'avatar', 'cursor'].forEach(type => {
+  const input = document.getElementById(type + 'FileInput');
+  if (input) {
+    const fieldMap = { bg: 'backgroundImage', audio: 'musicUrl', avatar: 'avatar', cursor: 'customCursor' };
+    input.addEventListener('change', (e) => uploadFile(e, type + 'Preview', fieldMap[type]));
+  }
+});
 
 async function uploadFile(event, previewId, field) {
   const file = event.target.files[0];
@@ -142,7 +125,6 @@ async function uploadFile(event, previewId, field) {
       showToast(data.error || 'Upload failed', 'error');
     }
   } catch (err) {
-    console.error(err);
     showToast('Upload failed', 'error');
   }
 }
@@ -152,43 +134,32 @@ function showUploadPreview(previewId, url, type) {
   if (!preview) return;
   
   if (type === 'image') {
-    preview.innerHTML = `<img src="${url}" alt="Preview">`;
+    preview.innerHTML = `<img src="${url}" style="width:100%; height:100%; object-fit:cover; border-radius:8px;">`;
   } else if (type === 'video') {
     preview.innerHTML = `<video src="${url}" muted autoplay loop style="width:100%; height:100%; object-fit:cover; border-radius:8px;"></video>`;
   } else if (type === 'audio') {
-    preview.innerHTML = `<div class="audio-indicator"><i class="fas fa-music"></i> Audio uploaded</div>`;
+    preview.innerHTML = `<div class="audio-indicator" style="height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:5px; font-size:12px;"><i class="fas fa-music"></i> Audio OK</div>`;
   }
   preview.classList.add('active');
 }
 
 // ============ COLOR SYNC ============
-const colorPairs = [
-  ['accentColor', 'accentColorHex'],
-  ['primaryColor', 'primaryColorHex'],
-  ['textColor', 'textColorHex'],
-  ['secondaryColor', 'secondaryColorHex'],
-  ['backgroundColor', 'backgroundColorHex'],
-  ['iconColor', 'iconColorHex']
-];
-
-colorPairs.forEach(([picker, hex]) => {
-  const p = document.getElementById(picker);
-  const h = document.getElementById(hex);
+['accentColor', 'primaryColor', 'textColor', 'secondaryColor', 'backgroundColor', 'iconColor'].forEach(id => {
+  const p = document.getElementById(id);
+  const h = document.getElementById(id + 'Hex');
   if (p && h) {
     p.addEventListener('input', (e) => { h.value = e.target.value; });
     h.addEventListener('input', (e) => {
       const val = e.target.value;
-      if (/^#[0-9A-Fa-f]{6}$/.test(val)) { p.value = val; }
+      if (/^#[0-9A-Fa-f]{6}$/.test(val)) p.value = val;
     });
   }
 });
 
-// ============ GLOW TOGGLES ============
 function toggleGlow(btn) {
   btn.classList.toggle('active');
 }
 
-// ============ GRADIENT TOGGLE ============
 let gradientEnabled = true;
 function toggleProfileGradient() {
   gradientEnabled = !gradientEnabled;
@@ -203,6 +174,7 @@ function toggleProfileGradient() {
 // ============ SAVE ALL ============
 async function saveAllCustomization() {
   const updateData = {
+    profileStyle: document.getElementById('profileStyle').value,
     bio: document.getElementById('profileDescription').value,
     location: document.getElementById('profileLocation').value,
     musicTitle: document.getElementById('songTitle').value,
@@ -249,10 +221,8 @@ async function saveAllCustomization() {
       method: 'PUT',
       body: JSON.stringify(updateData)
     });
-    
     if (!res) return;
     const data = await res.json();
-    
     if (res.ok) {
       profileData = data.profile;
       showToast('All changes saved!', 'success');
@@ -264,5 +234,4 @@ async function saveAllCustomization() {
   }
 }
 
-// Init
 loadCustomize();

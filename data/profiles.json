@@ -9,48 +9,16 @@
     "backgroundType": "solid",
     "accentColor": "#a855f7",
     "textColor": "#ffffff",
-    "profileViews": 1344,
-    "glowSettings": {
-      "username": true,
-      "socials": true,
-      "badges": true
-    },
-    "badges": [
-      {
-        "name": "Staff",
-        "icon": "https://cdn3.emoji.gg/emojis/712788-owner.png"
-      },
-      {
-        "name": "Premium",
-        "icon": "https://cdn3.emoji.gg/emojis/179857-magicfind.png"
-      },
-      {
-        "name": "The Million",
-        "icon": "https://i.imgur.com/8Q9Z5qZ.png"
-      }
-    ],
-    "settings": {
-      "showBadges": true,
-      "showViews": false,
-      "showLocation": true,
-      "autoplayMusic": true,
-      "profileAnimation": "fade",
-      "cursorEffect": "none",
-      "cursorEffectColor": "#d13333",
-      "enterText": "\"may God be with us on the day of the dead\" - seria",
-      "typewriterEnabled": true,
-      "parallaxEnabled": true
-    },
-    "effects": {
-      "particles": false,
-      "glow": true,
-      "animation": "fadeIn"
-    }
+    "profileViews": 1337,
+    "glowSettings": { "username": true, "socials": true, "badges": true },
+    "settings": { "showBadges": true, "showViews": true, "showLocation": true, "autoplayMusic": true },
+    "effects": { "particles": false, "glow": true, "animation": "fadeIn" },
+    "badges": ["owner", "verified"]
   },
   {
     "userId": "22222222-2222-4222-a222-222222222222",
-    "username": "azrex",
-    "displayName": "Azrex",
+    "username": "lunyist",
+    "displayName": "Lunyist",
     "bio": "GFX Artist | Designer",
     "avatar": "https://i.pinimg.com/736x/50/45/b8/5045b8d6e742a887e6e56a79937720d8.jpg",
     "backgroundColor": "#000000",
@@ -58,27 +26,15 @@
     "accentColor": "#3b82f6",
     "textColor": "#ffffff",
     "profileViews": 420,
-    "glowSettings": {
-      "username": true,
-      "socials": true,
-      "badges": false
-    },
-    "settings": {
-      "showBadges": true,
-      "showViews": true,
-      "showLocation": true,
-      "autoplayMusic": true
-    },
-    "effects": {
-      "particles": false,
-      "glow": true,
-      "animation": "fadeIn"
-    }
+    "glowSettings": { "username": true, "socials": true, "badges": false },
+    "settings": { "showBadges": true, "showViews": true, "showLocation": true, "autoplayMusic": true },
+    "effects": { "particles": false, "glow": true, "animation": "fadeIn" },
+    "badges": ["developer"]
   },
   {
     "userId": "33333333-3333-4333-a333-333333333333",
-    "username": "vue",
-    "displayName": "vue",
+    "username": "timed",
+    "displayName": "timed",
     "bio": "Developer | Creative",
     "avatar": "https://i.pinimg.com/736x/ec/b7/90/ecb7904e938c4314e9df8f9f4b9118f5.jpg",
     "backgroundColor": "#000000",
@@ -86,21 +42,9 @@
     "accentColor": "#10b981",
     "textColor": "#ffffff",
     "profileViews": 69,
-    "glowSettings": {
-      "username": true,
-      "socials": true,
-      "badges": false
-    },
-    "settings": {
-      "showBadges": true,
-      "showViews": true,
-      "showLocation": true,
-      "autoplayMusic": true
-    },
-    "effects": {
-      "particles": false,
-      "glow": true,
-      "animation": "fadeIn"
-    }
+    "glowSettings": { "username": true, "socials": true, "badges": false },
+    "settings": { "showBadges": true, "showViews": true, "showLocation": true, "autoplayMusic": true },
+    "effects": { "particles": false, "glow": true, "animation": "fadeIn" },
+    "badges": []
   }
 ]

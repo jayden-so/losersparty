@@ -18,10 +18,10 @@
     <div class="section-title">Assets Uploader</div>
     <div class="card" style="margin-bottom:18px"><div class="card-body">
       <div class="grid-4">
-        <div><div class="upload-box-label">Background</div><div class="upload-box" id="bgBox" onclick="document.getElementById('bgFile').click()"><i class="fas fa-image"></i><span>Click to upload a file</span><input type="file" id="bgFile" accept="image/*,video/*" hidden onchange="uploadFile(this,'background','bgBox')"></div></div>
-        <div><div class="upload-box-label">Audio</div><div class="upload-box" id="audioBox" onclick="document.getElementById('audioFile').click()"><i class="fas fa-music"></i><span>Click to open audio manager</span><input type="file" id="audioFile" accept="audio/*" hidden onchange="uploadFile(this,'songUrl','audioBox')"></div></div>
-        <div><div class="upload-box-label">Profile Avatar</div><div class="upload-box" id="avatarBox" onclick="document.getElementById('avatarFile').click()"><i class="fas fa-image"></i><span>Click to upload a file</span><input type="file" id="avatarFile" accept="image/*" hidden onchange="uploadFile(this,'avatar','avatarBox')"></div></div>
-        <div><div class="upload-box-label">Custom Cursor</div><div class="upload-box" id="cursorBox" onclick="document.getElementById('cursorFile').click()"><i class="fas fa-mouse-pointer"></i><span>Click to upload a file</span><input type="file" id="cursorFile" accept="image/*" hidden onchange="uploadFile(this,'cursor','cursorBox')"></div></div>
+        <div><div class="upload-box-label">Background</div><div class="upload-box" id="bgBox" onclick="document.getElementById('bgFileInput').click()"><i class="fas fa-image"></i><span>Click to upload a file</span><div id="bgPreview"></div><input type="file" id="bgFileInput" accept="image/*,video/*,image/gif" hidden></div></div>
+        <div><div class="upload-box-label">Audio</div><div class="upload-box" id="audioBox" onclick="document.getElementById('audioFileInput').click()"><i class="fas fa-music"></i><span>Click to open audio manager</span><div id="audioPreview"></div><input type="file" id="audioFileInput" accept="audio/*" hidden></div></div>
+        <div><div class="upload-box-label">Profile Avatar</div><div class="upload-box" id="avatarBox" onclick="document.getElementById('avatarFileInput').click()"><i class="fas fa-image"></i><span>Click to upload a file</span><div id="avatarPreview"></div><input type="file" id="avatarFileInput" accept="image/*,image/gif" hidden></div></div>
+        <div><div class="upload-box-label">Custom Cursor</div><div class="upload-box" id="cursorBox" onclick="document.getElementById('cursorFileInput').click()"><i class="fas fa-mouse-pointer"></i><span>Click to upload a file</span><div id="cursorPreview"></div><input type="file" id="cursorFileInput" accept="image/*,image/gif" hidden></div></div>
       </div>
     </div></div>
 

@@ -103,41 +103,48 @@ async function uploadFile(event, previewId, field) {
   const file = event.target.files[0];
   if (!file) return;
   
-  // Vercel limits are usually 4.5MB for the entire request body
-  const MAX_SIZE = 4 * 1024 * 1024; // 4MB
+  // Vercel limit check (4MB)
+  const MAX_SIZE = 4 * 1024 * 1024;
   if (file.size > MAX_SIZE) {
-    showToast('File too large for Vercel (Max 4MB)', 'error');
+    showToast('File too large (Max 4MB)', 'error');
     return;
   }
 
   try {
-    showToast('Processing...', 'info');
+    showToast('Uploading...', 'info');
     
-    // We'll use traditional FormData for large binary files as it's more efficient than Base64
-    const formData = new FormData();
-    formData.append('file', file);
+    // Read file as Base64
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const base64 = reader.result;
+      
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        headers: { 
+          'Authorization': `Bearer ${getToken()}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          file: base64,
+          name: file.name
+        })
+      });
+      
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({ error: 'Upload failed' }));
+        throw new Error(errorData.error || 'Upload failed');
+      }
 
-    const res = await fetch('/api/upload', {
-      method: 'POST',
-      headers: { 
-        'Authorization': `Bearer ${getToken()}`
-      },
-      body: formData
-    });
-    
-    if (!res.ok) {
-      const errorData = await res.json().catch(() => ({ error: 'Upload failed' }));
-      throw new Error(errorData.error || 'Upload failed');
-    }
-
-    const data = await res.json();
-    profileData[field] = data.url;
-    let type = 'image';
-    if (file.type.startsWith('audio')) type = 'audio';
-    else if (file.type.startsWith('video')) type = 'video';
-    
-    showUploadPreview(previewId, data.url, type);
-    showToast('File uploaded!', 'success');
+      const data = await res.json();
+      profileData[field] = data.url;
+      let type = 'image';
+      if (file.type.startsWith('audio')) type = 'audio';
+      else if (file.type.startsWith('video')) type = 'video';
+      
+      showUploadPreview(previewId, data.url, type);
+      showToast('File uploaded!', 'success');
+    };
+    reader.readAsDataURL(file);
     
   } catch (err) {
     console.error("Upload error:", err);
@@ -157,34 +164,6 @@ function showUploadPreview(previewId, url, type) {
     preview.innerHTML = `<div class="audio-indicator" style="height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:5px; font-size:12px;"><i class="fas fa-music"></i> Audio OK</div>`;
   }
   preview.classList.add('active');
-}
-
-// ============ COLOR SYNC ============
-['accentColor', 'primaryColor', 'textColor', 'secondaryColor', 'backgroundColor', 'iconColor'].forEach(id => {
-  const p = document.getElementById(id);
-  const h = document.getElementById(id + 'Hex');
-  if (p && h) {
-    p.addEventListener('input', (e) => { h.value = e.target.value; });
-    h.addEventListener('input', (e) => {
-      const val = e.target.value;
-      if (/^#[0-9A-Fa-f]{6}$/.test(val)) p.value = val;
-    });
-  }
-});
-
-function toggleGlow(btn) {
-  btn.classList.toggle('active');
-}
-
-let gradientEnabled = true;
-function toggleProfileGradient() {
-  gradientEnabled = !gradientEnabled;
-  const btn = document.getElementById('disableGradientBtn');
-  if (btn) {
-    btn.textContent = gradientEnabled ? 'Disable Profile Gradient' : 'Enable Profile Gradient';
-    btn.classList.toggle('btn-primary');
-    btn.classList.toggle('btn-secondary');
-  }
 }
 
 // ============ SAVE ALL ============
@@ -210,7 +189,6 @@ async function saveAllCustomization() {
     avatar: profileData.avatar || '',
     musicUrl: profileData.musicUrl || '',
     customCursor: profileData.customCursor || '',
-    gradientEnabled: gradientEnabled,
     glowSettings: {
       username: document.getElementById('glowUsername').classList.contains('active'),
       socials: document.getElementById('glowSocials').classList.contains('active'),

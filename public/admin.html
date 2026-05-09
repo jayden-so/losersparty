@@ -59,7 +59,6 @@
       text-align: center;
     }
     .badge-preview-large {
-      font-size: 32px;
       width: 60px;
       height: 60px;
       background: rgba(255,255,255,0.05);
@@ -68,6 +67,12 @@
       align-items: center;
       justify-content: center;
       margin: 0 auto 16px;
+      overflow: hidden;
+    }
+    .badge-preview-large img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
     }
     .admin-table {
       width: 100%;
@@ -83,6 +88,39 @@
       color: var(--text-muted);
       font-weight: 600;
       font-size: 0.85rem;
+    }
+    .badge-select-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .badge-checkbox {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-tertiary);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.8);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-content {
+      background: var(--bg-secondary);
+      padding: 32px;
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 500px;
+      border: 1px solid var(--border);
     }
   </style>
 </head>
@@ -148,6 +186,20 @@
     </div>
   </div>
 
+  <!-- Edit User Modal -->
+  <div id="editUserModal" class="modal">
+    <div class="modal-content">
+      <h3 id="editUserTitle">Edit User Badges</h3>
+      <div id="badgeSelectArea" class="badge-select-container">
+        <!-- Badge checkboxes here -->
+      </div>
+      <div style="margin-top: 24px; display: flex; gap: 12px; justify-content: flex-end;">
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('editUserModal')">Cancel</button>
+        <button class="btn btn-primary btn-sm" id="saveUserBadgesBtn">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-container" id="toastContainer"></div>
 
   <script src="/js/auth.js"></script>
@@ -157,6 +209,9 @@
     if (!user || user.username !== 'seria') {
       window.location.href = '/dashboard';
     }
+
+    let allBadges = {};
+    let editingUsername = '';
 
     function showSection(section) {
       document.querySelectorAll('.admin-nav-item').forEach(item => item.classList.remove('active'));
@@ -190,9 +245,9 @@
               </div>
             </td>
             <td>${u.email || 'N/A'}</td>
-            <td>${(u.badges || []).join(', ')}</td>
+            <td>${(u.badges || []).map(b => `<span class="badge-checkbox" style="display:inline-flex">${b}</span>`).join(' ')}</td>
             <td>
-              <button class="btn btn-ghost btn-sm" onclick="editUser('${u.username}')">Edit</button>
+              <button class="btn btn-ghost btn-sm" onclick="openEditUser('${u.username}', '${(u.badges || []).join(',')}')">Edit Badges</button>
             </td>
           </tr>
         `).join('');
@@ -204,15 +259,17 @@
     async function loadBadges() {
       try {
         const res = await fetch('/api/admin/badges');
-        const badgeMap = await res.json();
+        allBadges = await res.json();
         
         const grid = document.getElementById('badgeGrid');
-        grid.innerHTML = Object.entries(badgeMap).map(([key, b]) => `
+        grid.innerHTML = Object.entries(allBadges).map(([key, b]) => `
           <div class="badge-edit-card">
-            <div class="badge-preview-large">${b.icon}</div>
+            <div class="badge-preview-large">
+              ${b.icon.startsWith('/') || b.icon.startsWith('http') ? `<img src="${b.icon}">` : `<span>${b.icon}</span>`}
+            </div>
             <h4 style="margin-bottom: 4px;">${b.title}</h4>
             <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 12px;">${b.desc}</p>
-            <button class="btn btn-secondary btn-sm" style="width: 100%;" onclick="editBadge('${key}')">Edit Icon</button>
+            <button class="btn btn-secondary btn-sm" style="width: 100%;" onclick="uploadBadgeIcon('${key}')">Upload Icon</button>
           </div>
         `).join('');
       } catch (err) {
@@ -220,36 +277,65 @@
       }
     }
 
-    async function editBadge(key) {
-      const newIcon = prompt("Enter new emoji or icon class for " + key + ":");
-      if (newIcon) {
+    function uploadBadgeIcon(key) {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/*';
+      input.onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        
+        const formData = new FormData();
+        formData.append('file', file);
+        
         try {
-          const res = await fetch('/api/admin/update-badge', {
+          showToast('Uploading...', 'info');
+          const uploadRes = await fetch('/api/upload', {
             method: 'POST',
-            headers: { 
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer ' + getToken()
-            },
-            body: JSON.stringify({ key, icon: newIcon })
+            headers: { 'Authorization': 'Bearer ' + getToken() },
+            body: formData
           });
-          if (res.ok) {
-            showToast('Badge updated successfully', 'success');
-            loadBadges();
+          const uploadData = await uploadRes.json();
+          
+          if (uploadRes.ok) {
+            const updateRes = await fetch('/api/admin/update-badge', {
+              method: 'POST',
+              headers: { 
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + getToken()
+              },
+              body: JSON.stringify({ key, icon: uploadData.url })
+            });
+            if (updateRes.ok) {
+              showToast('Badge icon updated', 'success');
+              loadBadges();
+            }
           }
         } catch (err) {
-          showToast('Update failed', 'error');
+          showToast('Upload failed', 'error');
         }
-      }
+      };
+      input.click();
     }
 
-    function editUser(username) {
-      const newBadges = prompt("Enter badges for " + username + " (comma separated):");
-      if (newBadges !== null) {
-        updateUserBadges(username, newBadges.split(',').map(s => s.trim()));
-      }
+    function openEditUser(username, currentBadgesStr) {
+      editingUsername = username;
+      const currentBadges = currentBadgesStr ? currentBadgesStr.split(',') : [];
+      document.getElementById('editUserTitle').textContent = `Edit Badges for ${username}`;
+      
+      const container = document.getElementById('badgeSelectArea');
+      container.innerHTML = Object.keys(allBadges).map(key => `
+        <label class="badge-checkbox">
+          <input type="checkbox" value="${key}" ${currentBadges.includes(key) ? 'checked' : ''}>
+          ${key}
+        </label>
+      `).join('');
+      
+      document.getElementById('editUserModal').style.display = 'flex';
     }
 
-    async function updateUserBadges(username, badges) {
+    document.getElementById('saveUserBadgesBtn').onclick = async () => {
+      const selected = Array.from(document.querySelectorAll('#badgeSelectArea input:checked')).map(i => i.value);
       try {
         const res = await fetch('/api/admin/update-user', {
           method: 'POST',
@@ -257,26 +343,25 @@
             'Content-Type': 'application/json',
             'Authorization': 'Bearer ' + getToken()
           },
-          body: JSON.stringify({ username, badges })
+          body: JSON.stringify({ username: editingUsername, badges: selected })
         });
         if (res.ok) {
-          showToast('User updated successfully', 'success');
+          showToast('User badges updated', 'success');
+          closeModal('editUserModal');
           loadUsers();
         }
       } catch (err) {
         showToast('Update failed', 'error');
       }
-    }
+    };
 
-    function editBadge(key) {
-      const newIcon = prompt("Enter new emoji or icon class for " + key + ":");
-      if (newIcon) {
-        showToast('Badge icon updated (Preview only)', 'success');
-      }
+    function closeModal(id) {
+      document.getElementById(id).style.display = 'none';
     }
 
     // Initial load
     loadUsers();
+    loadBadges();
   </script>
 </body>
 </html>

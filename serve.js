@@ -2,6 +2,7 @@ const http = require('http');
 const url = require('url');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 // Simple in-memory storage
 let users = {};
@@ -21,15 +22,18 @@ let badgeMap = {
 };
 
 // Load initial data if exists
+const dataDir = path.join(__dirname, 'data');
+if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir);
+
 try {
-  const usersData = fs.readFileSync(path.join(__dirname, 'data', 'users.json'), 'utf8');
+  const usersData = fs.readFileSync(path.join(dataDir, 'users.json'), 'utf8');
   users = JSON.parse(usersData);
 } catch (e) {
   console.log('No initial users found');
 }
 
 try {
-  const profilesData = fs.readFileSync(path.join(__dirname, 'data', 'profiles.json'), 'utf8');
+  const profilesData = fs.readFileSync(path.join(dataDir, 'profiles.json'), 'utf8');
   profiles = JSON.parse(profilesData);
 } catch (e) {
   console.log('No initial profiles found');
@@ -49,9 +53,15 @@ const mimeTypes = {
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
   '.ttf': 'font/ttf',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav'
 };
 
 const publicDir = path.join(__dirname, 'public');
+const uploadsDir = path.join(publicDir, 'uploads');
+if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir);
 
 const server = http.createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -67,7 +77,124 @@ const server = http.createServer((req, res) => {
   const parsedUrl = url.parse(req.url, true);
   const pathname = parsedUrl.pathname;
 
+  // --- Helper: Get Auth User ---
+  const getAuthUser = () => {
+    const authHeader = req.headers['authorization'];
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      const token = authHeader.split(' ')[1];
+      try {
+        const decoded = Buffer.from(token, 'base64').toString();
+        const username = decoded.split(':')[0].toLowerCase();
+        return users[username] ? username : null;
+      } catch (e) { return null; }
+    }
+    return null;
+  };
+
   // --- API Routes ---
+  
+  // Upload Endpoint
+  if (pathname === '/api/upload' && req.method === 'POST') {
+    const username = getAuthUser();
+    if (!username) {
+      res.writeHead(401); res.end(JSON.stringify({ error: 'Unauthorized' })); return;
+    }
+
+    let body = [];
+    req.on('data', chunk => body.push(chunk));
+    req.on('end', () => {
+      const buffer = Buffer.concat(body);
+      const boundary = req.headers['content-type'].split('boundary=')[1];
+      if (!boundary) {
+        res.writeHead(400); res.end(JSON.stringify({ error: 'No boundary found' })); return;
+      }
+
+      // Very simple multipart parser for this specific use case
+      const parts = buffer.toString('binary').split('--' + boundary);
+      for (let part of parts) {
+        if (part.includes('filename=')) {
+          const filenameMatch = part.match(/filename="(.+?)"/);
+          const contentTypeMatch = part.match(/Content-Type: (.+?)\r\n/);
+          
+          if (filenameMatch) {
+            const originalName = filenameMatch[1];
+            const ext = path.extname(originalName).toLowerCase();
+            const newFilename = `${crypto.randomUUID()}${ext}`;
+            const filePath = path.join(uploadsDir, newFilename);
+            
+            // Extract the actual file data
+            const headerEnd = part.indexOf('\r\n\r\n') + 4;
+            const fileData = part.slice(headerEnd, part.lastIndexOf('\r\n'));
+            
+            fs.writeFileSync(filePath, fileData, 'binary');
+            
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ url: `/uploads/${newFilename}` }));
+            return;
+          }
+        }
+      }
+      res.writeHead(400); res.end(JSON.stringify({ error: 'No file uploaded' }));
+    });
+    return;
+  }
+
+  // Update Profile
+  if (pathname === '/api/profile/me' && req.method === 'PUT') {
+    const username = getAuthUser();
+    if (!username) {
+      res.writeHead(401); res.end(JSON.stringify({ error: 'Unauthorized' })); return;
+    }
+
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      try {
+        const updateData = JSON.parse(body);
+        const profileIndex = profiles.findIndex(p => p.username.toLowerCase() === username);
+        
+        if (profileIndex !== -1) {
+          // Merge existing profile with new data
+          profiles[profileIndex] = { ...profiles[profileIndex], ...updateData, username: username }; // Ensure username doesn't change
+          
+          // Persist
+          fs.writeFileSync(path.join(dataDir, 'profiles.json'), JSON.stringify(profiles, null, 2));
+          
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: true, profile: profiles[profileIndex] }));
+        } else {
+          res.writeHead(404); res.end(JSON.stringify({ error: 'Profile not found' }));
+        }
+      } catch (err) {
+        res.writeHead(500); res.end(JSON.stringify({ error: 'Server error' }));
+      }
+    });
+    return;
+  }
+
+  // Get Profile
+  if (pathname.startsWith('/api/profile/') && req.method === 'GET') {
+    let username = pathname.split('/').pop().toLowerCase();
+    
+    if (username === 'me') {
+      username = getAuthUser();
+      if (!username) {
+        res.writeHead(401); res.end(JSON.stringify({ error: 'Unauthorized' })); return;
+      }
+    }
+
+    const profile = profiles.find(p => p.username.toLowerCase() === username);
+    if (profile) {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(profile));
+    } else {
+      res.writeHead(404);
+      res.end(JSON.stringify({ error: 'Profile not found' }));
+    }
+    return;
+  }
+
+  // Admin Routes
   if (pathname === '/api/admin/users' && req.method === 'GET') {
     const userList = profiles.map(p => {
       const user = Object.values(users).find(u => u.username.toLowerCase() === p.username.toLowerCase());
@@ -89,78 +216,7 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if (pathname === '/api/admin/update-badge' && req.method === 'POST') {
-    let body = '';
-    req.on('data', chunk => { body += chunk; });
-    req.on('end', () => {
-      try {
-        const { key, icon } = JSON.parse(body);
-        if (badgeMap[key]) {
-          badgeMap[key].icon = icon;
-          res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ success: true }));
-        } else {
-          res.writeHead(404); res.end(JSON.stringify({ error: 'Badge not found' }));
-        }
-      } catch (err) {
-        res.writeHead(500); res.end(JSON.stringify({ error: 'Server error' }));
-      }
-    });
-    return;
-  }
-
-  if (pathname === '/api/admin/update-user' && req.method === 'POST') {
-    let body = '';
-    req.on('data', chunk => { body += chunk; });
-    req.on('end', () => {
-      try {
-        const { username, badges } = JSON.parse(body);
-        const profile = profiles.find(p => p.username.toLowerCase() === username.toLowerCase());
-        if (profile) {
-          profile.badges = badges;
-          res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ success: true }));
-        } else {
-          res.writeHead(404);
-          res.end(JSON.stringify({ error: 'User not found' }));
-        }
-      } catch (err) {
-        res.writeHead(500);
-        res.end(JSON.stringify({ error: 'Server error' }));
-      }
-    });
-    return;
-  }
-  
-  if (pathname.startsWith('/api/profile/') && req.method === 'GET') {
-    let username = pathname.split('/').pop().toLowerCase();
-    
-    if (username === 'me') {
-      const authHeader = req.headers['authorization'];
-      if (authHeader && authHeader.startsWith('Bearer ')) {
-        const token = authHeader.split(' ')[1];
-        try {
-          const decoded = Buffer.from(token, 'base64').toString();
-          username = decoded.split(':')[0].toLowerCase();
-        } catch (e) {
-          res.writeHead(401); res.end(JSON.stringify({ error: 'Invalid token' })); return;
-        }
-      } else {
-        res.writeHead(401); res.end(JSON.stringify({ error: 'Unauthorized' })); return;
-      }
-    }
-
-    const profile = profiles.find(p => p.username.toLowerCase() === username);
-    if (profile) {
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify(profile));
-    } else {
-      res.writeHead(404);
-      res.end(JSON.stringify({ error: 'Profile not found' }));
-    }
-    return;
-  }
-
+  // Auth Routes
   if (pathname === '/api/auth/register' && req.method === 'POST') {
     let body = '';
     req.on('data', chunk => { body += chunk; });
@@ -170,16 +226,14 @@ const server = http.createServer((req, res) => {
         if (!username || !email || !password) {
           res.writeHead(400); res.end(JSON.stringify({ error: 'Missing required fields' })); return;
         }
-        if (username.length < 3) {
-          res.writeHead(400); res.end(JSON.stringify({ error: 'Username must be at least 3 characters' })); return;
-        }
-        if (users[username]) {
+        const lowerUsername = username.toLowerCase();
+        if (users[lowerUsername]) {
           res.writeHead(400); res.end(JSON.stringify({ error: 'Username already exists' })); return;
         }
-        users[username] = { username, email, password };
+        users[lowerUsername] = { username, email, password };
         const newProfile = {
-          userId: require('crypto').randomUUID(),
-          username: username,
+          userId: crypto.randomUUID(),
+          username: lowerUsername,
           displayName: username,
           bio: 'Welcome to my page ✨',
           avatar: '',
@@ -196,15 +250,12 @@ const server = http.createServer((req, res) => {
         };
         profiles.push(newProfile);
         
-        try {
-          if (!fs.existsSync(path.join(__dirname, 'data'))) fs.mkdirSync(path.join(__dirname, 'data'));
-          fs.writeFileSync(path.join(__dirname, 'data', 'users.json'), JSON.stringify(users, null, 2));
-          fs.writeFileSync(path.join(__dirname, 'data', 'profiles.json'), JSON.stringify(profiles, null, 2));
-        } catch (e) {}
+        fs.writeFileSync(path.join(dataDir, 'users.json'), JSON.stringify(users, null, 2));
+        fs.writeFileSync(path.join(dataDir, 'profiles.json'), JSON.stringify(profiles, null, 2));
 
-        const token = Buffer.from(`${username}:${Date.now()}`).toString('base64');
+        const token = Buffer.from(`${lowerUsername}:${Date.now()}`).toString('base64');
         res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ token, user: { username, email } }));
+        res.end(JSON.stringify({ token, user: { username: lowerUsername, email } }));
       } catch (err) {
         res.writeHead(500); res.end(JSON.stringify({ error: 'Server error' }));
       }
@@ -218,14 +269,11 @@ const server = http.createServer((req, res) => {
     req.on('end', () => {
       try {
         const { login, password } = JSON.parse(body);
-        if (!login || !password) {
-          res.writeHead(400); res.end(JSON.stringify({ error: 'Missing required fields' })); return;
-        }
-        const user = Object.values(users).find(u => u.username === login || u.email === login);
+        const user = Object.values(users).find(u => u.username.toLowerCase() === login.toLowerCase() || u.email.toLowerCase() === login.toLowerCase());
         if (!user || user.password !== password) {
           res.writeHead(401); res.end(JSON.stringify({ error: 'Invalid credentials' })); return;
         }
-        const token = Buffer.from(`${user.username}:${Date.now()}`).toString('base64');
+        const token = Buffer.from(`${user.username.toLowerCase()}:${Date.now()}`).toString('base64');
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ token, user: { username: user.username, email: user.email } }));
       } catch (err) {
@@ -238,28 +286,22 @@ const server = http.createServer((req, res) => {
   // --- Static File Serving ---
   let filePath = path.join(publicDir, pathname === '/' ? 'index.html' : pathname);
   
-  // If no extension, check if .html file exists
   if (!path.extname(filePath)) {
     const htmlPath = filePath + '.html';
     if (fs.existsSync(htmlPath)) {
       filePath = htmlPath;
     } else if (!pathname.startsWith('/api/')) {
-      // It's a profile route
       filePath = path.join(publicDir, 'profile.html');
     }
   }
 
   fs.access(filePath, fs.constants.F_OK, (err) => {
     if (err) {
-      res.writeHead(404);
-      res.end('Not found');
-      return;
+      res.writeHead(404); res.end('Not found'); return;
     }
     fs.readFile(filePath, (err2, data) => {
       if (err2) {
-        res.writeHead(404);
-        res.end('Not found');
-        return;
+        res.writeHead(404); res.end('Not found'); return;
       }
       const ext = path.extname(filePath);
       const mime = mimeTypes[ext] || 'text/html';

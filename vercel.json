@@ -4,16 +4,15 @@
     { "src": "serve.js", "use": "@vercel/node" },
     { "src": "public/**", "use": "@vercel/static" }
   ],
+  "cleanUrls": true,
   "routes": [
     { "src": "/api/(.*)", "dest": "/serve.js" },
     { "src": "/css/(.*)", "dest": "/public/css/$1" },
     { "src": "/js/(.*)", "dest": "/public/js/$1" },
     { "src": "/assets/(.*)", "dest": "/public/assets/$1" },
     
-    /* 1. Admin must be ABOVE the profile route */
+    /* Priority Pages */
     { "src": "/admin", "dest": "/public/admin.html" },
-    
-    /* 2. Other fixed pages */
     { "src": "/login", "dest": "/public/login.html" },
     { "src": "/signup", "dest": "/public/signup.html" },
     { "src": "/dashboard", "dest": "/public/dashboard.html" },
@@ -21,10 +20,10 @@
     { "src": "/links", "dest": "/public/links.html" },
     { "src": "/", "dest": "/public/index.html" },
 
-    /* 3. Profile route (Matches any name, so it must be below fixed pages) */
+    /* Profile Username Route (Matches anything else) */
     { "src": "/([^/.]+)", "dest": "/public/profile.html" },
 
-    /* 4. Catch-all for API/Server */
+    /* Server Fallback */
     { "src": "/(.*)", "dest": "/serve.js" }
   ]
 }

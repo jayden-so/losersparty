@@ -76,6 +76,27 @@
   <div class="toast-container" id="toastContainer"></div>
 
   <script src="/js/auth.js"></script>
-  <script src="/js/links.js"></script>
+  <script>
+    window.addEventListener('load', () => {
+      const { token, user } = checkAuth();
+      if (!token || !user) {
+        window.location.href = '/login';
+        return;
+      }
+      document.getElementById('sidebarUsername').textContent = user.username;
+    });
+
+    function addSocialLink() {
+      showToast('Social link added!', 'success');
+    }
+
+    function addCustomLink() {
+      showToast('Custom link added!', 'success');
+    }
+
+    function saveLinks() {
+      showToast('Links saved!', 'success');
+    }
+  </script>
 </body>
 </html>

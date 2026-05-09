@@ -1,63 +1,6 @@
-/* Links Page Specific Styles */
-.links-list {
-  display: flex;
-  flex-direction: column;
+/* Links Page Styles */
+.links-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 12px;
-}
-
-.link-editor-item {
-  background: var(--bg-tertiary);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px;
-  transition: var(--transition);
-}
-
-.link-editor-item:hover {
-  border-color: var(--border-hover);
-}
-
-.link-item-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 10px;
-}
-
-.link-item-header .input-field,
-.link-item-header select {
-  flex: 1;
-}
-
-.link-editor-item .input-field {
-  margin-bottom: 8px;
-}
-
-.link-editor-item .input-field:last-child {
-  margin-bottom: 0;
-}
-
-.btn-icon {
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: var(--transition);
-  flex-shrink: 0;
-}
-
-.btn-icon.remove {
-  border-color: rgba(239, 68, 68, 0.2);
-  color: var(--error);
-}
-
-.btn-icon.remove:hover {
-  background: rgba(239, 68, 68, 0.1);
-  border-color: var(--error);
 }

@@ -1,17 +1,24 @@
 {
   "version": 2,
-  "cleanUrls": true,
-  "rewrites": [
-    /* Send ALL api requests to our single index.js file */
-    { "source": "/api/(.*)", "destination": "/api/index.js" },
+  "builds": [
+    { "src": "serve.js", "use": "@vercel/node" },
+    { "src": "public/**", "use": "@vercel/static" }
+  ],
+  "routes": [
+    /* Send ALL API calls to the server */
+    { "src": "/api/(.*)", "dest": "/serve.js" },
+    
+    /* Static Pages */
+    { "src": "/admin", "dest": "/public/admin.html" },
+    { "src": "/login", "dest": "/public/login.html" },
+    { "src": "/signup", "dest": "/public/signup.html" },
+    { "src": "/dashboard", "dest": "/public/dashboard.html" },
+    { "src": "/customize", "dest": "/public/customize.html" },
+    { "src": "/links", "dest": "/public/links.html" },
+    { "src": "/", "dest": "/public/index.html" },
 
-    /* Frontend Pages */
-    { "source": "/admin", "destination": "/public/admin.html" },
-    { "source": "/login", "destination": "/public/login.html" },
-    { "source": "/signup", "destination": "/public/signup.html" },
-    { "source": "/dashboard", "destination": "/public/dashboard.html" },
-    { "source": "/customize", "destination": "/public/customize.html" },
-    { "source": "/links", "destination": "/public/links.html" },
-    { "source": "/([^/.]+)", "destination": "/public/profile.html" }
+    /* Everything else is a profile */
+    { "src": "/([^/.]+)", "dest": "/public/profile.html" },
+    { "src": "/(.*)", "dest": "/serve.js" }
   ]
 }

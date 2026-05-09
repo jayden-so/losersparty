@@ -4,6 +4,15 @@
     { "src": "serve.js", "use": "@vercel/node" }
   ],
   "routes": [
-    { "src": "/(.*)", "dest": "serve.js" }
+    { "src": "/css/(.*)",    "dest": "/serve.js" },
+    { "src": "/js/(.*)",     "dest": "/serve.js" },
+    { "src": "/badges/(.*)", "dest": "/serve.js" },
+    { "src": "/assets/(.*)", "dest": "/serve.js" },
+    { "src": "/api/(.*)",    "dest": "/serve.js" },
+    { "src": "/(.*\\.html)", "dest": "/serve.js" },
+    { "src": "/(.*\\.png|.*\\.jpg|.*\\.gif|.*\\.PNG|.*\\.PNG|.*\\.ico|.*\\.svg)", "dest": "/serve.js" },
+    { "src": "/([a-zA-Z0-9_-]{1,20})", "dest": "/serve.js" },
+    { "src": "/",            "dest": "/serve.js" },
+    { "src": "/(.*)",        "dest": "/serve.js" }
   ]
 }

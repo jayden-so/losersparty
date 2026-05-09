@@ -15,7 +15,6 @@ const username = pathParts[pathParts.length - 1] || pathParts[pathParts.length -
 let isPlaying = false;
 let audio = document.getElementById('bgMusic');
 
-// ============ UTILS ============
 function showNotFound() {
   const loader = document.getElementById('pageLoader');
   if (loader) loader.classList.add('hidden');
@@ -85,6 +84,18 @@ async function renderProfile(p) {
       overlay.style.background = `rgba(0,0,0,${1 - opacity})`;
     }
     
+    // Style - Box vs Transparent
+    const profileContent = document.getElementById('profileContent');
+    if (p.profileStyle === 'transparent') {
+      profileContent.style.background = 'transparent';
+      profileContent.style.border = 'none';
+      profileContent.style.boxShadow = 'none';
+      profileContent.style.backdropFilter = 'none';
+    } else {
+      profileContent.style.background = `rgba(0, 0, 0, ${opacity * 0.4})`;
+      profileContent.style.backdropFilter = `blur(${blur}px)`;
+    }
+    
     // Avatar
     const avatarWrap = document.getElementById('avatarWrap');
     if (avatarWrap) {
@@ -95,59 +106,33 @@ async function renderProfile(p) {
       avatarWrap.style.boxShadow = `0 0 20px ${accent}4d`;
     }
     
-    // Display name with effects
+    // Display name
     const nameEl = document.getElementById('displayName');
     nameEl.textContent = p.displayName || p.username;
     nameEl.style.color = textCol;
-    
-    if (p.usernameEffect && p.usernameEffect !== 'none') {
-      nameEl.classList.add(`effect-${p.usernameEffect}`);
-    }
-    
-    // Glow on username
-    if (p.glowSettings && p.glowSettings.username) {
-      nameEl.style.textShadow = `0 0 10px ${accent}, 0 0 20px ${accent}`;
-    }
+    if (p.usernameEffect && p.usernameEffect !== 'none') nameEl.classList.add(`effect-${p.usernameEffect}`);
+    if (p.glowSettings && p.glowSettings.username) nameEl.style.textShadow = `0 0 10px ${accent}, 0 0 20px ${accent}`;
     
     // Badges
     const badgesEl = document.getElementById('badges');
     badgesEl.innerHTML = '';
     if (p.settings && p.settings.showBadges !== false) {
-      // Custom badge system
       let badgeMap = {};
       try {
         const badgeRes = await fetch('/api/admin/badges');
         if (badgeRes.ok) badgeMap = await badgeRes.json();
-      } catch (e) {
-        badgeMap = {
-          'owner': { icon: '👑', title: 'Owner', desc: 'Founder & Owner of Reminiscent', class: 'badge-owner' },
-          'admin': { icon: '🛡️', title: 'Admin', desc: 'Platform Administrator', class: 'badge-admin' },
-          'verified': { icon: '✅', title: 'Verified', desc: 'Verified User', class: 'badge-verified' },
-          'premium': { icon: '💎', title: 'Premium', desc: 'Premium Subscriber', class: 'badge-premium' },
-          'developer': { icon: '👨‍💻', title: 'Developer', desc: 'Platform Developer', class: 'badge-dev' },
-          'booster': { icon: '🚀', title: 'Server Booster', desc: 'Server Booster', class: 'badge-booster' },
-          'member': { icon: '👤', title: 'Member', desc: 'Community Member', class: 'badge-member' },
-          'popular': { icon: '🔥', title: 'Popular', desc: 'Highly Viewed Profile', class: 'badge-popular' },
-          'og': { icon: '🌟', title: 'OG', desc: 'Original Member', class: 'badge-og' },
-          'artist': { icon: '🎨', title: 'Artist', desc: 'Community Artist', class: 'badge-artist' },
-          'donator': { icon: '💰', title: 'Donator', desc: 'Platform Supporter', class: 'badge-donator' }
-        };
-      }
+      } catch (e) {}
 
       if (p.badges && Array.isArray(p.badges)) {
         p.badges.forEach(badgeKey => {
-          const badge = badgeMap[badgeKey.toLowerCase()];
-          if (badge) {
-            badgesEl.innerHTML += `<span class="badge-icon ${badge.class}" title="${badge.title}: ${badge.desc}">${badge.icon}</span>`;
+          const b = badgeMap[badgeKey];
+          if (b) {
+            const iconHtml = (b.icon.startsWith('/') || b.icon.startsWith('http')) 
+              ? `<img src="${b.icon}" style="width:100%; height:100%; object-fit:contain;">` 
+              : b.icon;
+            badgesEl.innerHTML += `<span class="badge-icon ${b.class || ''}" title="${b.title}: ${b.desc}">${iconHtml}</span>`;
           }
         });
-      }
-
-      if (!p.badges || !p.badges.includes('member')) {
-         badgesEl.innerHTML += `<span class="badge-icon badge-member" title="Member">👤</span>`;
-      }
-      if ((p.profileViews || 0) >= 100 && (!p.badges || !p.badges.includes('popular'))) {
-        badgesEl.innerHTML += `<span class="badge-icon badge-popular" title="Popular">🔥</span>`;
       }
     }
     
@@ -155,16 +140,6 @@ async function renderProfile(p) {
     const bioEl = document.getElementById('profileBio');
     bioEl.textContent = p.bio || '';
     bioEl.style.color = secondaryCol;
-    
-    // Discord Presence
-    if (p.discordPresence === 'enabled') {
-      const presenceEl = document.getElementById('discordPresence');
-      presenceEl.style.display = 'flex';
-      document.getElementById('discordName').textContent = p.username;
-      document.getElementById('discordStatus').textContent = 'last seen unknown';
-      document.getElementById('discordName').style.color = accent;
-      document.getElementById('discordStatus').style.color = secondaryCol;
-    }
     
     // Social Icons
     const socialsEl = document.getElementById('socialIcons');
@@ -180,31 +155,17 @@ async function renderProfile(p) {
         a.className = 'social-icon-btn';
         a.href = url;
         a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        a.title = link.platform;
         a.innerHTML = `<i class="${icon}"></i>`;
-        
-        if (p.settings && p.settings.monochromeIcons) {
-          a.style.color = iconCol;
-        }
-        
-        if (p.glowSettings && p.glowSettings.socials) {
-          a.style.boxShadow = `0 0 8px ${accent}4d`;
-        }
-        
+        if (p.settings && p.settings.monochromeIcons) a.style.color = iconCol;
+        if (p.glowSettings && p.glowSettings.socials) a.style.boxShadow = `0 0 8px ${accent}4d`;
         socialsEl.appendChild(a);
       });
     }
     
-    // Meta - Views
-    if (p.settings && p.settings.showViews === false) {
-      document.getElementById('viewsItem').style.display = 'none';
-    } else {
-      document.getElementById('viewCount').textContent = p.profileViews || 0;
-    }
-    document.getElementById('profileMeta').style.color = secondaryCol;
+    // Meta
+    if (p.settings && p.settings.showViews === false) document.getElementById('viewsItem').style.display = 'none';
+    else document.getElementById('viewCount').textContent = p.profileViews || 0;
     
-    // Meta - Location
     if (p.location && (p.settings ? p.settings.showLocation !== false : true)) {
       document.getElementById('locationItem').style.display = 'flex';
       document.getElementById('locationText').textContent = p.location;
@@ -221,40 +182,16 @@ async function renderProfile(p) {
         a.className = 'profile-link-btn';
         a.href = url;
         a.target = '_blank';
-        a.rel = 'noopener noreferrer';
         a.innerHTML = `<i class="${link.icon || 'fas fa-link'}"></i> ${escapeHtml(link.title)}`;
         linksEl.appendChild(a);
       });
     }
     
-    // Background Effects
-    if (p.bgEffect && p.bgEffect !== 'none') {
-      renderEffect(p.bgEffect);
-    }
+    if (p.bgEffect && p.bgEffect !== 'none') renderEffect(p.bgEffect);
+    if (p.customCursor) document.body.style.cursor = `url(${p.customCursor}), auto`;
+    if (p.settings && p.settings.cursorTrail) enableCursorTrail(accent);
+    if (p.musicUrl) setupMusic(p.musicUrl, p.musicTitle, p.audioVolume || 50, p.settings ? p.settings.autoplayMusic : true);
     
-    // Custom cursor
-    if (p.customCursor) {
-      document.body.style.cursor = `url(${p.customCursor}), auto`;
-    }
-    
-    // Cursor trail
-    if (p.settings && p.settings.cursorTrail) {
-      enableCursorTrail(accent);
-    }
-    
-    // Music
-    if (p.musicUrl) {
-      setupMusic(p.musicUrl, p.musicTitle, p.audioVolume || 50, p.settings ? p.settings.autoplayMusic : true);
-    }
-    
-    // Profile border
-    if (p.settings && p.settings.profileBorder) {
-      document.getElementById('profileContent').style.border = `1px solid ${accent}33`;
-      document.getElementById('profileContent').style.borderRadius = '16px';
-      document.getElementById('profileContent').style.padding = '24px';
-      document.getElementById('profileContent').style.background = 'rgba(0,0,0,0.3)';
-    }
-
     document.getElementById('pageLoader').classList.add('hidden');
     document.getElementById('profileWrapper').style.display = 'flex';
   } catch (err) {
@@ -263,67 +200,22 @@ async function renderProfile(p) {
   }
 }
 
-// ============ EFFECTS ============
 function renderEffect(type) {
   const layer = document.getElementById('effectsLayer');
-  layer.innerHTML = ''; // Clear previous effects
-  
-  switch(type) {
-    case 'particles':
-      for (let i = 0; i < 30; i++) {
-        const p = document.createElement('div');
-        p.className = 'particle';
-        p.style.left = Math.random() * 100 + '%';
-        p.style.animationDuration = (Math.random() * 20 + 10) + 's';
-        p.style.animationDelay = (Math.random() * 10) + 's';
-        p.style.width = (Math.random() * 3 + 1) + 'px';
-        p.style.height = p.style.width;
-        layer.appendChild(p);
-      }
-      break;
-      
-    case 'snow':
-      for (let i = 0; i < 50; i++) {
-        const s = document.createElement('div');
-        s.className = 'effect-snow';
-        s.style.left = Math.random() * 100 + '%';
-        s.style.width = (Math.random() * 4 + 2) + 'px';
-        s.style.height = s.style.width;
-        s.style.animationDuration = (Math.random() * 5 + 5) + 's';
-        s.style.animationDelay = (Math.random() * 5) + 's';
-        layer.appendChild(s);
-      }
-      break;
-      
-    case 'rain':
-      for (let i = 0; i < 80; i++) {
-        const r = document.createElement('div');
-        r.className = 'effect-rain';
-        r.style.left = Math.random() * 100 + '%';
-        r.style.height = (Math.random() * 20 + 10) + 'px';
-        r.style.animationDuration = (Math.random() * 0.5 + 0.3) + 's';
-        r.style.animationDelay = (Math.random() * 2) + 's';
-        layer.appendChild(r);
-      }
-      break;
-      
-    case 'stars':
-      for (let i = 0; i < 60; i++) {
-        const star = document.createElement('div');
-        star.style.position = 'absolute';
-        star.style.width = (Math.random() * 2 + 1) + 'px';
-        star.style.height = star.style.width;
-        star.style.background = 'white';
-        star.style.borderRadius = '50%';
-        star.style.animation = `pulse ${Math.random() * 3 + 1}s ease-in-out infinite`;
-        star.style.animationDelay = (Math.random() * 3) + 's';
-        layer.appendChild(star);
-      }
-      break;
+  layer.innerHTML = '';
+  if (type === 'particles') {
+    for (let i = 0; i < 30; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.animationDuration = (Math.random() * 20 + 10) + 's';
+      p.style.width = (Math.random() * 3 + 1) + 'px';
+      p.style.height = p.style.width;
+      layer.appendChild(p);
+    }
   }
 }
 
-// ============ CURSOR TRAIL ============
 function enableCursorTrail(color) {
   document.addEventListener('mousemove', (e) => {
     const trail = document.createElement('div');
@@ -338,7 +230,6 @@ function enableCursorTrail(color) {
     trail.style.zIndex = '99999';
     trail.style.transition = 'all 0.5s ease';
     document.body.appendChild(trail);
-    
     setTimeout(() => {
       trail.style.opacity = '0';
       trail.style.transform = 'scale(0)';
@@ -347,7 +238,6 @@ function enableCursorTrail(color) {
   });
 }
 
-// ============ MUSIC ============
 function setupMusic(url, title, volume, autoplay) {
   const player = document.getElementById('musicPlayer');
   audio.src = url;
@@ -355,15 +245,8 @@ function setupMusic(url, title, volume, autoplay) {
   document.getElementById('musicTitle').textContent = title || 'Background Music';
   document.getElementById('musicVolume').value = volume;
   player.style.display = 'flex';
-  
   if (autoplay !== false) {
-    audio.play().then(() => {
-      isPlaying = true;
-      updateMusicUI();
-    }).catch(() => {
-      isPlaying = false;
-      updateMusicUI();
-    });
+    audio.play().then(() => { isPlaying = true; updateMusicUI(); }).catch(() => { isPlaying = false; updateMusicUI(); });
   }
 }
 
@@ -373,14 +256,11 @@ function toggleMusic() {
   updateMusicUI();
 }
 
-function setVolume(val) {
-  audio.volume = val / 100;
-}
+function setVolume(val) { audio.volume = val / 100; }
 
 function updateMusicUI() {
   document.getElementById('musicIcon').className = isPlaying ? 'fas fa-pause' : 'fas fa-play';
   document.getElementById('musicStatus').textContent = isPlaying ? 'Now playing' : 'Click to play';
 }
 
-// Init
 loadProfile();

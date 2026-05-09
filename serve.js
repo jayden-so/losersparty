@@ -91,15 +91,39 @@ app.post("/api/auth/register", async (req, res) => {
     if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) return res.status(400).json({ error: "Username: 3-20 chars, letters/numbers/_" });
     if (password.length < 6) return res.status(400).json({ error: "Password min 6 chars" });
 
-    const db = await getDB();
+    const database = await getDB();
     const lc = username.toLowerCase();
-    const existing = await db.collection("users").findOne({ $or: [{ username: lc }, { email: email.toLowerCase() }] });
+    const existing = await database.collection("users").findOne({ $or: [{ username: lc }, { email: email.toLowerCase() }] });
     if (existing) return res.status(409).json({ error: existing.username === lc ? "Username already taken" : "Email already registered" });
 
-    await db.collection("users").insertOne({ username: lc, email: email.toLowerCase(), password: hashPassword(password), createdAt: new Date().toISOString() });
-    await db.collection("profiles").insertOne({ username: lc, displayName: username, bio: "", socialLinks: [], customLinks: [], badges: [], profileViews: 0 });
+    // Create user
+    await database.collection("users").insertOne({
+      username: lc,
+      email: email.toLowerCase(),
+      password: hashPassword(password),
+      createdAt: new Date().toISOString()
+    });
 
-    res.json({ token: signToken(lc), user: { username: lc, email: email.toLowerCase() } });
+    // Create profile — always upsert so it is guaranteed to exist
+    await database.collection("profiles").updateOne(
+      { username: lc },
+      {
+        $setOnInsert: {
+          username: lc,
+          displayName: username,
+          bio: "",
+          socialLinks: [],
+          customLinks: [],
+          badges: [],
+          profileViews: 0,
+          createdAt: new Date().toISOString()
+        }
+      },
+      { upsert: true }
+    );
+
+    const token = signToken(lc);
+    res.json({ token, user: { username: lc, email: email.toLowerCase() } });
   } catch (err) { console.error(err); res.status(500).json({ error: "Server error" }); }
 });
 
@@ -108,9 +132,9 @@ app.post("/api/auth/login", async (req, res) => {
     const { login, password } = req.body || {};
     if (!login || !password) return res.status(400).json({ error: "Login and password required" });
 
-    const db = await getDB();
+    const database = await getDB();
     const lc = login.toLowerCase();
-    const user = await db.collection("users").findOne({ $or: [{ username: lc }, { email: lc }] });
+    const user = await database.collection("users").findOne({ $or: [{ username: lc }, { email: lc }] });
     if (!user) return res.status(401).json({ error: "Invalid credentials" });
     if (!verifyPassword(password, user.password)) return res.status(401).json({ error: "Invalid credentials" });
 
@@ -121,9 +145,9 @@ app.post("/api/auth/login", async (req, res) => {
 // ── Profile routes ────────────────────────────────────────────────────────────
 app.get("/api/profile/me", requireAuth, async (req, res) => {
   try {
-    const db = await getDB();
-    const p = await db.collection("profiles").findOne({ username: req.username }) || {};
-    const u = await db.collection("users").findOne({ username: req.username }) || {};
+    const database = await getDB();
+    const p = await database.collection("profiles").findOne({ username: req.username }) || {};
+    const u = await database.collection("users").findOne({ username: req.username }) || {};
     const { _id, ...profile } = p;
     res.json({ ...profile, email: u.email, createdAt: u.createdAt });
   } catch (err) { console.error(err); res.status(500).json({ error: "Server error" }); }
@@ -131,14 +155,14 @@ app.get("/api/profile/me", requireAuth, async (req, res) => {
 
 app.put("/api/profile/me", requireAuth, async (req, res) => {
   try {
-    const db = await getDB();
+    const database = await getDB();
     const allowed = ["displayName","bio","location","avatar","background","backgroundImage",
       "songTitle","songUrl","musicUrl","cursor","customCursor","usernameEffect","bgEffect",
       "accentColor","textColor","backgroundColor","iconColor","primaryColor","secondaryColor",
       "profileBlur","profileOpacity","glowSettings","socialLinks","customLinks","profileStyle","settings"];
     const update = Object.fromEntries(Object.entries(req.body || {}).filter(([k]) => allowed.includes(k)));
-    await db.collection("profiles").updateOne({ username: req.username }, { $set: update }, { upsert: true });
-    const p = await db.collection("profiles").findOne({ username: req.username });
+    await database.collection("profiles").updateOne({ username: req.username }, { $set: update }, { upsert: true });
+    const p = await database.collection("profiles").findOne({ username: req.username });
     const { _id, ...profile } = p;
     res.json(profile);
   } catch (err) { console.error(err); res.status(500).json({ error: "Server error" }); }
@@ -146,10 +170,10 @@ app.put("/api/profile/me", requireAuth, async (req, res) => {
 
 app.get("/api/profile/:username", async (req, res) => {
   try {
-    const db = await getDB();
-    const p = await db.collection("profiles").findOne({ username: req.params.username.toLowerCase() });
+    const database = await getDB();
+    const p = await database.collection("profiles").findOne({ username: req.params.username.toLowerCase() });
     if (!p) return res.status(404).json({ error: "Profile not found" });
-    await db.collection("profiles").updateOne({ username: p.username }, { $inc: { profileViews: 1 } });
+    await database.collection("profiles").updateOne({ username: p.username }, { $inc: { profileViews: 1 } });
     const { _id, ...profile } = p;
     res.json(profile);
   } catch (err) { console.error(err); res.status(500).json({ error: "Server error" }); }
@@ -210,6 +234,27 @@ app.get("/api/admin/badges", (req, res) => {
     bughunter:{ icon: "/badges/Builder12.PNG",                title: "Bug Hunter",    desc: "Reported a bug to the team." },
     paid:     { icon: "/badges/music75.PNG",                  title: "Paid",          desc: "A paid member of reminiscent." },
   });
+});
+
+// ── Username profile pages ─────────────────────────────────────────────────────
+// Static files are served above via express.static.
+// Any /:username path that doesn't match /api or a static file → serve profile.html
+const STATIC_HTML_PAGES = new Set([
+  "admin","badges","customize","dashboard","icons","image-host",
+  "index","login","premium","profile","signup","templates","links"
+]);
+
+app.get("/:username", (req, res, next) => {
+  const { username } = req.params;
+  // Skip reserved paths
+  if (username.startsWith("api") || username.startsWith("css") ||
+      username.startsWith("js") || username.startsWith("badges") ||
+      STATIC_HTML_PAGES.has(username)) return next();
+  // Valid username pattern
+  if (/^[a-zA-Z0-9_]{1,20}$/.test(username)) {
+    return res.sendFile(path.join(__dirname, "public/profile.html"));
+  }
+  next();
 });
 
 // ── Fallback → SPA ────────────────────────────────────────────────────────────

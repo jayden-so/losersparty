@@ -8,7 +8,7 @@ const crypto = require('crypto');
 let users = {};
 let profiles = [];
 let badgeMap = {
-  'owner': { icon: '👑', title: 'Owner', desc: 'Founder & Owner of Reminiscent', class: 'badge-owner' },
+  'owner': { icon: 'https://cdn.discordapp.com/emojis/1491679949852119050.webp?size=32', title: 'Owner', desc: 'Founder & Owner of Reminiscent', class: 'badge-owner' },
   'admin': { icon: '🛡️', title: 'Admin', desc: 'Platform Administrator', class: 'badge-admin' },
   'verified': { icon: '✅', title: 'Verified', desc: 'Verified User', class: 'badge-verified' },
   'premium': { icon: '💎', title: 'Premium', desc: 'Premium Subscriber', class: 'badge-premium' },
@@ -38,7 +38,7 @@ try {
   if (fs.existsSync(path.join(dataDir, 'profiles.json'))) {
     profiles = JSON.parse(fs.readFileSync(path.join(dataDir, 'profiles.json'), 'utf8'));
   }
-} catch (e) { console.error('Data load error:', e); }
+} catch (e) {}
 
 const mimeTypes = {
   '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript',
@@ -50,7 +50,6 @@ const mimeTypes = {
 };
 
 const server = http.createServer((req, res) => {
-  // CORS Headers
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
@@ -80,24 +79,24 @@ const server = http.createServer((req, res) => {
 
   // --- API Routes ---
 
-  // Upload Endpoint
+  // Upload Endpoint (REWRITTEN FOR BINARY SAFETY)
   if (pathname === '/api/upload' && req.method === 'POST') {
     const username = getAuthUser();
     if (!username) return sendJSON({ error: 'Unauthorized' }, 401);
 
     const contentType = req.headers['content-type'] || '';
     
-    // Handle JSON/Base64 upload (Reliable fallback)
+    // 1. JSON Base64 Upload (Most reliable for Vercel/Simple Servers)
     if (contentType.includes('application/json')) {
       let body = '';
       req.on('data', chunk => body += chunk);
       req.on('end', () => {
         try {
           const { file, name } = JSON.parse(body);
-          if (!file || !file.startsWith('data:')) throw new Error('Invalid file format');
+          if (!file || !file.includes('base64,')) throw new Error('Invalid format');
           
-          const base64Data = file.split(',')[1];
-          const buffer = Buffer.from(base64Data, 'base64');
+          const parts = file.split('base64,');
+          const buffer = Buffer.from(parts[1], 'base64');
           const ext = path.extname(name || 'upload.png').toLowerCase();
           const filename = `${crypto.randomUUID()}${ext}`;
           
@@ -105,60 +104,67 @@ const server = http.createServer((req, res) => {
             fs.writeFileSync(path.join(uploadsDir, filename), buffer);
             return sendJSON({ url: `/uploads/${filename}` });
           } catch (fsErr) {
-            return sendJSON({ url: file }); // Return data URL if disk is read-only
+            return sendJSON({ url: file }); // Fallback to data URL
           }
-        } catch (e) { return sendJSON({ error: 'Invalid upload data' }, 400); }
+        } catch (e) { return sendJSON({ error: 'Upload failed' }, 400); }
       });
       return;
     }
 
-    // Handle Multipart (Standard)
+    // 2. Multipart Upload (Binary Safe)
     if (contentType.includes('multipart/form-data')) {
       const boundaryMatch = contentType.match(/boundary=(?:"([^"]+)"|([^;]+))/);
       const boundary = boundaryMatch ? (boundaryMatch[1] || boundaryMatch[2]) : null;
       if (!boundary) return sendJSON({ error: 'No boundary' }, 400);
 
-      let body = [];
-      req.on('data', chunk => body.push(chunk));
+      let chunks = [];
+      req.on('data', chunk => chunks.push(chunk));
       req.on('end', () => {
         try {
-          const buffer = Buffer.concat(body);
-          const parts = buffer.toString('binary').split('--' + boundary);
+          const buffer = Buffer.concat(chunks);
+          const boundaryBuf = Buffer.from('--' + boundary);
           
-          for (let part of parts) {
-            if (part.includes('filename=')) {
-              const filenameMatch = part.match(/filename="(.+?)"/);
+          // Find start of file part
+          let pos = buffer.indexOf(boundaryBuf);
+          while (pos !== -1) {
+            let endPos = buffer.indexOf(boundaryBuf, pos + boundaryBuf.length);
+            if (endPos === -1) break;
+            
+            const part = buffer.slice(pos, endPos);
+            const headerEnd = part.indexOf('\r\n\r\n');
+            if (headerEnd !== -1) {
+              const header = part.slice(0, headerEnd).toString();
+              const filenameMatch = header.match(/filename="(.+?)"/);
+              
               if (filenameMatch) {
                 const ext = path.extname(filenameMatch[1]).toLowerCase();
                 const filename = `${crypto.randomUUID()}${ext}`;
-                const headerEnd = part.indexOf('\r\n\r\n') + 4;
-                const fileData = part.slice(headerEnd, part.lastIndexOf('\r\n'));
-                const fileBuffer = Buffer.from(fileData, 'binary');
+                const fileData = part.slice(headerEnd + 4, part.length - 2); // -2 for \r\n
 
                 try {
-                  fs.writeFileSync(path.join(uploadsDir, filename), fileBuffer);
+                  fs.writeFileSync(path.join(uploadsDir, filename), fileData);
                   return sendJSON({ url: `/uploads/${filename}` });
                 } catch (fsErr) {
                   const mime = mimeTypes[ext] || 'image/png';
-                  return sendJSON({ url: `data:${mime};base64,${fileBuffer.toString('base64')}` });
+                  return sendJSON({ url: `data:${mime};base64,${fileData.toString('base64')}` });
                 }
               }
             }
+            pos = endPos;
           }
-          sendJSON({ error: 'No file found in parts' }, 400);
+          sendJSON({ error: 'No file found' }, 400);
         } catch (e) { sendJSON({ error: 'Parsing failed' }, 500); }
       });
       return;
     }
     
-    return sendJSON({ error: 'Unsupported content type' }, 400);
+    return sendJSON({ error: 'Invalid type' }, 400);
   }
 
   // Profile PUT
   if (pathname === '/api/profile/me' && req.method === 'PUT') {
     const username = getAuthUser();
     if (!username) return sendJSON({ error: 'Unauthorized' }, 401);
-    
     let body = '';
     req.on('data', chunk => body += chunk);
     req.on('end', () => {
@@ -170,7 +176,7 @@ const server = http.createServer((req, res) => {
           try { fs.writeFileSync(path.join(dataDir, 'profiles.json'), JSON.stringify(profiles, null, 2)); } catch(e) {}
           return sendJSON({ success: true, profile: profiles[idx] });
         }
-        sendJSON({ error: 'Profile not found' }, 404);
+        sendJSON({ error: 'Not found' }, 404);
       } catch (e) { sendJSON({ error: 'Invalid JSON' }, 400); }
     });
     return;
@@ -181,7 +187,6 @@ const server = http.createServer((req, res) => {
     let user = pathname.split('/').pop().toLowerCase();
     if (user === 'me') user = getAuthUser();
     if (!user) return sendJSON({ error: 'Unauthorized' }, 401);
-    
     const profile = profiles.find(p => p.username.toLowerCase() === user);
     if (profile) return sendJSON(profile);
     sendJSON({ error: 'Not found' }, 404);
@@ -244,7 +249,6 @@ const server = http.createServer((req, res) => {
         const { username, email, password } = JSON.parse(body);
         const low = username.toLowerCase();
         if (users[low]) return sendJSON({ error: 'Username exists' }, 400);
-        
         users[low] = { username, email, password };
         const prof = {
           userId: crypto.randomUUID(), username: low, displayName: username,

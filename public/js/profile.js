@@ -88,11 +88,30 @@ function renderProfile(p) {
   const badgesEl = document.getElementById('badges');
   badgesEl.innerHTML = '';
   if (p.settings && p.settings.showBadges !== false) {
-    // Default badges based on profile
-    badgesEl.innerHTML += `<span class="badge-icon" title="Member">💎</span>`;
-    if ((p.profileViews || 0) >= 100) {
-      badgesEl.innerHTML += `<span class="badge-icon" title="Popular">🔥</span>`;
-    }
+    const badges = p.badges || [];
+    const isMonochrome = p.settings && p.settings.monochromeBadges;
+    const badgeColor = p.settings && p.settings.badgeColor || '#ffffff';
+
+    badges.forEach(badge => {
+      const img = document.createElement('img');
+      img.src = badge.icon;
+      img.alt = badge.name;
+      img.title = badge.name;
+      img.className = 'badge-icon';
+      
+      if (isMonochrome) {
+        img.style.filter = 'brightness(0) invert(1)';
+        img.style.backgroundColor = badgeColor;
+        img.style.webkitMaskImage = `url(${badge.icon})`;
+        img.style.webkitMaskSize = 'contain';
+        img.style.webkitMaskRepeat = 'no-repeat';
+        img.style.maskImage = `url(${badge.icon})`;
+        img.style.maskSize = 'contain';
+        img.style.maskRepeat = 'no-repeat';
+      }
+      
+      badgesEl.appendChild(img);
+    });
   }
   
   // Bio
@@ -200,6 +219,60 @@ function renderProfile(p) {
     document.getElementById('profileContent').style.padding = '24px';
     document.getElementById('profileContent').style.background = 'rgba(0,0,0,0.3)';
   }
+
+  // PREMIUM: Profile Animation
+  if (p.settings && p.settings.profileAnimation) {
+    const wrapper = document.getElementById('profileWrapper');
+    wrapper.style.animation = `${p.settings.profileAnimation} 1s ease-out forwards`;
+  }
+
+  // PREMIUM: Cursor Effects
+  if (p.settings && p.settings.cursorEffect && p.settings.cursorEffect !== 'none') {
+    enableCursorEffect(p.settings.cursorEffect, p.settings.cursorEffectColor || '#d13333');
+  }
+
+  // PREMIUM: Page Enter Text
+  if (p.settings && p.settings.enterText) {
+    showEnterText(p.settings.enterText);
+  }
+
+  // PREMIUM: Parallax
+  if (p.settings && p.settings.parallaxEnabled) {
+    enableParallax();
+  }
+}
+
+function showEnterText(text) {
+  const el = document.createElement('div');
+  el.className = 'enter-text-overlay';
+  el.innerHTML = `<div class="enter-text-content">${text}</div>`;
+  document.body.appendChild(el);
+  setTimeout(() => {
+    el.classList.add('fade-out');
+    setTimeout(() => el.remove(), 2000);
+  }, 3000);
+}
+
+function enableCursorEffect(type, color) {
+  // Simple cursor effect implementation
+  document.addEventListener('mousemove', (e) => {
+    const spark = document.createElement('div');
+    spark.className = `cursor-spark ${type}`;
+    spark.style.left = e.pageX + 'px';
+    spark.style.top = e.pageY + 'px';
+    spark.style.backgroundColor = color;
+    document.body.appendChild(spark);
+    setTimeout(() => spark.remove(), 1000);
+  });
+}
+
+function enableParallax() {
+  document.addEventListener('mousemove', (e) => {
+    const moveX = (e.clientX - window.innerWidth / 2) * 0.01;
+    const moveY = (e.clientY - window.innerHeight / 2) * 0.01;
+    const bg = document.getElementById('bgLayer');
+    if (bg) bg.style.transform = `translate(${moveX}px, ${moveY}px) scale(1.1)`;
+  });
 }
 
 // ============ EFFECTS ============

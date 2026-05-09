@@ -1,12 +1,12 @@
 {
   "version": 2,
   "builds": [
-    { "src": "api/serve.js", "use": "@vercel/node" },
+    { "src": "serve.js", "use": "@vercel/node" },
     { "src": "public/**", "use": "@vercel/static" }
   ],
   "routes": [
-    { "src": "/api/(.*)", "dest": "api/serve.js" },
-    { "src": "/uploads/(.*)", "dest": "api/serve.js" },
+    { "src": "/api/(.*)", "dest": "serve.js" },
+    { "src": "/uploads/(.*)", "dest": "serve.js" },
     { "src": "/(.*\\.html)", "dest": "public/$1" },
     { "src": "/css/(.*)", "dest": "public/css/$1" },
     { "src": "/js/(.*)", "dest": "public/js/$1" },

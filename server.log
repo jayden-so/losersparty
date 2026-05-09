@@ -1,0 +1,6 @@
+nohup: ignoring input
+
+> reminiscent@1.0.0 start
+> node api/server.js
+
+🚀 Reminiscent running on http://localhost:3000

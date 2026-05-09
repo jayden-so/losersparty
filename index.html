@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reminiscent - Your Bio, Your Way</title>
+  <meta name="description" content="Create your personalized bio page with music, social links, and custom themes. Stand out with Reminiscent.">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <style>
+    .showcase-section {
+      padding: 60px 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .showcase-cards {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin-top: 40px;
+      flex-wrap: wrap;
+      perspective: 1000px;
+    }
+    .showcase-card {
+      width: 220px;
+      height: 380px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      position: relative;
+      transition: var(--transition);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    }
+    .showcase-card:nth-child(1) { transform: rotate(-5deg) translateY(20px); }
+    .showcase-card:nth-child(2) { transform: scale(1.05); z-index: 2; }
+    .showcase-card:nth-child(3) { transform: rotate(5deg) translateY(20px); }
+    .showcase-card:hover { transform: scale(1.08) rotate(0deg) translateY(-10px); z-index: 3; border-color: var(--accent); }
+    .showcase-card-bg {
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(135deg, #1a0a2e, #0a0a1f);
+    }
+    .showcase-card-content {
+      position: relative; z-index: 1; padding: 24px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%;
+    }
+    .showcase-card-avatar {
+      width: 60px; height: 60px; border-radius: 50%; background: var(--bg-tertiary);
+      border: 2px solid var(--accent); margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: center; font-size: 24px;
+    }
+    .showcase-card-name { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+    .showcase-card-bio { font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 12px; }
+    .showcase-card-socials { display: flex; gap: 6px; justify-content: center; }
+    .showcase-card-socials i { font-size: 14px; color: var(--text-muted); }
+    .showcase-card-views { font-size: 0.7rem; color: var(--text-muted); margin-top: 12px; }
+    
+    .stats-section {
+      padding: 80px 24px;
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .stats-header {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto 48px;
+    }
+    .stats-header h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .stats-header h2 span { color: var(--accent); }
+    .stats-header p { color: var(--text-secondary); font-size: 0.95rem; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: var(--transition);
+    }
+    .stat-card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+    .stat-number {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+    .stat-label { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+    .stat-icon { font-size: 1.4rem; color: var(--accent); opacity: 0.7; }
+    
+    .claim-section {
+      padding: 80px 24px;
+      text-align: center;
+    }
+    .claim-box {
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    .claim-input-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-top: 24px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: var(--transition);
+    }
+    .claim-input-wrapper:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-subtle);
+    }
+    .claim-prefix {
+      padding: 14px 16px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      white-space: nowrap;
+      border-right: 1px solid var(--border);
+      background: rgba(0,0,0,0.2);
+    }
+    .claim-input {
+      flex: 1;
+      padding: 14px 16px;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .claim-btn {
+      padding: 14px 24px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+    .claim-btn:hover { background: var(--accent-hover); }
+    
+    .nav-links-extended {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .nav-links-extended a {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    .nav-links-extended a:hover { color: var(--text-primary); }
+    
+    .features-expanded {
+      padding: 80px 24px;
+    }
+    .features-expanded .features-grid {
+      max-width: 1100px;
+      margin: 48px auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Particles Background -->
+  <div class="particles" id="particles"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="/" class="navbar-brand">
+      <div class="brand-icon">✦</div>
+      reminiscent
+    </a>
+    <div class="nav-links-extended">
+      <a href="#features">Features</a>
+      <a href="#stats">Stats</a>
+      <a href="/login">Login</a>
+      <a href="/signup" class="btn btn-primary btn-sm">Sign Up Free</a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero" style="min-height: 90vh;">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span>✦ The next-gen bio platform</span>
+      </div>
+      <h1>Everything you want,<br>right here.</h1>
+      <p>reminiscent is your go-to for modern, feature-rich link-in-bio pages with custom music, effects, and fast secure file hosting.</p>
+      <div class="hero-buttons">
+        <a href="/signup" class="btn btn-primary btn-lg">
+          Sign Up for Free
+        </a>
+        <a href="#features" class="btn btn-secondary btn-lg">
+          View Features
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Showcase Section -->
+  <section class="showcase-section">
+    <div class="showcase-cards">
+      <div class="showcase-card">
+        <div class="showcase-card-bg" style="background: linear-gradient(135deg, #1a0a2e, #2d1b4e);"></div>
+        <div class="showcase-card-content">
+          <div class="showcase-card-avatar">🎨</div>
+          <div class="showcase-card-name">Azrex</div>
+          <div class="showcase-card-bio">GFX Artist | Owner</div>
+          <div class="showcase-card-socials">
+            <i class="fab fa-discord"></i>
+            <i class="fab fa-twitter"></i>
+            <i class="fab fa-instagram"></i>
+            <i class="fab fa-youtube"></i>
+          </div>
+          <div class="showcase-card-views"><i class="fas fa-eye"></i> 12.4K</div>
+        </div>
+      </div>
+      <div class="showcase-card">
+        <div class="showcase-card-bg" style="background: linear-gradient(135deg, #0a1a2e, #1a2a4e);"></div>
+        <div class="showcase-card-content">
+          <div class="showcase-card-avatar" style="border-color: #3b82f6;">💎</div>
+          <div class="showcase-card-name">vue</div>
+          <div class="showcase-card-bio">welcome to my page!</div>
+          <div class="showcase-card-socials">
+            <i class="fas fa-globe"></i>
+            <i class="fab fa-github"></i>
+            <i class="fab fa-discord"></i>
+          </div>
+          <div class="showcase-card-views"><i class="fas fa-eye"></i> 3.2K</div>
+        </div>
+      </div>
+      <div class="showcase-card">
+        <div class="showcase-card-bg" style="background: linear-gradient(135deg, #1a0a1e, #2e1a3e);"></div>
+        <div class="showcase-card-content">
+          <div class="showcase-card-avatar" style="border-color: #ec4899;">🎵</div>
+          <div class="showcase-card-name">hris</div>
+          <div class="showcase-card-bio">reminiscent on top!</div>
+          <div class="showcase-card-socials">
+            <i class="fab fa-spotify"></i>
+            <i class="fab fa-soundcloud"></i>
+            <i class="fab fa-discord"></i>
+          </div>
+          <div class="showcase-card-views"><i class="fas fa-eye"></i> 4.8K</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Section -->
+  <section class="stats-section" id="stats">
+    <div class="stats-header">
+      <h2>Over <span>1,750,000</span> people use reminiscent — What are you waiting for?</h2>
+      <p>Create feature-rich, customizable and modern link-in-bio pages, along with fast and secure file hosting, all with reminiscent.</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div>
+          <div class="stat-number">68,400,000+</div>
+          <div class="stat-label">Profile Views</div>
+        </div>
+        <i class="fas fa-eye stat-icon"></i>
+      </div>
+      <div class="stat-card">
+        <div>
+          <div class="stat-number">1,750,000+</div>
+          <div class="stat-label">Users</div>
+        </div>
+        <i class="fas fa-users stat-icon"></i>
+      </div>
+      <div class="stat-card">
+        <div>
+          <div class="stat-number">600,000+</div>
+          <div class="stat-label">File Uploads</div>
+        </div>
+        <i class="fas fa-file stat-icon"></i>
+      </div>
+      <div class="stat-card">
+        <div>
+          <div class="stat-number">48,200+</div>
+          <div class="stat-label">Premium Users</div>
+        </div>
+        <i class="fas fa-gem stat-icon"></i>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features-expanded" id="features">
+    <h2 class="section-title">Packed with Features</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🎵</div>
+        <h3>Background Music</h3>
+        <p>Add songs that auto-play when visitors land on your page. Support for MP3 upload or direct links.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔗</div>
+        <h3>Social Links</h3>
+        <p>16+ platforms supported — Discord, Twitter, Instagram, YouTube, TikTok, Spotify, GitHub, and more.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎨</div>
+        <h3>Custom Themes</h3>
+        <p>Gradients, solid colors, background images, or animated backgrounds. Full creative control.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">✨</div>
+        <h3>Visual Effects</h3>
+        <p>Particles, snow, rain, glow effects, cursor trails, and smooth entrance animations.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🖼️</div>
+        <h3>Profile Badges</h3>
+        <p>Earn and display badges on your profile — verified, OG, premium, and custom badges.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Analytics</h3>
+        <p>Track profile views, link clicks, unique visitors, and top referrers with detailed stats.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎭</div>
+        <h3>Custom Cursor</h3>
+        <p>Change your page cursor to custom styles — crosshair, emoji, or upload your own.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📱</div>
+        <h3>Mobile Optimized</h3>
+        <p>Every profile looks perfect on any device — phones, tablets, and desktops.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <h3>Secure & Fast</h3>
+        <p>Built on modern infrastructure with encrypted auth and lightning-fast load times.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🏷️</div>
+        <h3>Custom Status</h3>
+        <p>Show what you're currently doing — playing, listening, working, or a custom status.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🌈</div>
+        <h3>Animated Text</h3>
+        <p>Make your display name glow, wave, rainbow, or use typewriter effects.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📁</div>
+        <h3>File Hosting</h3>
+        <p>Upload and share files directly from your profile. Images, audio, and documents.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Claim Section -->
+  <section class="claim-section">
+    <div class="claim-box">
+      <h2 class="section-title" style="margin-bottom: 8px;">Claim your profile</h2>
+      <p style="color: var(--text-secondary);">Create an account in minutes!</p>
+      <div class="claim-input-wrapper">
+        <span class="claim-prefix">reminiscent.pw/</span>
+        <input type="text" class="claim-input" placeholder="username" id="claimUsername">
+        <button class="claim-btn" onclick="claimProfile()">Claim Now</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer style="padding: 40px 24px; text-align: center; border-top: 1px solid var(--border);">
+    <div style="margin-bottom: 16px;">
+      <a href="/" class="navbar-brand" style="justify-content: center; display: inline-flex;">
+        <div class="brand-icon">✦</div>
+        reminiscent
+      </a>
+    </div>
+    <div style="display: flex; justify-content: center; gap: 24px; margin-bottom: 16px;">
+      <a href="#features" style="color: var(--text-muted); font-size: 0.85rem;">Features</a>
+      <a href="/login" style="color: var(--text-muted); font-size: 0.85rem;">Login</a>
+      <a href="/signup" style="color: var(--text-muted); font-size: 0.85rem;">Sign Up</a>
+    </div>
+    <p style="color: var(--text-muted); font-size: 0.8rem;">© 2024 Reminiscent. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // Generate particles
+    const particlesContainer = document.getElementById('particles');
+    for (let i = 0; i < 30; i++) {
+      const particle = document.createElement('div');
+      particle.className = 'particle';
+      particle.style.left = Math.random() * 100 + '%';
+      particle.style.animationDuration = (Math.random() * 20 + 10) + 's';
+      particle.style.animationDelay = (Math.random() * 10) + 's';
+      particle.style.width = (Math.random() * 3 + 1) + 'px';
+      particle.style.height = particle.style.width;
+      particlesContainer.appendChild(particle);
+    }
+    
+    // Claim profile
+    function claimProfile() {
+      const username = document.getElementById('claimUsername').value.trim();
+      if (username) {
+        window.location.href = `/signup?claim=${username}`;
+      } else {
+        window.location.href = '/signup';
+      }
+    }
+    
+    // Enter key on claim input
+    document.getElementById('claimUsername').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') claimProfile();
+    });
+  </script>
+</body>
+</html>

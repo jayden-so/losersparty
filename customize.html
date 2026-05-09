@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customize - Reminiscent</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/customize.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <a href="/">
+        <div class="brand-icon">✦</div>
+        <span>reminiscent</span>
+      </a>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <a href="/dashboard" class="nav-item" data-page="account">
+          <i class="fas fa-user"></i>
+          <span>Account</span>
+          <i class="fas fa-chevron-down nav-arrow"></i>
+        </a>
+      </div>
+      <a href="/customize" class="nav-item active" data-page="customize">
+        <i class="fas fa-paint-brush"></i>
+        <span>Customize</span>
+      </a>
+      <a href="/links" class="nav-item" data-page="links">
+        <i class="fas fa-link"></i>
+        <span>Links</span>
+      </a>
+      <div class="nav-section">
+        <a href="#" class="nav-item" data-page="premium">
+          <i class="fas fa-crown"></i>
+          <span>Premium</span>
+          <i class="fas fa-chevron-down nav-arrow"></i>
+        </a>
+      </div>
+      <a href="#" class="nav-item" data-page="imagehost">
+        <i class="fas fa-images"></i>
+        <span>Image Host</span>
+      </a>
+      <a href="#" class="nav-item" data-page="templates">
+        <i class="fas fa-palette"></i>
+        <span>Templates</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-help">
+        <p>Have a question or need support?</p>
+        <a href="#" class="btn btn-sm" style="background: var(--accent); color: white; width: 100%; margin-top: 8px;">
+          <i class="fas fa-question-circle"></i> Help Center
+        </a>
+      </div>
+      <div class="sidebar-links">
+        <p>Check out your page</p>
+        <a href="#" id="myPageLink" class="btn btn-sm btn-secondary" style="width: 100%; margin-top: 8px;">
+          <i class="fas fa-external-link-alt"></i> My Page
+        </a>
+      </div>
+      <a href="#" class="btn btn-sm" style="background: var(--accent); color: white; width: 100%; margin-top: 12px;" id="shareBtn">
+        <i class="fas fa-share-alt"></i> Share Your Profile
+      </a>
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar" id="sidebarAvatar">👤</div>
+        <div class="sidebar-user-info">
+          <span class="sidebar-user-name" id="sidebarUsername">username</span>
+          <span class="sidebar-user-uid" id="sidebarUid">UID 000000</span>
+        </div>
+        <div class="sidebar-user-menu" onclick="logout()"><i class="fas fa-ellipsis-h"></i></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="customize-header">
+      <h1>Customize Your Profile</h1>
+      <button class="btn btn-primary" onclick="saveAllCustomization()">
+        <i class="fas fa-save"></i> Save All Changes
+      </button>
+    </div>
+
+    <!-- Assets Uploader -->
+    <section class="content-section">
+      <h2 class="section-heading">Assets Uploader</h2>
+      <div class="assets-grid">
+        <div class="asset-upload-card">
+          <h4>Background</h4>
+          <div class="upload-zone" id="bgUploadZone" onclick="document.getElementById('bgFileInput').click()">
+            <i class="fas fa-image"></i>
+            <span>Click to upload a file</span>
+            <div class="upload-preview" id="bgPreview"></div>
+          </div>
+          <input type="file" id="bgFileInput" accept="image/*" style="display:none">
+        </div>
+        <div class="asset-upload-card">
+          <h4>Audio</h4>
+          <div class="upload-zone" id="audioUploadZone" onclick="document.getElementById('audioFileInput').click()">
+            <i class="fas fa-music"></i>
+            <span>Click to upload audio</span>
+            <div class="upload-preview" id="audioPreview"></div>
+          </div>
+          <input type="file" id="audioFileInput" accept="audio/*" style="display:none">
+        </div>
+        <div class="asset-upload-card">
+          <h4>Profile Avatar</h4>
+          <div class="upload-zone" id="avatarUploadZone" onclick="document.getElementById('avatarFileInput').click()">
+            <i class="fas fa-image"></i>
+            <span>Click to upload a file</span>
+            <div class="upload-preview" id="avatarPreview"></div>
+          </div>
+          <input type="file" id="avatarFileInput" accept="image/*" style="display:none">
+        </div>
+        <div class="asset-upload-card">
+          <h4>Custom Cursor</h4>
+          <div class="upload-zone" id="cursorUploadZone" onclick="document.getElementById('cursorFileInput').click()">
+            <i class="fas fa-mouse-pointer"></i>
+            <span>Click to upload a file</span>
+            <div class="upload-preview" id="cursorPreview"></div>
+          </div>
+          <input type="file" id="cursorFileInput" accept="image/*" style="display:none">
+        </div>
+      </div>
+    </section>
+
+    <!-- General Customization -->
+    <section class="content-section">
+      <h2 class="section-heading">General Customization</h2>
+      <div class="customize-grid">
+        <div class="customize-field">
+          <label>Description</label>
+          <div class="field-input-wrap">
+            <i class="fas fa-quote-left"></i>
+            <input type="text" class="input-field" id="profileDescription" placeholder='"your bio here"'>
+          </div>
+        </div>
+        <div class="customize-field">
+          <label>Profile Opacity <i class="fas fa-info-circle" title="Controls the opacity of profile elements"></i></label>
+          <input type="range" class="range-slider" id="profileOpacity" min="20" max="100" value="100">
+          <div class="range-labels">
+            <span>20%</span><span>50%</span><span>80%</span>
+          </div>
+        </div>
+        <div class="customize-field">
+          <label>Discord Presence</label>
+          <div class="field-input-wrap">
+            <i class="fab fa-discord" style="color: #5865F2;"></i>
+            <select class="input-field" id="discordPresence">
+              <option value="enabled">Enabled</option>
+              <option value="disabled">Disabled</option>
+            </select>
+          </div>
+        </div>
+        <div class="customize-field">
+          <label>Profile Blur <i class="fas fa-info-circle" title="Background blur amount"></i></label>
+          <input type="range" class="range-slider" id="profileBlur" min="0" max="80" value="0">
+          <div class="range-labels">
+            <span>0px</span><span>20px</span><span>50px</span><span>80px</span>
+          </div>
+        </div>
+        <div class="customize-field">
+          <label>Background Effects</label>
+          <div class="field-input-wrap">
+            <i class="fas fa-magic"></i>
+            <select class="input-field" id="bgEffect">
+              <option value="none">None</option>
+              <option value="particles">Particles</option>
+              <option value="snow">Snow</option>
+              <option value="rain">Rain</option>
+              <option value="stars">Stars</option>
+              <option value="fireflies">Fireflies</option>
+              <option value="matrix">Matrix</option>
+              <option value="oldtv">Old TV</option>
+            </select>
+          </div>
+        </div>
+        <div class="customize-field">
+          <label>Location</label>
+          <div class="field-input-wrap">
+            <i class="fas fa-map-marker-alt" style="color: var(--accent);"></i>
+            <input type="text" class="input-field" id="profileLocation" placeholder="e.g. diamonds in my room">
+          </div>
+        </div>
+        <div class="customize-field">
+          <label>Username Effects</label>
+          <div class="field-input-wrap">
+            <i class="fas fa-star"></i>
+            <select class="input-field" id="usernameEffect">
+              <option value="none">None</option>
+              <option value="glow">Glow</option>
+              <option value="rainbow">Rainbow</option>
+              <option value="wave">Wave</option>
+              <option value="typewriter">Typewriter</option>
+              <option value="glitch">Glitch</option>
+              <option value="neon">Neon</option>
+            </select>
+          </div>
+        </div>
+        <div class="customize-field">
+          <label>Glow Settings</label>
+          <div class="glow-toggles">
+            <button class="glow-btn active" id="glowUsername" onclick="toggleGlow(this)">
+              <i class="fas fa-sparkles"></i> Username
+            </button>
+            <button class="glow-btn active" id="glowSocials" onclick="toggleGlow(this)">
+              <i class="fas fa-sparkles"></i> Socials
+            </button>
+            <button class="glow-btn" id="glowBadges" onclick="toggleGlow(this)">
+              <i class="fas fa-sparkles"></i> Badges
+            </button>
+          </div>
+        </div>
+        <div class="customize-field">
+          <label>Song Title</label>
+          <div class="field-input-wrap">
+            <i class="fas fa-music"></i>
+            <input type="text" class="input-field" id="songTitle" placeholder="Song name - Artist">
+          </div>
+        </div>
+        <div class="customize-field">
+          <label>Audio Volume</label>
+          <input type="range" class="range-slider" id="audioVolume" min="0" max="100" value="50">
+          <div class="range-labels">
+            <span>0%</span><span>50%</span><span>100%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Color Customization -->
+    <section class="content-section">
+      <h2 class="section-heading">Color Customization</h2>
+      <div class="customize-grid">
+        <div class="customize-field">
+          <label>Accent Color</label>
+          <div class="color-input-wrap">
+            <input type="color" id="accentColor" value="#a855f7" class="color-picker">
+            <input type="text" class="input-field color-hex" id="accentColorHex" value="#a855f7">
+            <i class="fas fa-pen color-edit"></i>
+          </div>
+        </div>
+        <div class="customize-field">
+          <label>Primary Color</label>
+          <div class="color-input-wrap">
+            <input type="color" id="primaryColor" value="#ffffff" class="color-picker">
+            <input type="text" class="input-field color-hex" id="primaryColorHex" value="#ffffff">
+            <i class="fas fa-pen color-edit"></i>
+          </div>
+        </div>
+        <div class="customize-field">
+          <label>Text Color</label>
+          <div class="color-input-wrap">
+            <input type="color" id="textColor" value="#ffffff" class="color-picker">
+            <input type="text" class="input-field color-hex" id="textColorHex" value="#ffffff">
+            <i class="fas fa-pen color-edit"></i>
+          </div>
+        </div>
+        <div class="customize-field">
+          <label>Secondary Color</label>
+          <div class="color-input-wrap">
+            <input type="color" id="secondaryColor" value="#a0a0b0" class="color-picker">
+            <input type="text" class="input-field color-hex" id="secondaryColorHex" value="#a0a0b0">
+            <i class="fas fa-pen color-edit"></i>
+          </div>
+        </div>
+        <div class="customize-field">
+          <label>Background Color</label>
+          <div class="color-input-wrap">
+            <input type="color" id="backgroundColor" value="#0a0a0f" class="color-picker">
+            <input type="text" class="input-field color-hex" id="backgroundColorHex" value="#0a0a0f">
+            <i class="fas fa-pen color-edit"></i>
+          </div>
+        </div>
+        <div class="customize-field">
+          <label>Icon Color</label>
+          <div class="color-input-wrap">
+            <input type="color" id="iconColor" value="#a855f7" class="color-picker">
+            <input type="text" class="input-field color-hex" id="iconColorHex" value="#a855f7">
+            <i class="fas fa-pen color-edit"></i>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top: 16px;">
+        <button class="btn btn-secondary" id="disableGradientBtn" onclick="toggleProfileGradient()">
+          Disable Profile Gradient
+        </button>
+      </div>
+    </section>
+
+    <!-- Other Customization -->
+    <section class="content-section">
+      <h2 class="section-heading">Other Customization</h2>
+      <div class="toggles-grid">
+        <div class="toggle-card">
+          <span>Monochrome Icons <i class="fas fa-info-circle" title="Makes social icons single color"></i></span>
+          <label class="toggle"><input type="checkbox" id="monochromeIcons"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-card">
+          <span>Animated Title</span>
+          <label class="toggle"><input type="checkbox" id="animatedTitle" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-card">
+          <span>Swap Box Colors <i class="fas fa-info-circle" title="Swap primary and secondary colors"></i></span>
+          <label class="toggle"><input type="checkbox" id="swapColors"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-card">
+          <span>Volume Control</span>
+          <label class="toggle"><input type="checkbox" id="volumeControl" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-card">
+          <span>Use Discord Avatar</span>
+          <label class="toggle"><input type="checkbox" id="useDiscordAvatar"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-card">
+          <span>Discord Avatar Decoration</span>
+          <label class="toggle"><input type="checkbox" id="discordDecoration"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-card">
+          <span>Show Badges</span>
+          <label class="toggle"><input type="checkbox" id="showBadges" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-card">
+          <span>Show Views Counter</span>
+          <label class="toggle"><input type="checkbox" id="showViewsToggle" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-card">
+          <span>Show Location</span>
+          <label class="toggle"><input type="checkbox" id="showLocation" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-card">
+          <span>Auto-play Music</span>
+          <label class="toggle"><input type="checkbox" id="autoplayMusic" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-card">
+          <span>Cursor Trail</span>
+          <label class="toggle"><input type="checkbox" id="cursorTrail"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-card">
+          <span>Profile Border</span>
+          <label class="toggle"><input type="checkbox" id="profileBorder"><span class="toggle-slider"></span></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Save Button (bottom) -->
+    <div style="text-align: center; padding: 24px 0 48px;">
+      <button class="btn btn-primary btn-lg" onclick="saveAllCustomization()">
+        <i class="fas fa-save"></i> Save All Changes
+      </button>
+    </div>
+  </main>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/customize.js"></script>
+</body>
+</html>

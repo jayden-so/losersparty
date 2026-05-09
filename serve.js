@@ -94,7 +94,24 @@ function requireAuth(req, res, next) {
 
 // ── Middleware ────────────────────────────────────────────────────────────────
 app.use(express.json({ limit: "12mb" }));
-app.use(express.static(path.join(__dirname, "public")));
+
+// Robust static serving — works both locally and on Vercel serverless
+// __dirname may differ on Vercel; try multiple candidate paths
+const fs = require("fs");
+const STATIC_CANDIDATES = [
+  path.join(__dirname, "public"),
+  path.join(process.cwd(), "public"),
+  path.join(__dirname, "..", "public"),
+];
+const PUBLIC_DIR = STATIC_CANDIDATES.find(p => fs.existsSync(p)) || path.join(__dirname, "public");
+console.log("[static] serving from:", PUBLIC_DIR);
+app.use(express.static(PUBLIC_DIR, {
+  setHeaders(res, filePath) {
+    if (filePath.endsWith(".css"))  res.setHeader("Content-Type", "text/css");
+    if (filePath.endsWith(".js"))   res.setHeader("Content-Type", "application/javascript");
+    if (filePath.endsWith(".html")) res.setHeader("Content-Type", "text/html");
+  }
+}));
 
 // ── Auth routes ───────────────────────────────────────────────────────────────
 app.post("/api/auth/register", async (req, res) => {
@@ -272,7 +289,7 @@ app.get("/:username", (req, res, next) => {
       STATIC_HTML_PAGES.has(username)) return next();
   // Valid username pattern
   if (/^[a-zA-Z0-9_]{1,20}$/.test(username)) {
-    return res.sendFile(path.join(__dirname, "public/profile.html"));
+    return res.sendFile(path.join(PUBLIC_DIR, "profile.html"));
   }
   next();
 });
@@ -280,7 +297,7 @@ app.get("/:username", (req, res, next) => {
 // ── Fallback → SPA ────────────────────────────────────────────────────────────
 app.get("*", (req, res) => {
   if (req.path.startsWith("/api/")) return res.status(404).json({ error: "Not found" });
-  res.sendFile(path.join(__dirname, "public/index.html"));
+  res.sendFile(path.join(PUBLIC_DIR, "index.html"));
 });
 
 app.listen(PORT, () => console.log(`reminiscent running on port ${PORT}`));

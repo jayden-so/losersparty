@@ -18,10 +18,10 @@
     <div class="section-title">Assets Uploader</div>
     <div class="card" style="margin-bottom:18px"><div class="card-body">
       <div class="grid-4">
-        <div><div class="upload-box-label">Background</div><div class="upload-box" id="bgBox" onclick="document.getElementById('bgFileInput').click()"><i class="fas fa-image"></i><span>Click to upload a file</span><div id="bgPreview"></div><input type="file" id="bgFileInput" accept="image/*,video/*,image/gif" hidden></div></div>
-        <div><div class="upload-box-label">Audio</div><div class="upload-box" id="audioBox" onclick="document.getElementById('audioFileInput').click()"><i class="fas fa-music"></i><span>Click to open audio manager</span><div id="audioPreview"></div><input type="file" id="audioFileInput" accept="audio/*" hidden></div></div>
-        <div><div class="upload-box-label">Profile Avatar</div><div class="upload-box" id="avatarBox" onclick="document.getElementById('avatarFileInput').click()"><i class="fas fa-image"></i><span>Click to upload a file</span><div id="avatarPreview"></div><input type="file" id="avatarFileInput" accept="image/*,image/gif" hidden></div></div>
-        <div><div class="upload-box-label">Custom Cursor</div><div class="upload-box" id="cursorBox" onclick="document.getElementById('cursorFileInput').click()"><i class="fas fa-mouse-pointer"></i><span>Click to upload a file</span><div id="cursorPreview"></div><input type="file" id="cursorFileInput" accept="image/*,image/gif" hidden></div></div>
+        <div><div class="upload-box-label">Background</div><div class="upload-box" id="bgBox" onclick="document.getElementById('bgFileInput').click()"><i class="fas fa-image"></i><span>Click to upload a file</span><div id="bgPreview"></div><input type="file" id="bgFileInput" accept="image/*,video/*,image/gif" hidden onchange="uploadFile(this,'background','bgPreview')"></div></div>
+        <div><div class="upload-box-label">Audio</div><div class="upload-box" id="audioBox" onclick="document.getElementById('audioFileInput').click()"><i class="fas fa-music"></i><span>Click to open audio manager</span><div id="audioPreview"></div><input type="file" id="audioFileInput" accept="audio/*" hidden onchange="uploadFile(this,'songUrl','audioPreview')"></div></div>
+        <div><div class="upload-box-label">Profile Avatar</div><div class="upload-box" id="avatarBox" onclick="document.getElementById('avatarFileInput').click()"><i class="fas fa-image"></i><span>Click to upload a file</span><div id="avatarPreview"></div><input type="file" id="avatarFileInput" accept="image/*,image/gif" hidden onchange="uploadFile(this,'avatar','avatarPreview')"></div></div>
+        <div><div class="upload-box-label">Custom Cursor</div><div class="upload-box" id="cursorBox" onclick="document.getElementById('cursorFileInput').click()"><i class="fas fa-mouse-pointer"></i><span>Click to upload a file</span><div id="cursorPreview"></div><input type="file" id="cursorFileInput" accept="image/*,image/gif" hidden onchange="uploadFile(this,'cursor','cursorPreview')"></div></div>
       </div>
     </div></div>
 
@@ -102,28 +102,33 @@ function toggleGlow(key) {
   document.getElementById("glow"+key.charAt(0).toUpperCase()+key.slice(1)).classList.toggle("active", glowSettings[key]);
 }
 
-async function uploadFile(input, field, boxId) {
+async function uploadFile(input, field, previewId) {
   const file = input.files[0]; if (!file) return;
   if (file.size > 8*1024*1024) { toast("8MB max","error"); return; }
   toast("Uploading...","info");
   const reader = new FileReader();
   reader.onload = async () => {
-    const res = await fetch("/api/upload",{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${getToken()}`},body:JSON.stringify({file:reader.result,name:file.name})});
-    const data = await res.json();
-    if (!res.ok) { toast(data.error||"Failed","error"); return; }
-    window._profile = window._profile || {}; window._profile[field] = data.url;
-    if (field !== "songUrl") {
-      const box = document.getElementById(boxId);
-      box.style.backgroundImage = `url('${data.url}')`;
-      box.style.backgroundSize = "cover";
-      box.style.backgroundPosition = "center";
-      box.innerHTML = `<div class="upload-preview"></div>`;
-    } else {
-      document.getElementById(boxId).innerHTML = `<i class="fas fa-music" style="color:var(--accent)"></i><span>Audio loaded</span>`;
+    try {
+      const res = await fetch("/api/upload",{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${getToken()}`},body:JSON.stringify({file:reader.result,name:file.name})});
+      const data = await res.json();
+      if (!res.ok) { toast(data.error||"Failed","error"); return; }
+      window._profile = window._profile || {};
+      window._profile[field] = data.url;
+      const preview = document.getElementById(previewId);
+      if (field === "songUrl") {
+        preview.innerHTML = `<audio controls style="width:100%;margin-top:4px"><source src="${data.url}"></audio>`;
+      } else if (file.type.startsWith("video")) {
+        preview.innerHTML = `<video autoplay loop muted playsinline style="width:100%;height:100px;object-fit:cover;border-radius:8px;margin-top:4px"><source src="${data.url}"></video>`;
+      } else {
+        preview.innerHTML = `<img src="${data.url}" style="width:100%;height:100px;object-fit:cover;border-radius:8px;margin-top:4px">`;
+      }
+      toast("Uploaded!","success");
+    } catch(e) {
+      toast("Upload failed","error");
     }
-    toast("Uploaded!","success");
   };
-  reader.readAsDataURL(file); input.value="";
+  reader.readAsDataURL(file);
+  input.value="";
 }
 
 async function save() {
@@ -154,6 +159,11 @@ async function load() {
   if (p.profileBlur) document.getElementById("blur").value = p.profileBlur;
   if (p.glowSettings) { glowSettings = p.glowSettings; Object.keys(glowSettings).forEach(k => { const el=document.getElementById("glow"+k.charAt(0).toUpperCase()+k.slice(1)); if(el&&glowSettings[k])el.classList.add("active"); }); }
   colorFields.forEach(f => { if (p[f.id]) colors[f.id]=p[f.id]; });
+  // restore previews from saved profile
+  if (p.background) document.getElementById("bgPreview").innerHTML = `<img src="${p.background}" style="width:100%;height:100px;object-fit:cover;border-radius:8px;margin-top:4px">`;
+  if (p.avatar) document.getElementById("avatarPreview").innerHTML = `<img src="${p.avatar}" style="width:100%;height:100px;object-fit:cover;border-radius:8px;margin-top:4px">`;
+  if (p.cursor) document.getElementById("cursorPreview").innerHTML = `<img src="${p.cursor}" style="width:100%;height:100px;object-fit:cover;border-radius:8px;margin-top:4px">`;
+  if (p.songUrl) document.getElementById("audioPreview").innerHTML = `<audio controls style="width:100%;margin-top:4px"><source src="${p.songUrl}"></audio>`;
   renderColors();
 }
 

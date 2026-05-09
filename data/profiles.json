@@ -10,10 +10,26 @@
     "accentColor": "#a855f7",
     "textColor": "#ffffff",
     "profileViews": 1337,
-    "glowSettings": { "username": true, "socials": true, "badges": true },
-    "settings": { "showBadges": true, "showViews": true, "showLocation": true, "autoplayMusic": true },
-    "effects": { "particles": false, "glow": true, "animation": "fadeIn" },
-    "badges": ["owner", "verified"]
+    "glowSettings": {
+      "username": true,
+      "socials": true,
+      "badges": true
+    },
+    "settings": {
+      "showBadges": true,
+      "showViews": true,
+      "showLocation": true,
+      "autoplayMusic": true
+    },
+    "effects": {
+      "particles": false,
+      "glow": true,
+      "animation": "fadeIn"
+    },
+    "badges": [
+      "owner",
+      "verified"
+    ]
   },
   {
     "userId": "22222222-2222-4222-a222-222222222222",
@@ -26,10 +42,25 @@
     "accentColor": "#3b82f6",
     "textColor": "#ffffff",
     "profileViews": 420,
-    "glowSettings": { "username": true, "socials": true, "badges": false },
-    "settings": { "showBadges": true, "showViews": true, "showLocation": true, "autoplayMusic": true },
-    "effects": { "particles": false, "glow": true, "animation": "fadeIn" },
-    "badges": ["developer"]
+    "glowSettings": {
+      "username": true,
+      "socials": true,
+      "badges": false
+    },
+    "settings": {
+      "showBadges": true,
+      "showViews": true,
+      "showLocation": true,
+      "autoplayMusic": true
+    },
+    "effects": {
+      "particles": false,
+      "glow": true,
+      "animation": "fadeIn"
+    },
+    "badges": [
+      "developer"
+    ]
   },
   {
     "userId": "33333333-3333-4333-a333-333333333333",
@@ -42,9 +73,54 @@
     "accentColor": "#10b981",
     "textColor": "#ffffff",
     "profileViews": 69,
-    "glowSettings": { "username": true, "socials": true, "badges": false },
-    "settings": { "showBadges": true, "showViews": true, "showLocation": true, "autoplayMusic": true },
-    "effects": { "particles": false, "glow": true, "animation": "fadeIn" },
+    "glowSettings": {
+      "username": true,
+      "socials": true,
+      "badges": false
+    },
+    "settings": {
+      "showBadges": true,
+      "showViews": true,
+      "showLocation": true,
+      "autoplayMusic": true
+    },
+    "effects": {
+      "particles": false,
+      "glow": true,
+      "animation": "fadeIn"
+    },
     "badges": []
+  },
+  {
+    "userId": "b27f574a-05ee-4191-a5f7-c175ad371f8a",
+    "username": "testuser",
+    "displayName": "testuser",
+    "bio": "Welcome to my page ✨",
+    "avatar": "",
+    "backgroundColor": "#050508",
+    "backgroundType": "solid",
+    "accentColor": "#a855f7",
+    "textColor": "#ffffff",
+    "profileViews": 0,
+    "badges": [
+      "member"
+    ],
+    "createdAt": "2026-05-09T06:40:25.501Z",
+    "settings": {
+      "showBadges": true,
+      "showViews": true,
+      "showLocation": true,
+      "autoplayMusic": true
+    },
+    "glowSettings": {
+      "username": true,
+      "socials": true,
+      "badges": true
+    },
+    "effects": {
+      "particles": false,
+      "glow": true,
+      "animation": "fadeIn"
+    }
   }
 ]

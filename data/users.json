@@ -3,5 +3,10 @@
     "username": "seria",
     "email": "seria@reminiscent.pw",
     "password": "seria_password_2026"
+  },
+  "testuser": {
+    "username": "testuser",
+    "email": "test@test.com",
+    "password": "password123"
   }
 }

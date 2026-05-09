@@ -265,7 +265,7 @@
         grid.innerHTML = Object.entries(allBadges).map(([key, b]) => `
           <div class="badge-edit-card">
             <div class="badge-preview-large">
-              ${b.icon.startsWith('/') || b.icon.startsWith('http') ? `<img src="${b.icon}">` : `<span>${b.icon}</span>`}
+              ${b.icon.startsWith('/') || b.icon.startsWith('http') || b.icon.startsWith('data:') ? `<img src="${b.icon}">` : `<span>${b.icon}</span>`}
             </div>
             <h4 style="margin-bottom: 4px;">${b.title}</h4>
             <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 12px;">${b.desc}</p>
@@ -285,35 +285,42 @@
         const file = e.target.files[0];
         if (!file) return;
         
-        const formData = new FormData();
-        formData.append('file', file);
-        
-        try {
-          showToast('Uploading...', 'info');
-          const uploadRes = await fetch('/api/upload', {
-            method: 'POST',
-            headers: { 'Authorization': 'Bearer ' + getToken() },
-            body: formData
-          });
-          const uploadData = await uploadRes.json();
-          
-          if (uploadRes.ok) {
-            const updateRes = await fetch('/api/admin/update-badge', {
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            showToast('Uploading...', 'info');
+            const uploadRes = await fetch('/api/upload', {
               method: 'POST',
               headers: { 
-                'Content-Type': 'application/json',
-                'Authorization': 'Bearer ' + getToken()
+                'Authorization': 'Bearer ' + getToken(),
+                'Content-Type': 'application/json'
               },
-              body: JSON.stringify({ key, icon: uploadData.url })
+              body: JSON.stringify({
+                file: reader.result,
+                name: file.name
+              })
             });
-            if (updateRes.ok) {
-              showToast('Badge icon updated', 'success');
-              loadBadges();
+            const uploadData = await uploadRes.json();
+            
+            if (uploadRes.ok) {
+              const updateRes = await fetch('/api/admin/update-badge', {
+                method: 'POST',
+                headers: { 
+                  'Content-Type': 'application/json',
+                  'Authorization': 'Bearer ' + getToken()
+                },
+                body: JSON.stringify({ key, icon: uploadData.url })
+              });
+              if (updateRes.ok) {
+                showToast('Badge icon updated', 'success');
+                loadBadges();
+              }
             }
+          } catch (err) {
+            showToast('Upload failed', 'error');
           }
-        } catch (err) {
-          showToast('Upload failed', 'error');
-        }
+        };
+        reader.readAsDataURL(file);
       };
       input.click();
     }

@@ -1,231 +1,217 @@
-// ============ CUSTOMIZE PAGE ============
+```js
+// public/js/customize.js
 
-if (!requireAuth()) throw new Error('Not authenticated');
+if (!requireAuth()) {
+  throw new Error('Not authenticated');
+}
 
 const user = getCurrentUser();
+
 let profileData = {};
 
-// Set sidebar info
-document.getElementById('sidebarUsername').textContent = user.username;
-document.getElementById('sidebarUid').textContent = `UID ${user.id ? user.id.slice(0,6) : '000000'}`;
-document.getElementById('myPageLink').href = `/${user.username}`;
+// Sidebar
+document.getElementById('sidebarUsername').textContent =
+  user.username;
 
-// Load profile
-async function loadCustomize() {
-  try {
-    const res = await apiRequest('/api/profile/me');
-    if (!res) return;
-    const data = await res.json();
-    if (res.ok) {
-      profileData = data;
-      populateCustomize(data);
-    }
-  } catch (err) {
-    showToast('Failed to load profile', 'error');
-  }
-}
+document.getElementById('sidebarUid').textContent =
+  `UID ${user.id ? user.id.slice(0, 6) : '000000'}`;
 
-function populateCustomize(data) {
-  // General
-  document.getElementById('profileDescription').value = data.bio || '';
-  document.getElementById('profileLocation').value = data.location || '';
-  document.getElementById('songTitle').value = data.musicTitle || '';
-  if (data.profileStyle) document.getElementById('profileStyle').value = data.profileStyle;
-  
-  // Opacity & Blur
-  if (data.profileOpacity !== undefined) document.getElementById('profileOpacity').value = data.profileOpacity;
-  if (data.profileBlur !== undefined) document.getElementById('profileBlur').value = data.profileBlur;
-  if (data.audioVolume !== undefined) document.getElementById('audioVolume').value = data.audioVolume;
-  
-  // Effects
-  if (data.bgEffect) document.getElementById('bgEffect').value = data.bgEffect;
-  if (data.usernameEffect) document.getElementById('usernameEffect').value = data.usernameEffect;
-  if (data.discordPresence) document.getElementById('discordPresence').value = data.discordPresence;
-  
-  // Colors
-  const colors = ['accentColor', 'primaryColor', 'textColor', 'secondaryColor', 'backgroundColor', 'iconColor'];
-  colors.forEach(c => {
-    if (data[c]) {
-      const el = document.getElementById(c);
-      const hex = document.getElementById(c + 'Hex');
-      if (el) el.value = data[c];
-      if (hex) hex.value = data[c];
-    }
-  });
-  
-  // Toggles
-  if (data.settings) {
-    const toggles = [
-      'monochromeIcons', 'animatedTitle', 'swapColors', 'volumeControl', 
-      'useDiscordAvatar', 'discordDecoration', 'showBadges', 
-      ['showViewsToggle', 'showViews'], 'showLocation', 'autoplayMusic', 
-      'cursorTrail', 'profileBorder'
-    ];
-    toggles.forEach(t => {
-      const id = Array.isArray(t) ? t[0] : t;
-      const key = Array.isArray(t) ? t[1] : t;
-      const el = document.getElementById(id);
-      if (el && data.settings[key] !== undefined) el.checked = data.settings[key];
-    });
-  }
-  
-  // Glow settings
-  if (data.glowSettings) {
-    ['username', 'socials', 'badges'].forEach(g => {
-      const btn = document.getElementById('glow' + g.charAt(0).toUpperCase() + g.slice(1));
-      if (btn) {
-        if (data.glowSettings[g]) btn.classList.add('active');
-        else btn.classList.remove('active');
-      }
-    });
-  }
-  
-  // Show uploaded assets previews
-  if (data.backgroundImage) {
-    const isVideo = data.backgroundImage.endsWith('.mp4') || data.backgroundImage.endsWith('.webm') || data.backgroundImage.includes('video');
-    showUploadPreview('bgPreview', data.backgroundImage, isVideo ? 'video' : 'image');
-  }
-  if (data.avatar) showUploadPreview('avatarPreview', data.avatar, 'image');
-  if (data.musicUrl) showUploadPreview('audioPreview', data.musicUrl, 'audio');
-  if (data.customCursor) showUploadPreview('cursorPreview', data.customCursor, 'image');
-}
-
-// ============ FILE UPLOADS ============
+// Upload listeners
 ['bg', 'audio', 'avatar', 'cursor'].forEach(type => {
+
   const input = document.getElementById(type + 'FileInput');
-  if (input) {
-    const fieldMap = { bg: 'backgroundImage', audio: 'musicUrl', avatar: 'avatar', cursor: 'customCursor' };
-    input.addEventListener('change', (e) => uploadFile(e, type + 'Preview', fieldMap[type]));
-  }
+
+  if (!input) return;
+
+  const fieldMap = {
+    bg: 'backgroundImage',
+    audio: 'musicUrl',
+    avatar: 'avatar',
+    cursor: 'customCursor'
+  };
+
+  input.addEventListener('change', e => {
+    uploadFile(
+      e,
+      type + 'Preview',
+      fieldMap[type]
+    );
+  });
+
 });
 
+// Upload file
 async function uploadFile(event, previewId, field) {
+
   const file = event.target.files[0];
+
   if (!file) return;
-  
-  // Vercel limit check (4MB)
-  const MAX_SIZE = 4 * 1024 * 1024;
+
+  // 25MB
+  const MAX_SIZE = 25 * 1024 * 1024;
+
   if (file.size > MAX_SIZE) {
-    showToast('File too large (Max 4MB)', 'error');
+    showToast('File too large (25MB max)', 'error');
     return;
   }
 
   try {
-    showToast('Uploading...', 'info');
-    
-    // Read file as Base64
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const base64 = reader.result;
-      
-      const res = await fetch('/api/upload', {
-        method: 'POST',
-        headers: { 
-          'Authorization': `Bearer ${getToken()}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          file: base64,
-          name: file.name
-        })
-      });
-      
-      if (!res.ok) {
-        const errorData = await res.json().catch(() => ({ error: 'Upload failed' }));
-        throw new Error(errorData.error || 'Upload failed');
-      }
 
-      const data = await res.json();
-      profileData[field] = data.url;
-      let type = 'image';
-      if (file.type.startsWith('audio')) type = 'audio';
-      else if (file.type.startsWith('video')) type = 'video';
-      
-      showUploadPreview(previewId, data.url, type);
-      showToast('File uploaded!', 'success');
-    };
-    reader.readAsDataURL(file);
-    
+    showToast('Uploading...', 'info');
+
+    const formData = new FormData();
+
+    formData.append('file', file);
+
+    const res = await fetch('/api/upload', {
+      method: 'POST',
+
+      headers: {
+        Authorization: `Bearer ${getToken()}`
+      },
+
+      body: formData
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.error || 'Upload failed');
+    }
+
+    profileData[field] = data.url;
+
+    let type = 'image';
+
+    if (file.type.startsWith('video')) {
+      type = 'video';
+    }
+
+    if (file.type.startsWith('audio')) {
+      type = 'audio';
+    }
+
+    showUploadPreview(
+      previewId,
+      data.url,
+      type
+    );
+
+    showToast('Upload complete!', 'success');
+
   } catch (err) {
-    console.error("Upload error:", err);
-    showToast(err.message || 'Connection error', 'error');
+
+    console.error(err);
+
+    showToast(
+      err.message || 'Upload failed',
+      'error'
+    );
   }
 }
 
+// Preview
 function showUploadPreview(previewId, url, type) {
-  const preview = document.getElementById(previewId);
+
+  const preview =
+    document.getElementById(previewId);
+
   if (!preview) return;
-  
+
   if (type === 'image') {
-    preview.innerHTML = `<img src="${url}" style="width:100%; height:100%; object-fit:cover; border-radius:8px;">`;
-  } else if (type === 'video') {
-    preview.innerHTML = `<video src="${url}" muted autoplay loop style="width:100%; height:100%; object-fit:cover; border-radius:8px;"></video>`;
-  } else if (type === 'audio') {
-    preview.innerHTML = `<div class="audio-indicator" style="height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:5px; font-size:12px;"><i class="fas fa-music"></i> Audio OK</div>`;
+
+    preview.innerHTML = `
+      <img
+        src="${url}"
+        style="
+          width:100%;
+          height:100%;
+          object-fit:cover;
+          border-radius:10px;
+        "
+      >
+    `;
   }
+
+  else if (type === 'video') {
+
+    preview.innerHTML = `
+      <video
+        src="${url}"
+        autoplay
+        muted
+        loop
+        playsinline
+        style="
+          width:100%;
+          height:100%;
+          object-fit:cover;
+          border-radius:10px;
+        "
+      ></video>
+    `;
+  }
+
+  else if (type === 'audio') {
+
+    preview.innerHTML = `
+      <div style="
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        flex-direction:column;
+        gap:8px;
+        height:100%;
+      ">
+        <i class="fas fa-music"></i>
+        <span>Audio Uploaded</span>
+      </div>
+    `;
+  }
+
   preview.classList.add('active');
 }
 
-// ============ SAVE ALL ============
+// Save all
 async function saveAllCustomization() {
-  const updateData = {
-    profileStyle: document.getElementById('profileStyle').value,
-    bio: document.getElementById('profileDescription').value,
-    location: document.getElementById('profileLocation').value,
-    musicTitle: document.getElementById('songTitle').value,
-    profileOpacity: parseInt(document.getElementById('profileOpacity').value),
-    profileBlur: parseInt(document.getElementById('profileBlur').value),
-    audioVolume: parseInt(document.getElementById('audioVolume').value),
-    bgEffect: document.getElementById('bgEffect').value,
-    usernameEffect: document.getElementById('usernameEffect').value,
-    discordPresence: document.getElementById('discordPresence').value,
-    accentColor: document.getElementById('accentColor').value,
-    textColor: document.getElementById('textColor').value,
-    backgroundColor: document.getElementById('backgroundColor').value,
-    primaryColor: document.getElementById('primaryColor').value,
-    secondaryColor: document.getElementById('secondaryColor').value,
-    iconColor: document.getElementById('iconColor').value,
-    backgroundImage: profileData.backgroundImage || '',
-    avatar: profileData.avatar || '',
-    musicUrl: profileData.musicUrl || '',
-    customCursor: profileData.customCursor || '',
-    glowSettings: {
-      username: document.getElementById('glowUsername').classList.contains('active'),
-      socials: document.getElementById('glowSocials').classList.contains('active'),
-      badges: document.getElementById('glowBadges').classList.contains('active')
-    },
-    settings: {
-      monochromeIcons: document.getElementById('monochromeIcons').checked,
-      animatedTitle: document.getElementById('animatedTitle').checked,
-      swapColors: document.getElementById('swapColors').checked,
-      volumeControl: document.getElementById('volumeControl').checked,
-      useDiscordAvatar: document.getElementById('useDiscordAvatar').checked,
-      discordDecoration: document.getElementById('discordDecoration').checked,
-      showBadges: document.getElementById('showBadges').checked,
-      showViews: document.getElementById('showViewsToggle').checked,
-      showLocation: document.getElementById('showLocation').checked,
-      autoplayMusic: document.getElementById('autoplayMusic').checked,
-      cursorTrail: document.getElementById('cursorTrail').checked,
-      profileBorder: document.getElementById('profileBorder').checked
-    }
-  };
-  
+
   try {
+
+    const updateData = {
+      backgroundImage:
+        profileData.backgroundImage || '',
+
+      avatar:
+        profileData.avatar || '',
+
+      musicUrl:
+        profileData.musicUrl || '',
+
+      customCursor:
+        profileData.customCursor || ''
+    };
+
     const res = await apiRequest('/api/profile/me', {
       method: 'PUT',
       body: JSON.stringify(updateData)
     });
-    if (!res) return;
+
     const data = await res.json();
-    if (res.ok) {
-      profileData = data.profile;
-      showToast('All changes saved!', 'success');
-    } else {
-      showToast(data.error || 'Save failed', 'error');
+
+    if (!res.ok) {
+      throw new Error(data.error || 'Save failed');
     }
+
+    showToast('Saved!', 'success');
+
   } catch (err) {
-    showToast('Connection error', 'error');
+
+    console.error(err);
+
+    showToast(
+      err.message || 'Save failed',
+      'error'
+    );
   }
 }
-
-loadCustomize();
+```

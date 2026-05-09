@@ -103,53 +103,45 @@ async function uploadFile(event, previewId, field) {
   const file = event.target.files[0];
   if (!file) return;
   
-  // Max size check (5MB for safety)
-  if (file.size > 5 * 1024 * 1024) {
-    showToast('File too large (Max 5MB)', 'error');
+  // Vercel limits are usually 4.5MB for the entire request body
+  const MAX_SIZE = 4 * 1024 * 1024; // 4MB
+  if (file.size > MAX_SIZE) {
+    showToast('File too large for Vercel (Max 4MB)', 'error');
     return;
   }
 
   try {
-    showToast('Uploading...', 'info');
+    showToast('Processing...', 'info');
     
-    // We'll use Base64 upload as it's more reliable across different server environments
-    const reader = new FileReader();
-    reader.onload = async () => {
-      try {
-        const res = await fetch('/api/upload', {
-          method: 'POST',
-          headers: { 
-            'Authorization': `Bearer ${getToken()}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            file: reader.result,
-            name: file.name,
-            type: file.type
-          })
-        });
-        
-        const data = await res.json();
-        if (res.ok) {
-          profileData[field] = data.url;
-          let type = 'image';
-          if (file.type.startsWith('audio')) type = 'audio';
-          else if (file.type.startsWith('video')) type = 'video';
-          
-          showUploadPreview(previewId, data.url, type);
-          showToast('File uploaded!', 'success');
-        } else {
-          showToast(data.error || 'Upload failed', 'error');
-        }
-      } catch (err) {
-        showToast('Connection error', 'error');
-      }
-    };
-    reader.onerror = () => showToast('File read error', 'error');
-    reader.readAsDataURL(file);
+    // We'll use traditional FormData for large binary files as it's more efficient than Base64
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const res = await fetch('/api/upload', {
+      method: 'POST',
+      headers: { 
+        'Authorization': `Bearer ${getToken()}`
+      },
+      body: formData
+    });
+    
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({ error: 'Upload failed' }));
+      throw new Error(errorData.error || 'Upload failed');
+    }
+
+    const data = await res.json();
+    profileData[field] = data.url;
+    let type = 'image';
+    if (file.type.startsWith('audio')) type = 'audio';
+    else if (file.type.startsWith('video')) type = 'video';
+    
+    showUploadPreview(previewId, data.url, type);
+    showToast('File uploaded!', 'success');
     
   } catch (err) {
-    showToast('Upload failed', 'error');
+    console.error("Upload error:", err);
+    showToast(err.message || 'Connection error', 'error');
   }
 }
 

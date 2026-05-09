@@ -1,29 +1,28 @@
 {
   "version": 2,
   "builds": [
-    {
-      "src": "serve.js",
-      "use": "@vercel/node"
-    },
-    {
-      "src": "public/**",
-      "use": "@vercel/static"
-    }
+    { "src": "serve.js", "use": "@vercel/node" },
+    { "src": "public/**", "use": "@vercel/static" }
   ],
   "routes": [
     { "src": "/api/(.*)", "dest": "/serve.js" },
     { "src": "/css/(.*)", "dest": "/public/css/$1" },
     { "src": "/js/(.*)", "dest": "/public/js/$1" },
     { "src": "/assets/(.*)", "dest": "/public/assets/$1" },
+    
+    /* Specific Pages (Put these ABOVE the profile route) */
+    { "src": "/admin", "dest": "/public/admin.html" },
     { "src": "/login", "dest": "/public/login.html" },
     { "src": "/signup", "dest": "/public/signup.html" },
     { "src": "/dashboard", "dest": "/public/dashboard.html" },
     { "src": "/customize", "dest": "/public/customize.html" },
     { "src": "/links", "dest": "/public/links.html" },
     { "src": "/", "dest": "/public/index.html" },
-    { "src": "/([^/.]+)", "dest": "/public/profile.html" },
-    { "src": "/(.*)", "dest": "/serve.js" },
-    { "src": "/admin", "dest": "/public/admin.html" }
 
+    /* Profile Route (This matches any name, so it must be near the bottom) */
+    { "src": "/([^/.]+)", "dest": "/public/profile.html" },
+
+    /* Catch-all for the server */
+    { "src": "/(.*)", "dest": "/serve.js" }
   ]
 }

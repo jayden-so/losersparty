@@ -22,7 +22,7 @@
 requireAuth();
 document.getElementById("app").innerHTML = buildSidebar("account");
 
-const COLORS = { owner:"#fbbf24",admin:"#ef4444",verified:"#3b82f6",premium:"#a855f7",og:"#f59e0b",donor:"#f59e0b",gifter:"#10b981",imagehost:"#3b82f6",booster:"#5865F2",bughunter:"#22c55e" };
+const COLORS = { owner:"#fbbf24",admin:"#ef4444",verified:"#3b82f6",premium:"#f59e0b",og:"#f59e0b",donor:"#f59e0b",gifter:"#10b981",imagehost:"#3b82f6",booster:"#5865F2",bughunter:"#22c55e" };
 const ACTIONS = { admin:{label:"Staff Only"}, verified:{label:"Unlock",msg:"Contact staff on Discord"}, premium:{label:"Purchase",msg:"Upgrade to Premium"}, og:{label:"Get OG",msg:"Purchase OG lifetime status"}, donor:{label:"Donate",msg:"Donate at least $10"}, gifter:{label:"Gift",msg:"Gift a product to another user"}, imagehost:{label:"Purchase",msg:"Purchase Image Host"}, booster:{label:"Boost",msg:"Boost the Discord server"}, bughunter:{label:"Report",msg:"Report a bug to the team"} };
 
 let allBadges = {}, myBadges = [], filter = "all";

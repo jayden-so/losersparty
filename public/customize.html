@@ -1,10 +1,9 @@
-html
-<!-- customize.html -->
+<!-- public/customize.html -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Customize - Reminiscent</title>
 
   <link rel="stylesheet" href="/css/style.css">
@@ -12,180 +11,187 @@ html
   <link rel="stylesheet" href="/css/customize.css">
 
   <link rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 </head>
-
 <body>
 
-  <!-- Sidebar -->
-  <aside class="sidebar" id="sidebar">
+<div class="toast-container" id="toastContainer"></div>
 
-    <div class="sidebar-brand">
-      <a href="/">
-        <div class="brand-icon">✦</div>
-        <span>reminiscent</span>
-      </a>
-    </div>
+<main class="main-content">
 
-    <nav class="sidebar-nav">
+  <div class="customize-header">
+    <h1>Customize Profile</h1>
 
-      <div class="nav-section">
-        <a href="/dashboard" class="nav-item">
+    <button class="btn btn-primary" onclick="saveAllCustomization()">
+      <i class="fas fa-save"></i>
+      Save Changes
+    </button>
+  </div>
+
+  <!-- UPLOADS -->
+  <section class="content-section">
+
+    <h2 class="section-heading">Assets</h2>
+
+    <div class="assets-grid">
+
+      <!-- BACKGROUND -->
+      <div class="asset-upload-card">
+        <h4>Background</h4>
+
+        <div class="upload-zone"
+        onclick="document.getElementById('bgFileInput').click()">
+
+          <i class="fas fa-image"></i>
+          <span>Upload Background</span>
+
+          <div class="upload-preview" id="bgPreview"></div>
+        </div>
+
+        <input
+        type="file"
+        id="bgFileInput"
+        accept="image/*"
+        hidden>
+      </div>
+
+      <!-- AVATAR -->
+      <div class="asset-upload-card">
+        <h4>Avatar</h4>
+
+        <div class="upload-zone"
+        onclick="document.getElementById('avatarFileInput').click()">
+
           <i class="fas fa-user"></i>
-          <span>Account</span>
-        </a>
+          <span>Upload Avatar</span>
+
+          <div class="upload-preview" id="avatarPreview"></div>
+        </div>
+
+        <input
+        type="file"
+        id="avatarFileInput"
+        accept="image/*"
+        hidden>
       </div>
 
-      <a href="/customize" class="nav-item active">
-        <i class="fas fa-paint-brush"></i>
-        <span>Customize</span>
-      </a>
+      <!-- AUDIO -->
+      <div class="asset-upload-card">
+        <h4>Audio</h4>
 
-      <a href="/links" class="nav-item">
-        <i class="fas fa-link"></i>
-        <span>Links</span>
-      </a>
+        <div class="upload-zone"
+        onclick="document.getElementById('audioFileInput').click()">
 
-    </nav>
+          <i class="fas fa-music"></i>
+          <span>Upload Audio</span>
 
-    <div class="sidebar-footer">
-
-      <div class="sidebar-user">
-        <div class="sidebar-user-avatar" id="sidebarAvatar">👤</div>
-
-        <div class="sidebar-user-info">
-          <span class="sidebar-user-name" id="sidebarUsername">
-            username
-          </span>
-
-          <span class="sidebar-user-uid" id="sidebarUid">
-            UID 000000
-          </span>
+          <div class="upload-preview" id="audioPreview"></div>
         </div>
+
+        <input
+        type="file"
+        id="audioFileInput"
+        accept="audio/*"
+        hidden>
+      </div>
+
+      <!-- CURSOR -->
+      <div class="asset-upload-card">
+        <h4>Cursor</h4>
+
+        <div class="upload-zone"
+        onclick="document.getElementById('cursorFileInput').click()">
+
+          <i class="fas fa-mouse-pointer"></i>
+          <span>Upload Cursor</span>
+
+          <div class="upload-preview" id="cursorPreview"></div>
+        </div>
+
+        <input
+        type="file"
+        id="cursorFileInput"
+        accept="image/*"
+        hidden>
       </div>
 
     </div>
+  </section>
 
-  </aside>
+  <!-- PROFILE -->
+  <section class="content-section">
 
-  <!-- MAIN -->
-  <main class="main-content">
+    <h2 class="section-heading">Profile</h2>
 
-    <div class="customize-header">
-      <h1>Customize Your Profile</h1>
+    <div class="customize-grid">
 
-      <button class="btn btn-primary" onclick="saveAllCustomization()">
-        <i class="fas fa-save"></i>
-        Save All Changes
-      </button>
-    </div>
+      <div class="customize-field">
+        <label>Description</label>
 
-    <!-- Uploads -->
-    <section class="content-section">
-
-      <h2 class="section-heading">Assets Uploader</h2>
-
-      <div class="assets-grid">
-
-        <!-- BACKGROUND -->
-        <div class="asset-upload-card">
-
-          <h4>Background</h4>
-
-          <div class="upload-zone"
-            onclick="document.getElementById('bgFileInput').click()">
-
-            <i class="fas fa-image"></i>
-            <span>Upload image / gif / video</span>
-
-            <div class="upload-preview" id="bgPreview"></div>
-          </div>
-
-          <input
-            type="file"
-            id="bgFileInput"
-            accept="image/*,video/*,.gif"
-            style="display:none"
-          >
-        </div>
-
-        <!-- AUDIO -->
-        <div class="asset-upload-card">
-
-          <h4>Audio</h4>
-
-          <div class="upload-zone"
-            onclick="document.getElementById('audioFileInput').click()">
-
-            <i class="fas fa-music"></i>
-            <span>Upload audio</span>
-
-            <div class="upload-preview" id="audioPreview"></div>
-          </div>
-
-          <input
-            type="file"
-            id="audioFileInput"
-            accept="audio/*"
-            style="display:none"
-          >
-        </div>
-
-        <!-- AVATAR -->
-        <div class="asset-upload-card">
-
-          <h4>Profile Avatar</h4>
-
-          <div class="upload-zone"
-            onclick="document.getElementById('avatarFileInput').click()">
-
-            <i class="fas fa-user"></i>
-            <span>Upload avatar</span>
-
-            <div class="upload-preview" id="avatarPreview"></div>
-          </div>
-
-          <input
-            type="file"
-            id="avatarFileInput"
-            accept="image/*,.gif"
-            style="display:none"
-          >
-        </div>
-
-        <!-- CURSOR -->
-        <div class="asset-upload-card">
-
-          <h4>Custom Cursor</h4>
-
-          <div class="upload-zone"
-            onclick="document.getElementById('cursorFileInput').click()">
-
-            <i class="fas fa-mouse-pointer"></i>
-            <span>Upload cursor</span>
-
-            <div class="upload-preview" id="cursorPreview"></div>
-          </div>
-
-          <input
-            type="file"
-            id="cursorFileInput"
-            accept="image/*,.gif"
-            style="display:none"
-          >
-        </div>
-
+        <input
+        type="text"
+        class="input-field"
+        id="profileDescription"
+        placeholder="your bio">
       </div>
 
-    </section>
+      <div class="customize-field">
+        <label>Location</label>
 
-  </main>
+        <input
+        type="text"
+        class="input-field"
+        id="profileLocation"
+        placeholder="your location">
+      </div>
 
-  <div class="toast-container" id="toastContainer"></div>
+      <div class="customize-field">
+        <label>Song Title</label>
 
-  <script src="/js/auth.js"></script>
-  <script src="/js/customize.js"></script>
+        <input
+        type="text"
+        class="input-field"
+        id="songTitle"
+        placeholder="song name">
+      </div>
+
+      <div class="customize-field">
+        <label>Username Effect</label>
+
+        <select class="input-field" id="usernameEffect">
+          <option value="none">None</option>
+          <option value="glow">Glow</option>
+          <option value="rainbow">Rainbow</option>
+          <option value="wave">Wave</option>
+          <option value="glitch">Glitch</option>
+        </select>
+      </div>
+
+      <div class="customize-field">
+        <label>Accent Color</label>
+
+        <input
+        type="color"
+        id="accentColor"
+        value="#a855f7">
+      </div>
+
+      <div class="customize-field">
+        <label>Background Color</label>
+
+        <input
+        type="color"
+        id="backgroundColor"
+        value="#0a0a0f">
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<script src="/js/auth.js"></script>
+<script src="/js/customize.js"></script>
 
 </body>
 </html>
-```

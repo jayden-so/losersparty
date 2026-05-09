@@ -1,4 +1,11 @@
+
 {
+  "version": 2,
+  "builds": [
+    { "src": "serve.js", "use": "@vercel/node" },
+    { "src": "public/**", "use": "@vercel/static" }
+  ],
+  "cleanUrls": true,{
   "version": 2,
   "builds": [
     { "src": "serve.js", "use": "@vercel/node" },
@@ -6,12 +13,16 @@
   ],
   "cleanUrls": true,
   "routes": [
+    /* 1. API Routes (Highest Priority) */
     { "src": "/api/(.*)", "dest": "/serve.js" },
+
+    /* 2. Static Assets */
     { "src": "/css/(.*)", "dest": "/public/css/$1" },
     { "src": "/js/(.*)", "dest": "/public/js/$1" },
     { "src": "/assets/(.*)", "dest": "/public/assets/$1" },
+    { "src": "/uploads/(.*)", "dest": "/public/uploads/$1" },
     
-    /* Priority Pages */
+    /* 3. Specific Pages (Must be ABOVE the profile route) */
     { "src": "/admin", "dest": "/public/admin.html" },
     { "src": "/login", "dest": "/public/login.html" },
     { "src": "/signup", "dest": "/public/signup.html" },
@@ -20,10 +31,37 @@
     { "src": "/links", "dest": "/public/links.html" },
     { "src": "/", "dest": "/public/index.html" },
 
-    /* Profile Username Route (Matches anything else) */
+    /* 4. Profile Username Route (Matches anything else like /seria) */
     { "src": "/([^/.]+)", "dest": "/public/profile.html" },
 
-    /* Server Fallback */
+    /* 5. Catch-all for any other server requests */
+    { "src": "/(.*)", "dest": "/serve.js" }
+  ]
+}
+
+  "routes": [
+    /* 1. API Routes (Highest Priority) */
+    { "src": "/api/(.*)", "dest": "/serve.js" },
+
+    /* 2. Static Assets */
+    { "src": "/css/(.*)", "dest": "/public/css/$1" },
+    { "src": "/js/(.*)", "dest": "/public/js/$1" },
+    { "src": "/assets/(.*)", "dest": "/public/assets/$1" },
+    { "src": "/uploads/(.*)", "dest": "/public/uploads/$1" },
+    
+    /* 3. Specific Pages (Must be ABOVE the profile route) */
+    { "src": "/admin", "dest": "/public/admin.html" },
+    { "src": "/login", "dest": "/public/login.html" },
+    { "src": "/signup", "dest": "/public/signup.html" },
+    { "src": "/dashboard", "dest": "/public/dashboard.html" },
+    { "src": "/customize", "dest": "/public/customize.html" },
+    { "src": "/links", "dest": "/public/links.html" },
+    { "src": "/", "dest": "/public/index.html" },
+
+    /* 4. Profile Username Route (Matches anything else like /seria) */
+    { "src": "/([^/.]+)", "dest": "/public/profile.html" },
+
+    /* 5. Catch-all for any other server requests */
     { "src": "/(.*)", "dest": "/serve.js" }
   ]
 }

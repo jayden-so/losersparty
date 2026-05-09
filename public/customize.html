@@ -94,10 +94,10 @@
           <h4>Background</h4>
           <div class="upload-zone" id="bgUploadZone" onclick="document.getElementById('bgFileInput').click()">
             <i class="fas fa-image"></i>
-            <span>Click to upload a file</span>
+            <span>Click to upload image/video/gif</span>
             <div class="upload-preview" id="bgPreview"></div>
           </div>
-          <input type="file" id="bgFileInput" accept="image/*" style="display:none">
+          <input type="file" id="bgFileInput" accept="image/*,video/*" style="display:none">
         </div>
         <div class="asset-upload-card">
           <h4>Audio</h4>
@@ -133,6 +133,16 @@
     <section class="content-section">
       <h2 class="section-heading">General Customization</h2>
       <div class="customize-grid">
+        <div class="customize-field">
+          <label>Profile Box Style</label>
+          <div class="field-input-wrap">
+            <i class="fas fa-square"></i>
+            <select class="input-field" id="profileStyle">
+              <option value="default">Default Box</option>
+              <option value="transparent">Transparent (guns.lol style)</option>
+            </select>
+          </div>
+        </div>
         <div class="customize-field">
           <label>Description</label>
           <div class="field-input-wrap">

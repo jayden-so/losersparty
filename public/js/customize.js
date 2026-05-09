@@ -66,12 +66,9 @@ async function uploadFile(event, previewId, field) {
   try {
     const base64 = await readFileAsDataURL(file);
 
-    const response = await fetch('/api/upload', {
+    // Use apiRequest so the token is always attached via the central helper
+    const response = await apiRequest('/api/upload', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${getToken()}`
-      },
       body: JSON.stringify({ file: base64, name: file.name })
     });
 

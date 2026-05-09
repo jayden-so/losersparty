@@ -5,12 +5,9 @@ function isAuthenticated() {
   const token = localStorage.getItem('token');
   if (!token) return false;
   
-  try {
-    const payload = JSON.parse(atob(token.split('.')[1]));
-    return payload.exp * 1000 > Date.now();
-  } catch (e) {
-    return false;
-  }
+  // Our backend uses a simple base64 token format: username:timestamp
+  // It doesn't have an expiration payload like a JWT, so we just check if it exists
+  return true;
 }
 
 // Get auth token

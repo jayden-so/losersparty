@@ -1,19 +1,20 @@
 const express = require("express");
 const crypto = require("crypto");
-const fs = require("fs");
 const path = require("path");
+const { MongoClient } = require("mongodb");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const DATA_DIR = path.join(__dirname, "../data");
-const UPLOADS_DIR = path.join(DATA_DIR, "uploads");
-const USERS_FILE = path.join(DATA_DIR, "users.json");
-const PROFILES_FILE = path.join(DATA_DIR, "profiles.json");
+const MONGO_URI = process.env.MONGO_URI;
 
-// ── Ensure data dirs exist ────────────────────────────────────────────────────
-[DATA_DIR, UPLOADS_DIR].forEach(d => fs.mkdirSync(d, { recursive: true }));
-if (!fs.existsSync(USERS_FILE)) fs.writeFileSync(USERS_FILE, "{}");
-if (!fs.existsSync(PROFILES_FILE)) fs.writeFileSync(PROFILES_FILE, "{}");
+let db;
+async function getDB() {
+  if (db) return db;
+  const client = new MongoClient(MONGO_URI);
+  await client.connect();
+  db = client.db("reminiscent");
+  return db;
+}
 
 // ── Token secret ──────────────────────────────────────────────────────────────
 const DEV_SECRET = "reminiscent-dev-only-secret-do-not-use-in-production-32x";
@@ -29,10 +30,6 @@ function getSecret() {
   return s;
 }
 
-// ── DB helpers ────────────────────────────────────────────────────────────────
-function readJSON(file) { try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return {}; } }
-function writeJSON(file, data) { fs.writeFileSync(file, JSON.stringify(data, null, 2)); }
-
 // ── Password helpers ──────────────────────────────────────────────────────────
 function hashPassword(plain) {
   const salt = crypto.randomBytes(16).toString("hex");
@@ -40,7 +37,7 @@ function hashPassword(plain) {
   return `${salt}:${hash}`;
 }
 function verifyPassword(plain, stored) {
-  if (!stored.includes(":")) return plain === stored; // legacy plain-text
+  if (!stored.includes(":")) return plain === stored;
   const [salt, hash] = stored.split(":");
   const derived = crypto.pbkdf2Sync(plain, salt, 100000, 64, "sha512").toString("hex");
   try { return crypto.timingSafeEqual(Buffer.from(hash, "hex"), Buffer.from(derived, "hex")); }
@@ -48,7 +45,7 @@ function verifyPassword(plain, stored) {
 }
 
 // ── Token helpers ─────────────────────────────────────────────────────────────
-const TOKEN_TTL = 30 * 24 * 60 * 60 * 1000; // 30 days
+const TOKEN_TTL = 30 * 24 * 60 * 60 * 1000;
 function signToken(username) {
   const secret = getSecret();
   const payload = `${username}:${Date.now()}`;
@@ -84,78 +81,78 @@ function requireAuth(req, res, next) {
 
 // ── Middleware ────────────────────────────────────────────────────────────────
 app.use(express.json({ limit: "12mb" }));
-app.use(express.static(path.join(__dirname, "../public")));
-app.use("/uploads", express.static(UPLOADS_DIR));
+app.use(express.static(path.join(__dirname, "public")));
 
 // ── Auth routes ───────────────────────────────────────────────────────────────
-app.post("/api/auth/register", (req, res) => {
-  const { username, email, password } = req.body || {};
-  if (!username || !email || !password) return res.status(400).json({ error: "All fields required" });
-  if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) return res.status(400).json({ error: "Username: 3-20 chars, letters/numbers/_" });
-  if (password.length < 6) return res.status(400).json({ error: "Password min 6 chars" });
+app.post("/api/auth/register", async (req, res) => {
+  try {
+    const { username, email, password } = req.body || {};
+    if (!username || !email || !password) return res.status(400).json({ error: "All fields required" });
+    if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) return res.status(400).json({ error: "Username: 3-20 chars, letters/numbers/_" });
+    if (password.length < 6) return res.status(400).json({ error: "Password min 6 chars" });
 
-  const users = readJSON(USERS_FILE);
-  const profiles = readJSON(PROFILES_FILE);
-  const lc = username.toLowerCase();
-  if (users[lc]) return res.status(409).json({ error: "Username already taken" });
-  if (Object.values(users).find(u => u.email === email.toLowerCase())) return res.status(409).json({ error: "Email already registered" });
+    const db = await getDB();
+    const lc = username.toLowerCase();
+    const existing = await db.collection("users").findOne({ $or: [{ username: lc }, { email: email.toLowerCase() }] });
+    if (existing) return res.status(409).json({ error: existing.username === lc ? "Username already taken" : "Email already registered" });
 
-  users[lc] = { username: lc, email: email.toLowerCase(), password: hashPassword(password), createdAt: new Date().toISOString() };
-  profiles[lc] = { username: lc, displayName: username, bio: "", socialLinks: [], customLinks: [], badges: [], profileViews: 0 };
-  writeJSON(USERS_FILE, users);
-  writeJSON(PROFILES_FILE, profiles);
+    await db.collection("users").insertOne({ username: lc, email: email.toLowerCase(), password: hashPassword(password), createdAt: new Date().toISOString() });
+    await db.collection("profiles").insertOne({ username: lc, displayName: username, bio: "", socialLinks: [], customLinks: [], badges: [], profileViews: 0 });
 
-  res.json({ token: signToken(lc), user: { username: lc, email: users[lc].email } });
+    res.json({ token: signToken(lc), user: { username: lc, email: email.toLowerCase() } });
+  } catch (err) { console.error(err); res.status(500).json({ error: "Server error" }); }
 });
 
-app.post("/api/auth/login", (req, res) => {
-  const { login, password } = req.body || {};
-  if (!login || !password) return res.status(400).json({ error: "Login and password required" });
+app.post("/api/auth/login", async (req, res) => {
+  try {
+    const { login, password } = req.body || {};
+    if (!login || !password) return res.status(400).json({ error: "Login and password required" });
 
-  const users = readJSON(USERS_FILE);
-  const lc = login.toLowerCase();
-  const user = users[lc] || Object.values(users).find(u => u.email === lc);
-  if (!user) return res.status(401).json({ error: "Invalid credentials" });
-  if (!verifyPassword(password, user.password)) return res.status(401).json({ error: "Invalid credentials" });
+    const db = await getDB();
+    const lc = login.toLowerCase();
+    const user = await db.collection("users").findOne({ $or: [{ username: lc }, { email: lc }] });
+    if (!user) return res.status(401).json({ error: "Invalid credentials" });
+    if (!verifyPassword(password, user.password)) return res.status(401).json({ error: "Invalid credentials" });
 
-  // Upgrade legacy plain-text password
-  if (!user.password.includes(":")) {
-    user.password = hashPassword(password);
-    users[user.username] = user;
-    writeJSON(USERS_FILE, users);
-  }
-
-  res.json({ token: signToken(user.username), user: { username: user.username, email: user.email } });
+    res.json({ token: signToken(user.username), user: { username: user.username, email: user.email } });
+  } catch (err) { console.error(err); res.status(500).json({ error: "Server error" }); }
 });
 
 // ── Profile routes ────────────────────────────────────────────────────────────
-app.get("/api/profile/me", requireAuth, (req, res) => {
-  const profiles = readJSON(PROFILES_FILE);
-  const users = readJSON(USERS_FILE);
-  const p = profiles[req.username] || {};
-  const u = users[req.username] || {};
-  res.json({ ...p, email: u.email, createdAt: u.createdAt });
+app.get("/api/profile/me", requireAuth, async (req, res) => {
+  try {
+    const db = await getDB();
+    const p = await db.collection("profiles").findOne({ username: req.username }) || {};
+    const u = await db.collection("users").findOne({ username: req.username }) || {};
+    const { _id, ...profile } = p;
+    res.json({ ...profile, email: u.email, createdAt: u.createdAt });
+  } catch (err) { console.error(err); res.status(500).json({ error: "Server error" }); }
 });
 
-app.put("/api/profile/me", requireAuth, (req, res) => {
-  const profiles = readJSON(PROFILES_FILE);
-  const allowed = ["displayName","bio","location","avatar","background","backgroundImage",
-    "songTitle","songUrl","musicUrl","cursor","customCursor","usernameEffect","bgEffect",
-    "accentColor","textColor","backgroundColor","iconColor","primaryColor","secondaryColor",
-    "profileBlur","profileOpacity","glowSettings","socialLinks","customLinks","profileStyle","settings"];
-  const update = Object.fromEntries(Object.entries(req.body || {}).filter(([k]) => allowed.includes(k)));
-  profiles[req.username] = { ...(profiles[req.username] || {}), ...update, username: req.username };
-  writeJSON(PROFILES_FILE, profiles);
-  res.json(profiles[req.username]);
+app.put("/api/profile/me", requireAuth, async (req, res) => {
+  try {
+    const db = await getDB();
+    const allowed = ["displayName","bio","location","avatar","background","backgroundImage",
+      "songTitle","songUrl","musicUrl","cursor","customCursor","usernameEffect","bgEffect",
+      "accentColor","textColor","backgroundColor","iconColor","primaryColor","secondaryColor",
+      "profileBlur","profileOpacity","glowSettings","socialLinks","customLinks","profileStyle","settings"];
+    const update = Object.fromEntries(Object.entries(req.body || {}).filter(([k]) => allowed.includes(k)));
+    await db.collection("profiles").updateOne({ username: req.username }, { $set: update }, { upsert: true });
+    const p = await db.collection("profiles").findOne({ username: req.username });
+    const { _id, ...profile } = p;
+    res.json(profile);
+  } catch (err) { console.error(err); res.status(500).json({ error: "Server error" }); }
 });
 
-app.get("/api/profile/:username", (req, res) => {
-  const profiles = readJSON(PROFILES_FILE);
-  const p = profiles[req.params.username.toLowerCase()];
-  if (!p) return res.status(404).json({ error: "Profile not found" });
-  p.profileViews = (p.profileViews || 0) + 1;
-  writeJSON(PROFILES_FILE, profiles);
-  res.json(p);
+app.get("/api/profile/:username", async (req, res) => {
+  try {
+    const db = await getDB();
+    const p = await db.collection("profiles").findOne({ username: req.params.username.toLowerCase() });
+    if (!p) return res.status(404).json({ error: "Profile not found" });
+    await db.collection("profiles").updateOne({ username: p.username }, { $inc: { profileViews: 1 } });
+    const { _id, ...profile } = p;
+    res.json(profile);
+  } catch (err) { console.error(err); res.status(500).json({ error: "Server error" }); }
 });
 
 // ── Upload route (Cloudinary) ─────────────────────────────────────────────────
@@ -201,23 +198,24 @@ app.post("/api/upload", requireAuth, async (req, res) => {
 // ── Admin badges ──────────────────────────────────────────────────────────────
 app.get("/api/admin/badges", (req, res) => {
   res.json({
-    owner:   { icon: "👑", title: "Owner",        desc: "The creator of reminiscent." },
-    admin:   { icon: "🛡️", title: "Staff",        desc: "Part of the reminiscent staff team." },
-    verified:{ icon: "✅", title: "Verified",      desc: "A verified content creator." },
-    premium: { icon: "💎", title: "Premium",       desc: "Purchased the Premium package." },
-    og:      { icon: "⭐", title: "OG",            desc: "An early supporter of reminiscent." },
-    donor:   { icon: "💛", title: "Donor",         desc: "Donated to reminiscent." },
-    gifter:  { icon: "🎁", title: "Gifter",        desc: "Gifted a reminiscent product to another user." },
-    imagehost:{ icon:"🖼️", title: "Image Host",   desc: "Purchased the Image Host." },
-    booster: { icon: "🚀", title: "Server Booster",desc: "Boosted the reminiscent Discord server." },
-    bughunter:{ icon:"🐛", title: "Bug Hunter",    desc: "Reported a bug to the team." },
+    owner:    { icon: "/badges/PARTNERED_SERVER_OWNER90.PNG", title: "Owner",         desc: "The creator of reminiscent." },
+    admin:    { icon: "/badges/Mods.gif",                     title: "Staff",         desc: "Part of the reminiscent staff team." },
+    verified: { icon: "/badges/icon_discord_staff.PNG",       title: "Verified",      desc: "A verified content creator." },
+    premium:  { icon: "/badges/proultimate.PNG",              title: "Premium",       desc: "Purchased the Premium package." },
+    og:       { icon: "/badges/Moon.gif",                     title: "OG",            desc: "An early supporter of reminiscent." },
+    donor:    { icon: "/badges/Couteau.gif",                  title: "Donor",         desc: "Donated to reminiscent." },
+    gifter:   { icon: "/badges/vip.gif",                      title: "Gifter",        desc: "Gifted a reminiscent product to another user." },
+    imagehost:{ icon: "/badges/icon_pinneds.PNG",             title: "Image Host",    desc: "Purchased the Image Host." },
+    booster:  { icon: "/badges/serverbooster26.PNG",          title: "Server Booster",desc: "Boosted the reminiscent Discord server." },
+    bughunter:{ icon: "/badges/Builder12.PNG",                title: "Bug Hunter",    desc: "Reported a bug to the team." },
+    paid:     { icon: "/badges/music75.PNG",                  title: "Paid",          desc: "A paid member of reminiscent." },
   });
 });
 
 // ── Fallback → SPA ────────────────────────────────────────────────────────────
 app.get("*", (req, res) => {
   if (req.path.startsWith("/api/")) return res.status(404).json({ error: "Not found" });
-  res.sendFile(path.join(__dirname, "../public/index.html"));
+  res.sendFile(path.join(__dirname, "public/index.html"));
 });
 
 app.listen(PORT, () => console.log(`reminiscent running on port ${PORT}`));

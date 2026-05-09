@@ -1,117 +1,95 @@
-```js
 // public/js/customize.js
 
-if (!requireAuth()) {
-  throw new Error('Not authenticated');
-}
-
-const user = getCurrentUser();
+requireAuth();
 
 let profileData = {};
 
-// Sidebar
-document.getElementById('sidebarUsername').textContent =
-  user.username;
-
-document.getElementById('sidebarUid').textContent =
-  `UID ${user.id ? user.id.slice(0, 6) : '000000'}`;
-
-// Upload listeners
-['bg', 'audio', 'avatar', 'cursor'].forEach(type => {
-
-  const input = document.getElementById(type + 'FileInput');
-
-  if (!input) return;
-
-  const fieldMap = {
-    bg: 'backgroundImage',
-    audio: 'musicUrl',
-    avatar: 'avatar',
-    cursor: 'customCursor'
-  };
-
-  input.addEventListener('change', e => {
-    uploadFile(
-      e,
-      type + 'Preview',
-      fieldMap[type]
-    );
-  });
-
-});
-
-// Upload file
-async function uploadFile(event, previewId, field) {
-
-  const file = event.target.files[0];
-
-  if (!file) return;
-
-  // 25MB
-  const MAX_SIZE = 25 * 1024 * 1024;
-
-  if (file.size > MAX_SIZE) {
-    showToast('File too large (25MB max)', 'error');
-    return;
-  }
+async function loadProfile() {
 
   try {
 
-    showToast('Uploading...', 'info');
-
-    const formData = new FormData();
-
-    formData.append('file', file);
-
-    const res = await fetch('/api/upload', {
-      method: 'POST',
-
-      headers: {
-        Authorization: `Bearer ${getToken()}`
-      },
-
-      body: formData
-    });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      throw new Error(data.error || 'Upload failed');
-    }
-
-    profileData[field] = data.url;
-
-    let type = 'image';
-
-    if (file.type.startsWith('video')) {
-      type = 'video';
-    }
-
-    if (file.type.startsWith('audio')) {
-      type = 'audio';
-    }
-
-    showUploadPreview(
-      previewId,
-      data.url,
-      type
+    const response = await apiRequest(
+      '/api/profile/me'
     );
 
-    showToast('Upload complete!', 'success');
+    if (!response) return;
+
+    const data = await response.json();
+
+    profileData = data;
+
+    document.getElementById(
+      'profileDescription'
+    ).value = data.bio || '';
+
+    document.getElementById(
+      'profileLocation'
+    ).value = data.location || '';
+
+    document.getElementById(
+      'songTitle'
+    ).value = data.songTitle || '';
+
+    document.getElementById(
+      'usernameEffect'
+    ).value = data.usernameEffect || 'none';
+
+    document.getElementById(
+      'accentColor'
+    ).value = data.accentColor || '#a855f7';
+
+    document.getElementById(
+      'backgroundColor'
+    ).value = data.backgroundColor || '#0a0a0f';
+
+    if (data.background) {
+      showUploadPreview(
+        'bgPreview',
+        data.background,
+        'image'
+      );
+    }
+
+    if (data.avatar) {
+      showUploadPreview(
+        'avatarPreview',
+        data.avatar,
+        'image'
+      );
+    }
+
+    if (data.songUrl) {
+      showUploadPreview(
+        'audioPreview',
+        data.songUrl,
+        'audio'
+      );
+    }
+
+    if (data.cursor) {
+      showUploadPreview(
+        'cursorPreview',
+        data.cursor,
+        'image'
+      );
+    }
 
   } catch (err) {
 
     console.error(err);
 
     showToast(
-      err.message || 'Upload failed',
+      'Failed loading profile',
       'error'
     );
   }
 }
 
-// Preview
-function showUploadPreview(previewId, url, type) {
+function showUploadPreview(
+  previewId,
+  url,
+  type
+) {
 
   const preview =
     document.getElementById(previewId);
@@ -122,96 +100,280 @@ function showUploadPreview(previewId, url, type) {
 
     preview.innerHTML = `
       <img
-        src="${url}"
-        style="
-          width:100%;
-          height:100%;
-          object-fit:cover;
-          border-radius:10px;
-        "
-      >
+      src="${url}"
+      style="
+        width:100%;
+        height:140px;
+        object-fit:cover;
+        border-radius:12px;
+      ">
     `;
   }
 
-  else if (type === 'video') {
+  if (type === 'audio') {
+
+    preview.innerHTML = `
+      <audio
+      controls
+      style="width:100%;">
+        <source src="${url}">
+      </audio>
+    `;
+  }
+
+  if (type === 'video') {
 
     preview.innerHTML = `
       <video
-        src="${url}"
-        autoplay
-        muted
-        loop
-        playsinline
-        style="
-          width:100%;
-          height:100%;
-          object-fit:cover;
-          border-radius:10px;
-        "
-      ></video>
-    `;
-  }
-
-  else if (type === 'audio') {
-
-    preview.innerHTML = `
-      <div style="
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        flex-direction:column;
-        gap:8px;
-        height:100%;
+      controls
+      style="
+        width:100%;
+        border-radius:12px;
       ">
-        <i class="fas fa-music"></i>
-        <span>Audio Uploaded</span>
-      </div>
+        <source src="${url}">
+      </video>
     `;
   }
-
-  preview.classList.add('active');
 }
 
-// Save all
-async function saveAllCustomization() {
+async function uploadFile(
+  event,
+  previewId,
+  field
+) {
+
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  const MAX_SIZE =
+    8 * 1024 * 1024;
+
+  if (file.size > MAX_SIZE) {
+
+    showToast(
+      '8MB max file size',
+      'error'
+    );
+
+    return;
+  }
 
   try {
 
-    const updateData = {
-      backgroundImage:
-        profileData.backgroundImage || '',
+    showToast(
+      'Uploading...',
+      'info'
+    );
 
-      avatar:
-        profileData.avatar || '',
+    const reader =
+      new FileReader();
 
-      musicUrl:
-        profileData.musicUrl || '',
+    reader.onload = async () => {
 
-      customCursor:
-        profileData.customCursor || ''
+      try {
+
+        const response =
+          await fetch(
+            '/api/upload',
+            {
+              method: 'POST',
+
+              headers: {
+                'Content-Type':
+                  'application/json',
+
+                'Authorization':
+                  `Bearer ${getToken()}`
+              },
+
+              body: JSON.stringify({
+                file: reader.result,
+                name: file.name
+              })
+            }
+          );
+
+        const data =
+          await response.json();
+
+        if (!response.ok) {
+
+          throw new Error(
+            data.error ||
+            'Upload failed'
+          );
+        }
+
+        profileData[field] =
+          data.url;
+
+        let type = 'image';
+
+        if (
+          file.type.startsWith('audio')
+        ) {
+          type = 'audio';
+        }
+
+        if (
+          file.type.startsWith('video')
+        ) {
+          type = 'video';
+        }
+
+        showUploadPreview(
+          previewId,
+          data.url,
+          type
+        );
+
+        showToast(
+          'Upload successful',
+          'success'
+        );
+
+      } catch (err) {
+
+        console.error(err);
+
+        showToast(
+          'Upload failed',
+          'error'
+        );
+      }
     };
 
-    const res = await apiRequest('/api/profile/me', {
-      method: 'PUT',
-      body: JSON.stringify(updateData)
-    });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      throw new Error(data.error || 'Save failed');
-    }
-
-    showToast('Saved!', 'success');
+    reader.readAsDataURL(file);
 
   } catch (err) {
 
     console.error(err);
 
     showToast(
-      err.message || 'Save failed',
+      'Upload failed',
       'error'
     );
   }
 }
-```
+
+async function saveAllCustomization() {
+
+  try {
+
+    profileData.bio =
+      document.getElementById(
+        'profileDescription'
+      ).value;
+
+    profileData.location =
+      document.getElementById(
+        'profileLocation'
+      ).value;
+
+    profileData.songTitle =
+      document.getElementById(
+        'songTitle'
+      ).value;
+
+    profileData.usernameEffect =
+      document.getElementById(
+        'usernameEffect'
+      ).value;
+
+    profileData.accentColor =
+      document.getElementById(
+        'accentColor'
+      ).value;
+
+    profileData.backgroundColor =
+      document.getElementById(
+        'backgroundColor'
+      ).value;
+
+    const response =
+      await apiRequest(
+        '/api/profile/me',
+        {
+          method: 'PUT',
+
+          body: JSON.stringify(
+            profileData
+          )
+        }
+      );
+
+    if (!response) return;
+
+    const data =
+      await response.json();
+
+    if (!response.ok) {
+
+      throw new Error(
+        data.error ||
+        'Save failed'
+      );
+    }
+
+    showToast(
+      'Saved successfully',
+      'success'
+    );
+
+  } catch (err) {
+
+    console.error(err);
+
+    showToast(
+      'Failed saving profile',
+      'error'
+    );
+  }
+}
+
+document
+.getElementById('bgFileInput')
+.addEventListener(
+  'change',
+  e => uploadFile(
+    e,
+    'bgPreview',
+    'background'
+  )
+);
+
+document
+.getElementById('avatarFileInput')
+.addEventListener(
+  'change',
+  e => uploadFile(
+    e,
+    'avatarPreview',
+    'avatar'
+  )
+);
+
+document
+.getElementById('audioFileInput')
+.addEventListener(
+  'change',
+  e => uploadFile(
+    e,
+    'audioPreview',
+    'songUrl'
+  )
+);
+
+document
+.getElementById('cursorFileInput')
+.addEventListener(
+  'change',
+  e => uploadFile(
+    e,
+    'cursorPreview',
+    'cursor'
+  )
+);
+
+loadProfile();

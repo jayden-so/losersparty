@@ -1,217 +1,100 @@
-/* profile.js — Public profile page */
-(function() {
-  var username = window.location.pathname.replace(/^\//, "").split("/")[0];
+document.addEventListener("DOMContentLoaded", async () => {
+  const username = window.location.pathname.split("/").filter(Boolean).pop();
+  if (!username) { window.location.href = "/"; return; }
 
-  if (!username || username.includes(".html") || username.includes(".")) {
-    showError("Profile not found");
+  const [pRes, bRes] = await Promise.all([
+    fetch(`/api/profile/${username}`),
+    fetch("/api/admin/badges")
+  ]);
+
+  if (!pRes.ok) {
+    document.getElementById("profileContent").innerHTML = `<div class="not-found"><h1>404</h1><p style="color:var(--text-2)">Profile not found.</p><a href="/" class="btn btn-secondary" style="margin-top:12px">Go Home</a></div>`;
     return;
   }
 
-  loadProfile(username);
+  const p = await pRes.json();
+  const allBadges = await bRes.json();
 
-  async function loadProfile(username) {
-    try {
-      var res = await fetch("/api/profile/" + encodeURIComponent(username));
-      if (!res.ok) {
-        if (res.status === 404) showError("@" + username + " doesn't exist");
-        else showError("Failed to load profile");
-        return;
+  document.title = `${p.displayName || p.username} — reminiscent`;
+
+  if (p.background) {
+    document.getElementById("profileBg").style.backgroundImage = `url('${p.background}')`;
+    document.getElementById("profileOverlay").style.display = "block";
+  }
+  if (p.accentColor) document.documentElement.style.setProperty("--accent", p.accentColor);
+  if (p.backgroundColor) document.body.style.background = p.backgroundColor;
+
+  const content = document.getElementById("profileContent");
+  if (p.profileLayout && p.profileLayout !== "default") {
+    content.classList.add(`layout-${p.profileLayout}`);
+  }
+
+  const avatar = document.getElementById("profileAvatar");
+  if (p.avatar) avatar.innerHTML = `<img src="${p.avatar}" alt="${p.username}">`;
+  else avatar.innerHTML = `<div class="profile-avatar-placeholder">👤</div>`;
+
+  const name = document.getElementById("profileName");
+  name.textContent = p.displayName || p.username;
+  const effect = p.usernameEffect || "none";
+  if (effect !== "none") name.className = `profile-displayname effect-${effect}`;
+
+  // Render Badges
+  const badgesContainer = document.createElement("div");
+  badgesContainer.className = "profile-badges";
+  badgesContainer.style.display = "flex";
+  badgesContainer.style.gap = "6px";
+  badgesContainer.style.marginTop = "6px";
+  badgesContainer.style.flexWrap = "wrap";
+
+  if (p.badges && p.badges.length > 0) {
+    p.badges.forEach(key => {
+      const b = allBadges[key];
+      if (b) {
+        const badgeEl = document.createElement("div");
+        badgeEl.className = "profile-badge-item";
+        badgeEl.title = b.title;
+        badgeEl.style.width = "20px";
+        badgeEl.style.height = "20px";
+        
+        let iconHtml = b.icon;
+        if (b.icon && (b.icon.startsWith('/') || b.icon.startsWith('http') || b.icon.includes('.'))) {
+          iconHtml = `<img src="${b.icon}" style="width:100%;height:100%;object-fit:contain;">`;
+        }
+        badgeEl.innerHTML = iconHtml;
+        badgesContainer.appendChild(badgeEl);
       }
-      var profile = await res.json();
-      renderProfile(profile);
-    } catch(e) {
-      showError("Network error. Please try again.");
-    }
+    });
+  }
+  name.parentElement.appendChild(badgesContainer);
+
+  document.getElementById("profileBio").textContent = p.bio || "";
+
+  const linksEl = document.getElementById("profileLinks");
+  linksEl.className = "profile-links";
+  linksEl.innerHTML = "";
+  const ICONS = { youtube:"fab fa-youtube", twitter:"fab fa-twitter", instagram:"fab fa-instagram", discord:"fab fa-discord", github:"fab fa-github", twitch:"fab fa-twitch", tiktok:"fab fa-tiktok", spotify:"fab fa-spotify", website:"fas fa-globe", snapchat:"fab fa-snapchat", telegram:"fab fa-telegram", reddit:"fab fa-reddit", linkedin:"fab fa-linkedin", paypal:"fab fa-paypal", steam:"fab fa-steam", facebook:"fab fa-facebook", patreon:"fab fa-patreon" };
+  for (const link of (p.socialLinks || [])) {
+    const a = document.createElement("a");
+    a.href = link.url; a.target = "_blank"; a.rel = "noopener"; a.className = "profile-link-btn";
+    const icon = ICONS[link.platform] || "fas fa-link";
+    a.innerHTML = `<i class="${icon}"></i> ${link.platform.charAt(0).toUpperCase()+link.platform.slice(1)}`;
+    linksEl.appendChild(a);
+  }
+  for (const link of (p.customLinks || [])) {
+    const a = document.createElement("a");
+    a.href = link.url; a.target = "_blank"; a.rel = "noopener"; a.className = "profile-link-btn";
+    a.innerHTML = `<i class="${link.icon||"fas fa-link"}"></i> ${link.title||"Link"}`;
+    linksEl.appendChild(a);
   }
 
-  function renderProfile(p) {
-    // Apply background
-    var bg = p.background || "";
-    var bgType = p.backgroundType || "solid";
-    var bgColor = p.backgroundColor || "#050508";
-
-    if (bgType === "solid") {
-      document.body.style.background = bgColor;
-    } else if (bgType === "gradient" && bg) {
-      document.body.style.background = bg;
-    } else if (bgType === "image" && bg) {
-      document.body.style.background = "url(" + bg + ") center/cover no-repeat fixed";
-    } else {
-      document.body.style.background = bgColor;
-    }
-
-    // CSS variables
-    var accent = p.accentColor || "#a855f7";
-    document.documentElement.style.setProperty("--accent",      accent);
-    document.documentElement.style.setProperty("--accent-glow", hexToRgba(accent, 0.35));
-    document.documentElement.style.setProperty("--text-color",  p.textColor || "#ffffff");
-
-    // Update page title
-    document.title = (p.displayName || p.username) + " — reminiscent";
-
-    // Particles
-    if (p.effects && p.effects.particles) initParticles(accent);
-
-    // Build profile HTML
-    var glowCard    = (p.effects && p.effects.glow !== false) ? " glow-card" : "";
-    var glowText    = (p.glowSettings && p.glowSettings.username) ? " glow-text" : "";
-    var glowSocials = (p.glowSettings && p.glowSettings.socials)  ? " glow-socials" : "";
-    var glowBadges  = (p.glowSettings && p.glowSettings.badges)   ? " glow-badges"  : "";
-
-    // Avatar
-    var avatarHtml = p.avatar
-      ? '<img src="' + p.avatar + '" alt="' + p.username + '" class="profile-avatar">'
-      : '<div class="profile-avatar-placeholder">👤</div>';
-
-    // Username effect
-    var usernameClass = "profile-username" + glowText;
-    var ue = p.usernameEffect || "none";
-    if (ue === "gradient") usernameClass += " effect-gradient";
-    else if (ue === "glow") usernameClass += " effect-glow";
-    else if (ue === "rainbow") usernameClass += " effect-rainbow";
-
-    // Badges
-    var badgesHtml = "";
-    if (p.badges && p.badges.length && p.settings && p.settings.showBadges !== false) {
-      badgesHtml = '<div class="profile-badges' + glowBadges + '">' +
-        p.badges.map(function(b) {
-          var badge = p.badgeData && p.badgeData[b];
-          if (!badge) return "";
-          return '<div class="badge-item">' +
-            (badge.icon ? '<img src="' + badge.icon + '" alt="' + badge.title + '">' : '<span style="font-size:1.2rem">🏅</span>') +
-            '<div class="badge-tooltip"><strong>' + badge.title + '</strong><span>' + badge.desc + '</span></div>' +
-          '</div>';
-        }).filter(Boolean).join("") +
-      '</div>';
-    }
-
-    // Social links
-    var socialIcons = {
-      instagram: "fab fa-instagram", twitter: "fab fa-twitter", youtube: "fab fa-youtube",
-      tiktok: "fab fa-tiktok", twitch: "fab fa-twitch", discord: "fab fa-discord",
-      github: "fab fa-github", linkedin: "fab fa-linkedin", spotify: "fab fa-spotify",
-      snapchat: "fab fa-snapchat", pinterest: "fab fa-pinterest", reddit: "fab fa-reddit"
-    };
-    var socialsHtml = "";
-    if (p.socialLinks && p.socialLinks.length) {
-      socialsHtml = '<div class="profile-socials' + glowSocials + '">' +
-        p.socialLinks.map(function(l) {
-          var icon = socialIcons[l.platform] || "fas fa-link";
-          return '<a href="' + l.url + '" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="' + l.platform + '">' +
-            '<i class="' + icon + '"></i>' +
-          '</a>';
-        }).join("") +
-      '</div>';
-    }
-
-    // Custom links
-    var customLinksHtml = "";
-    if (p.customLinks && p.customLinks.length) {
-      customLinksHtml = '<div class="profile-custom-links">' +
-        p.customLinks.map(function(l) {
-          return '<a href="' + l.url + '" target="_blank" rel="noopener noreferrer" class="custom-link">' +
-            l.title +
-            '<i class="fas fa-arrow-right"></i>' +
-          '</a>';
-        }).join("") +
-      '</div>';
-    }
-
-    // Views
-    var viewsHtml = (p.settings && p.settings.showViews !== false && p.profileViews)
-      ? '<div class="profile-views"><i class="fas fa-eye"></i> ' + (p.profileViews||0).toLocaleString() + ' views</div>'
-      : "";
-
-    // Location
-    var locationHtml = (p.location && p.settings && p.settings.showLocation !== false)
-      ? '<div class="profile-location"><i class="fas fa-map-marker-alt"></i> ' + p.location + '</div>'
-      : "";
-
-    // Animation
-    var animClass = (p.effects && p.effects.animation) || "fadeIn";
-
-    var container = document.getElementById("profileContainer");
-    container.innerHTML =
-      '<div class="profile-card' + glowCard + '" style="animation:' + animClass + ' .6s ease">' +
-        '<div class="profile-avatar-wrap">' + avatarHtml + '</div>' +
-        '<div class="' + usernameClass + '">' + (p.displayName || p.username) + '</div>' +
-        '<div class="profile-handle">@' + p.username + '</div>' +
-        (p.bio ? '<div class="profile-bio">' + p.bio + '</div>' : '') +
-        locationHtml +
-        badgesHtml +
-        socialsHtml +
-        customLinksHtml +
-        viewsHtml +
-      '</div>';
-
-    // Hide loader
-    var loader = document.getElementById("pageLoader");
-    if (loader) {
-      loader.style.opacity = "0";
-      setTimeout(function() { loader.style.display = "none"; }, 300);
+  if (p.songUrl || p.musicUrl) {
+    const bar = document.getElementById("musicBar");
+    if (bar) {
+      bar.style.display = "flex";
+      document.getElementById("songTitle").textContent = p.songTitle || "Now Playing";
+      const audio = new Audio(p.songUrl || p.musicUrl);
+      const btn = document.getElementById("playBtn");
+      if (btn) btn.onclick = () => { audio.paused ? audio.play() : audio.pause(); btn.innerHTML = audio.paused ? '<i class="fas fa-play"></i>' : '<i class="fas fa-pause"></i>'; };
     }
   }
-
-  function showError(msg) {
-    var loader = document.getElementById("pageLoader");
-    if (loader) loader.style.display = "none";
-    var container = document.getElementById("profileContainer");
-    container.innerHTML =
-      '<div class="profile-error">' +
-        '<div class="error-icon">✦</div>' +
-        '<h2>Profile not found</h2>' +
-        '<p>' + msg + '</p>' +
-        '<a href="/" class="error-btn"><i class="fas fa-home"></i> Go home</a>' +
-      '</div>';
-  }
-
-  function hexToRgba(hex, alpha) {
-    var r = parseInt(hex.slice(1,3),16);
-    var g = parseInt(hex.slice(3,5),16);
-    var b = parseInt(hex.slice(5,7),16);
-    return "rgba(" + r + "," + g + "," + b + "," + alpha + ")";
-  }
-
-  function initParticles(accent) {
-    var canvas = document.createElement("canvas");
-    canvas.id = "particleCanvas";
-    document.body.insertBefore(canvas, document.body.firstChild);
-    var ctx = canvas.getContext("2d");
-    var particles = [];
-    var W, H;
-
-    function resize() {
-      W = canvas.width  = window.innerWidth;
-      H = canvas.height = window.innerHeight;
-    }
-    resize();
-    window.addEventListener("resize", resize);
-
-    for (var i = 0; i < 50; i++) {
-      particles.push({
-        x: Math.random() * (W||800),
-        y: Math.random() * (H||600),
-        r: Math.random() * 2 + 0.5,
-        dx: (Math.random() - 0.5) * 0.4,
-        dy: (Math.random() - 0.5) * 0.4,
-        o: Math.random() * 0.5 + 0.1
-      });
-    }
-
-    function draw() {
-      ctx.clearRect(0, 0, W, H);
-      particles.forEach(function(p) {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = accent + Math.round(p.o * 255).toString(16).padStart(2, "0");
-        ctx.fill();
-        p.x += p.dx;
-        p.y += p.dy;
-        if (p.x < 0 || p.x > W) p.dx *= -1;
-        if (p.y < 0 || p.y > H) p.dy *= -1;
-      });
-      requestAnimationFrame(draw);
-    }
-    draw();
-  }
-})();
+});

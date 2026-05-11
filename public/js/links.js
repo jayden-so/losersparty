@@ -1,135 +1,127 @@
-/* links.js */
-var SOCIAL_PLATFORMS = [
-  { key: "instagram",  label: "Instagram",  icon: "fa-instagram",  placeholder: "https://instagram.com/username" },
-  { key: "twitter",    label: "Twitter / X", icon: "fa-twitter",   placeholder: "https://twitter.com/username" },
-  { key: "youtube",    label: "YouTube",    icon: "fa-youtube",    placeholder: "https://youtube.com/@channel" },
-  { key: "tiktok",     label: "TikTok",     icon: "fa-tiktok",     placeholder: "https://tiktok.com/@username" },
-  { key: "twitch",     label: "Twitch",     icon: "fa-twitch",     placeholder: "https://twitch.tv/username" },
-  { key: "discord",    label: "Discord",    icon: "fa-discord",    placeholder: "https://discord.gg/invite" },
-  { key: "github",     label: "GitHub",     icon: "fa-github",     placeholder: "https://github.com/username" },
-  { key: "linkedin",   label: "LinkedIn",   icon: "fa-linkedin",   placeholder: "https://linkedin.com/in/username" },
-  { key: "spotify",    label: "Spotify",    icon: "fa-spotify",    placeholder: "https://open.spotify.com/user/..." },
-  { key: "snapchat",   label: "Snapchat",   icon: "fa-snapchat",   placeholder: "https://snapchat.com/add/username" },
-  { key: "pinterest",  label: "Pinterest",  icon: "fa-pinterest",  placeholder: "https://pinterest.com/username" },
-  { key: "reddit",     label: "Reddit",     icon: "fa-reddit",     placeholder: "https://reddit.com/u/username" },
+// links.js — loaded after auth.js + sidebar inline script in links.html
+// (links.html handles requireAuth + buildSidebar before this file runs)
+
+const SOCIALS = [
+  {id:"snapchat", icon:"fab fa-snapchat",  color:"#FFFC00"},
+  {id:"youtube",  icon:"fab fa-youtube",   color:"#FF0000"},
+  {id:"discord",  icon:"fab fa-discord",   color:"#5865F2"},
+  {id:"spotify",  icon:"fab fa-spotify",   color:"#1DB954"},
+  {id:"instagram",icon:"fab fa-instagram", color:"#E1306C"},
+  {id:"twitter",  icon:"fab fa-twitter",   color:"#1DA1F2"},
+  {id:"tiktok",   icon:"fab fa-tiktok",    color:"#fff"},
+  {id:"telegram", icon:"fab fa-telegram",  color:"#2CA5E0"},
+  {id:"soundcloud",icon:"fab fa-soundcloud",color:"#FF5500"},
+  {id:"paypal",   icon:"fab fa-paypal",    color:"#003087"},
+  {id:"github",   icon:"fab fa-github",    color:"#fff"},
+  {id:"roblox",   icon:"fas fa-gamepad",   color:"#E2231A"},
+  {id:"twitch",   icon:"fab fa-twitch",    color:"#9146FF"},
+  {id:"reddit",   icon:"fab fa-reddit",    color:"#FF4500"},
+  {id:"linkedin", icon:"fab fa-linkedin",  color:"#0A66C2"},
+  {id:"steam",    icon:"fab fa-steam",     color:"#1b2838"},
+  {id:"pinterest",icon:"fab fa-pinterest", color:"#BD081C"},
+  {id:"facebook", icon:"fab fa-facebook",  color:"#1877F2"},
+  {id:"patreon",  icon:"fab fa-patreon",   color:"#F96854"},
+  {id:"threads",  icon:"fas fa-at",        color:"#fff"},
+  {id:"website",  icon:"fas fa-globe",     color:"#aaa"},
+  {id:"email",    icon:"fas fa-envelope",  color:"#aaa"},
 ];
 
-var _socialLinks  = {};
-var _customLinks  = [];
-var _nextId       = 0;
+let socials = {}, customLinks = [], selected = null;
 
-document.addEventListener("DOMContentLoaded", async function() {
-  if (!requireAuth()) return;
-  document.getElementById("app").innerHTML = buildSidebar("links");
-  await loadLinks();
-});
-
-async function loadLinks() {
-  var res = await apiRequest("/api/profile/me");
+async function load() {
+  const res = await apiRequest("/api/profile/me");
   if (!res || !res.ok) { toast("Failed to load links", "error"); return; }
-  var profile = await res.json();
-
-  // Build social links map
-  _socialLinks = {};
-  (profile.socialLinks || []).forEach(function(l) {
-    _socialLinks[l.platform] = l.url;
-  });
-
-  _customLinks = (profile.customLinks || []).map(function(l, i) {
-    return { id: _nextId++, title: l.title || "", url: l.url || "" };
-  });
-
-  renderSocialLinks();
-  renderCustomLinks();
+  const p = await res.json();
+  if (p.avatar) { const a = document.getElementById("sidebarAvatar"); if (a) a.innerHTML = `<img src="${p.avatar}" alt="">`; }
+  (p.socialLinks  || []).forEach(l => { socials[l.platform] = l.url; });
+  customLinks = p.customLinks || [];
+  renderGrid();
+  renderCustom();
 }
 
-function renderSocialLinks() {
-  var container = document.getElementById("socialLinksContainer");
-  if (!container) return;
-  container.innerHTML = SOCIAL_PLATFORMS.map(function(p) {
-    var val = _socialLinks[p.key] || "";
-    return '<div class="link-row" role="listitem">' +
-      '<div class="link-row-icon"><i class="fab ' + p.icon + '"></i></div>' +
-      '<div class="link-row-content">' +
-        '<div class="link-row-label">' + p.label + '</div>' +
-        '<input type="url" class="link-input" id="social_' + p.key + '" value="' + val + '" placeholder="' + p.placeholder + '" aria-label="' + p.label + ' URL">' +
-      '</div>' +
-      (val ? '<a href="' + val + '" target="_blank" rel="noopener" class="link-row-visit" aria-label="Visit ' + p.label + '"><i class="fas fa-external-link-alt"></i></a>' : '') +
-    '</div>';
-  }).join("");
+function renderGrid() {
+  const el = document.getElementById("socialGrid");
+  if (!el) return;
+  el.innerHTML = SOCIALS.map(s =>
+    `<button class="social-icon-btn ${selected === s.id ? "selected" : ""}" title="${s.id}" onclick="selectSocial('${s.id}')">
+       <i class="${s.icon}" style="color:${s.color}"></i>
+     </button>`
+  ).join("");
 }
 
-function renderCustomLinks() {
-  var container = document.getElementById("customLinksContainer");
-  if (!container) return;
-  if (!_customLinks.length) {
-    container.innerHTML = '<div class="empty-state"><i class="fas fa-link"></i><p>No custom links yet. Add one above!</p></div>';
-    return;
+function selectSocial(id) {
+  selected = selected === id ? null : id;
+  renderGrid();
+  const row = document.getElementById("urlInputRow");
+  const lbl = document.getElementById("urlLabel");
+  const inp = document.getElementById("urlInput");
+  if (!row || !lbl || !inp) return;
+  if (selected) {
+    row.style.display = "block";
+    lbl.textContent   = selected.charAt(0).toUpperCase() + selected.slice(1);
+    inp.value         = socials[selected] || "";
+    inp.oninput       = () => { socials[selected] = inp.value.trim(); };
+    inp.focus();
+  } else {
+    row.style.display = "none";
   }
-  container.innerHTML = _customLinks.map(function(link) {
-    return '<div class="custom-link-row" id="custom_' + link.id + '" role="listitem">' +
-      '<div class="custom-link-drag" aria-hidden="true"><i class="fas fa-grip-vertical"></i></div>' +
-      '<div class="custom-link-fields">' +
-        '<input type="text" class="link-input" placeholder="Button label" value="' + link.title + '" aria-label="Link title" oninput="updateCustomLink(' + link.id + ', \'title\', this.value)">' +
-        '<input type="url" class="link-input" placeholder="https://…" value="' + link.url + '" aria-label="Link URL" oninput="updateCustomLink(' + link.id + ', \'url\', this.value)">' +
-      '</div>' +
-      '<div class="custom-link-actions">' +
-        '<button class="link-action-btn danger" onclick="removeCustomLink(' + link.id + ')" aria-label="Remove link"><i class="fas fa-trash"></i></button>' +
-      '</div>' +
-    '</div>';
-  }).join("");
 }
 
 function addCustomLink() {
-  _customLinks.push({ id: _nextId++, title: "", url: "" });
-  renderCustomLinks();
-  // Focus the new title input
-  var last = _customLinks[_customLinks.length - 1];
-  var row  = document.getElementById("custom_" + last.id);
-  if (row) {
-    var input = row.querySelector("input");
-    if (input) input.focus();
+  customLinks.push({ title: "Custom URL", url: "", icon: "fas fa-link" });
+  renderCustom();
+  // Auto-focus the new title input
+  const cards = document.querySelectorAll(".custom-link-card");
+  const last  = cards[cards.length - 1];
+  if (last) { const inp = last.querySelector("input"); if (inp) inp.focus(); }
+}
+
+function renderCustom() {
+  const el = document.getElementById("customLinks");
+  if (!el) return;
+  if (customLinks.length === 0) {
+    el.innerHTML = `<div style="padding:14px 16px;font-size:.78rem;color:var(--text-3)">No custom links yet. Click "Add Custom URL" above.</div>`;
+    return;
+  }
+  el.innerHTML = customLinks.map((l, i) => `
+    <div class="custom-link-card">
+      <div class="custom-link-header">
+        <i class="fas fa-grip-vertical" style="color:var(--text-3);cursor:grab"></i>
+        <span class="custom-link-header-title">
+          <input value="${l.title || ""}" oninput="customLinks[${i}].title=this.value"
+            style="background:transparent;border:none;outline:none;color:var(--text);font-size:.83rem;font-weight:600;width:100%"
+            placeholder="Link title">
+        </span>
+        <div class="custom-link-header-actions">
+          <button title="Open" onclick="customLinks[${i}].url&&window.open(customLinks[${i}].url,'_blank')"><i class="fas fa-eye"></i></button>
+          <button class="del" title="Delete" onclick="customLinks.splice(${i},1);renderCustom()"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>
+      <div class="custom-link-url">
+        <input value="${l.url || ""}" oninput="customLinks[${i}].url=this.value" placeholder="https://…"
+          style="background:transparent;border:none;outline:none;color:var(--text-3);font-size:.79rem;width:100%">
+      </div>
+    </div>`
+  ).join("");
+}
+
+async function save() {
+  const btn = document.querySelector("[onclick='save()']");
+  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>'; }
+  try {
+    const socialLinks = Object.entries(socials).filter(([, v]) => v).map(([k, v]) => ({ platform: k, url: v }));
+    const filtered    = customLinks.filter(l => l.title && l.url);
+    const res = await apiRequest("/api/profile/me", {
+      method: "PUT",
+      body:   JSON.stringify({ socialLinks, customLinks: filtered })
+    });
+    if (res && res.ok) toast("Links saved!", "success");
+    else toast("Failed to save links", "error");
+  } catch (err) {
+    toast("Save failed", "error");
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-save"></i> Save'; }
   }
 }
 
-function removeCustomLink(id) {
-  _customLinks = _customLinks.filter(function(l) { return l.id !== id; });
-  renderCustomLinks();
-}
-
-function updateCustomLink(id, field, val) {
-  var link = _customLinks.find(function(l) { return l.id === id; });
-  if (link) link[field] = val;
-}
-
-async function saveLinks() {
-  var btn = document.getElementById("saveBtn");
-  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving…'; }
-
-  // Collect social links
-  var socialLinks = SOCIAL_PLATFORMS.map(function(p) {
-    var input = document.getElementById("social_" + p.key);
-    var url   = input ? input.value.trim() : "";
-    return url ? { platform: p.key, url: url } : null;
-  }).filter(Boolean);
-
-  // Collect custom links
-  var customLinks = _customLinks.filter(function(l) {
-    return l.title.trim() && l.url.trim();
-  }).map(function(l) {
-    return { title: l.title.trim(), url: l.url.trim() };
-  });
-
-  var res = await apiRequest("/api/profile/me", {
-    method: "PUT",
-    body: JSON.stringify({ socialLinks: socialLinks, customLinks: customLinks })
-  });
-
-  if (res && res.ok) {
-    toast("Links saved!", "success");
-  } else {
-    toast("Failed to save links", "error");
-  }
-
-  if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-save"></i> Save All Links'; }
-}
+load();

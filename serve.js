@@ -8,6 +8,7 @@
 const express    = require("express");
 const fs         = require("fs");
 const path       = require("path");
+const os         = require("os"); // Added to resolve the writable temp directory
 const jwt        = require("jsonwebtoken");
 const bcrypt     = require("bcryptjs");
 const multer     = require("multer");
@@ -17,8 +18,8 @@ const app  = express();
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || "reminiscent_dev_secret_change_in_prod";
 
-// ── Data paths ────────────────────────────────────────────────
-const DATA_DIR     = path.join(__dirname, "data");
+// ── Data paths (Updated to write to Vercel-friendly /tmp directory) ──
+const DATA_DIR     = path.join(os.tmpdir(), "data");
 const USERS_FILE   = path.join(DATA_DIR, "users.json");
 const PROFILES_FILE= path.join(DATA_DIR, "profiles.json");
 const PREMIUM_FILE = path.join(DATA_DIR, "premium_log.json");
@@ -163,7 +164,6 @@ const BADGES = {
 
 // ── Password migration helper ─────────────────────────────────
 async function ensureHashedPassword(user) {
-  // If password doesn't look like a bcrypt hash, hash it
   if (user.password && !user.password.startsWith("$2")) {
     user.password = await bcrypt.hash(user.password, 10);
   }
@@ -256,14 +256,12 @@ app.post("/api/auth/login", async (req, res) => {
     }
 
     const users = readUsers();
-    // Find by username or email
     let user = users[login];
     if (!user) {
       user = Object.values(users).find(u => u.email && u.email.toLowerCase() === login.toLowerCase());
     }
     if (!user) return res.status(401).json({ error: "Invalid username or password" });
 
-    // Migrate plaintext password on first login
     if (!user.password.startsWith("$2")) {
       if (user.password !== password) return res.status(401).json({ error: "Invalid username or password" });
       user.password = await bcrypt.hash(password, 10);
@@ -344,7 +342,6 @@ app.put("/api/profile/me", authMiddleware, (req, res) => {
   }
 });
 
-// Avatar upload
 app.post("/api/profile/avatar", authMiddleware, upload.single("avatar"), (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: "No file uploaded" });
@@ -358,7 +355,6 @@ app.post("/api/profile/avatar", authMiddleware, upload.single("avatar"), (req, r
       writeProfiles(profiles);
     }
 
-    // Update user object too
     const users = readUsers();
     if (users[req.user.username]) {
       users[req.user.username].avatar = avatarUrl;
@@ -372,7 +368,6 @@ app.post("/api/profile/avatar", authMiddleware, upload.single("avatar"), (req, r
   }
 });
 
-// Public profile (increments view count)
 app.get("/api/profile/:username", (req, res) => {
   try {
     const { username } = req.params;
@@ -381,20 +376,17 @@ app.get("/api/profile/:username", (req, res) => {
     const idx      = profiles.findIndex(p => p.username === username);
     if (idx === -1) return res.status(404).json({ error: "Profile not found" });
 
-    // Increment views
     profiles[idx].profileViews = (profiles[idx].profileViews || 0) + 1;
     writeProfiles(profiles);
 
     const user = users[username] || {};
     const profile = profiles[idx];
 
-    // Attach badge data for rendering
     const badgeData = {};
     (profile.badges || []).forEach(b => {
       if (BADGES[b]) badgeData[b] = BADGES[b];
     });
 
-    // Return public-safe profile
     const { password: _pw, ...safeUser } = user;
     res.json(Object.assign({}, profile, {
       email:     user.email || "",
@@ -436,7 +428,6 @@ app.get("/api/search", (req, res) => {
   }
 });
 
-// ── Badges route ──────────────────────────────────────────────
 app.get("/api/badges", (req, res) => {
   res.json(BADGES);
 });
@@ -494,7 +485,6 @@ app.post("/api/admin/update-user", adminMiddleware, async (req, res) => {
 
     if (!users[username]) return res.status(404).json({ error: "User not found" });
 
-    // Update user record
     if (isPremium  !== undefined) users[username].isPremium = !!isPremium;
     if (isAdmin    !== undefined) users[username].isAdmin   = !!isAdmin;
     if (newPassword && newPassword.trim()) {
@@ -502,11 +492,9 @@ app.post("/api/admin/update-user", adminMiddleware, async (req, res) => {
     }
     writeUsers(users);
 
-    // Update profile badges
     const idx = profiles.findIndex(p => p.username === username);
     if (idx !== -1) {
       if (badges !== undefined) profiles[idx].badges = badges;
-      // Sync premium badge
       const hasPremiumBadge = (profiles[idx].badges || []).includes("premium");
       if (isPremium && !hasPremiumBadge) profiles[idx].badges.push("premium");
       if (!isPremium && hasPremiumBadge) profiles[idx].badges = profiles[idx].badges.filter(b => b !== "premium");
@@ -514,7 +502,6 @@ app.post("/api/admin/update-user", adminMiddleware, async (req, res) => {
       writeProfiles(profiles);
     }
 
-    // Log premium changes
     if (isPremium !== undefined) {
       const log = readPremiumLog();
       log.push({
@@ -538,10 +525,8 @@ app.get("/api/admin/premium-log", adminMiddleware, (req, res) => {
 });
 
 // ── SPA / profile routing ─────────────────────────────────────
-// Serve profile.html for /:username routes (not /api, not /uploads, not static files)
 app.get("/:username", (req, res, next) => {
   const { username } = req.params;
-  // Skip API routes, static assets, and reserved paths
   if (
     username.startsWith("api") ||
     username.startsWith("uploads") ||

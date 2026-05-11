@@ -2,34 +2,53 @@
   {
     "userId": "11111111-1111-4111-a111-111111111111",
     "username": "seria",
+    "email": "seria@reminiscent.pw",
     "displayName": "seria",
-    "bio": "Founder of Reminiscent",
+    "bio": "hi I'm seria",
     "avatar": "https://i.pinimg.com/736x/b5/9e/7a/b59e7acf7cf468738fd59d3f84bb95ae.jpg",
+    "background": "/uploads/1778481134704-7066676c66771326.gif",
     "backgroundColor": "#000000",
     "backgroundType": "solid",
     "accentColor": "#a855f7",
     "textColor": "#ffffff",
-    "profileViews": 1337,
-    "glowSettings": {
-      "username": true,
-      "socials": true,
-      "badges": true
-    },
+    "location": "",
+    "songTitle": "",
+    "songUrl": "",
+    "cursor": "",
+    "socialLinks": [
+      {
+        "platform": "instagram",
+        "url": "https://Instagram.com/loveincali/"
+      }
+    ],
+    "customLinks": [],
+    "badges": [
+      "member",
+      "owner",
+      "admin",
+      "verified",
+      "developer"
+    ],
+    "profileViews": 1343,
+    "createdAt": "2026-05-11T06:29:23.418Z",
+    "updatedAt": "2026-05-11T06:35:52.945Z",
     "settings": {
       "showBadges": true,
       "showViews": true,
       "showLocation": true,
       "autoplayMusic": true
     },
+    "glowSettings": {
+      "username": true,
+      "socials": true,
+      "badges": true
+    },
     "effects": {
       "particles": false,
       "glow": true,
       "animation": "fadeIn"
     },
-    "badges": [
-      "owner",
-      "verified"
-    ]
+    "usernameEffect": "glitch"
   },
   {
     "userId": "22222222-2222-4222-a222-222222222222",
@@ -101,10 +120,11 @@
     "backgroundType": "solid",
     "accentColor": "#a855f7",
     "textColor": "#ffffff",
-    "profileViews": 0,
+    "socialLinks": [],
     "badges": [
       "member"
     ],
+    "profileViews": 0,
     "createdAt": "2026-05-09T06:40:25.501Z",
     "settings": {
       "showBadges": true,

@@ -109,21 +109,29 @@ app.use(express.static(PUBLIC_DIR, {
 app.post("/api/auth/register", async (req, res) => {
   try {
     const { username, email, password } = req.body || {};
+
+    // Structured validation — return code + field so client can highlight
     if (!username || !email || !password)
-      return res.status(400).json({ error: "All fields are required" });
+      return res.status(400).json({ code: "MISSING_FIELDS", error: "All fields are required", fields: [...(!username?["username"]:[],...(!email?["email"]:[],...(!password?["password"]:[]))] });
     if (!/^[a-zA-Z0-9_]{3,20}$/.test(username))
-      return res.status(400).json({ error: "Username must be 3–20 chars (letters, numbers, _)" });
+      return res.status(400).json({ code: "INVALID_USERNAME", error: "Username must be 3–20 chars (letters, numbers, _ only)", field: "username" });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-      return res.status(400).json({ error: "Invalid email address" });
+      return res.status(400).json({ code: "INVALID_EMAIL", error: "Enter a valid email address", field: "email" });
     if (password.length < 6)
-      return res.status(400).json({ error: "Password must be at least 6 characters" });
+      return res.status(400).json({ code: "WEAK_PASSWORD", error: "Password must be at least 6 characters", field: "password" });
 
     const db  = await getDB();
     const lc  = username.toLowerCase();
     const lem = email.toLowerCase();
     const existing = await db.collection("users").findOne({ $or: [{ username: lc }, { email: lem }] });
-    if (existing)
-      return res.status(409).json({ error: existing.username === lc ? "Username already taken" : "Email already registered" });
+    if (existing) {
+      const isUser = existing.username === lc;
+      return res.status(409).json({
+        code:  isUser ? "USERNAME_TAKEN" : "EMAIL_EXISTS",
+        error: isUser ? "Username already taken" : "Email already registered",
+        field: isUser ? "username" : "email"
+      });
+    }
 
     await db.collection("users").insertOne({ username: lc, email: lem, password: hashPassword(password), createdAt: new Date().toISOString() });
     await db.collection("profiles").updateOne(
@@ -134,7 +142,7 @@ app.post("/api/auth/register", async (req, res) => {
     res.json({ token: signToken(lc), user: { username: lc, email: lem } });
   } catch (err) {
     console.error("[register]", err.message);
-    res.status(500).json({ error: "Registration failed — please try again" });
+    res.status(500).json({ code: "SERVER_ERROR", error: "Registration failed — please try again" });
   }
 });
 

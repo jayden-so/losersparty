@@ -2,7 +2,8 @@
   "seria": {
     "username": "seria",
     "email": "seria@reminiscent.pw",
-    "password": "weloveseria!"
+    "password": "$2a$10$LtzX5GR8ab2o6VGRF4xSHuEL3k9KAJn0FiC7G8cUk5Z9E.syxXs6y",
+    "isAdmin": true
   },
   "testuser": {
     "username": "testuser",

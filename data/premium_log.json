@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "username": "testuser99",
+    "action": "granted",
+    "by": "seria",
+    "timestamp": "2026-05-11T19:14:56.124Z"
+  },
+  {
+    "username": "apitest1",
+    "action": "granted",
+    "by": "seria",
+    "timestamp": "2026-05-11T19:15:36.907Z"
+  }
+]

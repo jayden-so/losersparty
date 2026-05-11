@@ -29,7 +29,7 @@
       "verified",
       "developer"
     ],
-    "profileViews": 1343,
+    "profileViews": 1346,
     "createdAt": "2026-05-11T06:29:23.418Z",
     "updatedAt": "2026-05-11T06:35:52.945Z",
     "settings": {
@@ -48,7 +48,14 @@
       "glow": true,
       "animation": "fadeIn"
     },
-    "usernameEffect": "glitch"
+    "usernameEffect": "glitch",
+    "views": 1344,
+    "viewHistory": [
+      {
+        "date": "2026-05-11",
+        "count": 1
+      }
+    ]
   },
   {
     "userId": "22222222-2222-4222-a222-222222222222",
@@ -114,7 +121,7 @@
     "userId": "b27f574a-05ee-4191-a5f7-c175ad371f8a",
     "username": "testuser",
     "displayName": "testuser",
-    "bio": "Welcome to my page ✨",
+    "bio": "Welcome to my page \u2728",
     "avatar": "",
     "backgroundColor": "#050508",
     "backgroundType": "solid",

@@ -10,14 +10,10 @@
 <body class="landing-body">
 <div class="bg-grid"></div>
 <div class="bg-orb bg-orb-1"></div>
-
 <nav class="land-nav">
   <a href="/" class="land-brand"><span class="land-brand-icon">✦</span>reminiscent</a>
-  <div class="land-nav-links">
-    <a href="/login.html">Log in</a>
-  </div>
+  <div class="land-nav-links"><a href="/login.html">Log in</a></div>
 </nav>
-
 <div class="auth-page-new">
   <div class="auth-card">
     <div class="auth-card-header">
@@ -31,8 +27,8 @@
         <div class="auth-input-wrap">
           <span class="auth-input-prefix">reminiscent.pw/</span>
           <input id="username" type="text" placeholder="yourname" maxlength="20"
-            pattern="[a-zA-Z0-9_]+" autocomplete="username"
-            oninput="document.getElementById('preview').textContent=this.value||'yourname'" required>
+            autocomplete="username" autocorrect="off" autocapitalize="none"
+            oninput="document.getElementById('preview').textContent=this.value||'yourname'">
         </div>
         <div class="auth-field-hint">reminiscent.pw/<span id="preview">yourname</span></div>
       </div>
@@ -40,68 +36,82 @@
         <label>Email</label>
         <div class="auth-input-wrap">
           <i class="fas fa-envelope"></i>
-          <input id="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+          <input id="email" type="email" placeholder="you@example.com" autocomplete="email">
         </div>
       </div>
       <div class="auth-field">
         <label>Password</label>
         <div class="auth-input-wrap">
           <i class="fas fa-lock"></i>
-          <input id="password" type="password" placeholder="At least 6 characters" autocomplete="new-password" required minlength="6">
+          <input id="password" type="password" placeholder="At least 6 characters" autocomplete="new-password">
         </div>
       </div>
       <div class="auth-field">
         <label>Confirm Password</label>
         <div class="auth-input-wrap">
           <i class="fas fa-lock"></i>
-          <input id="confirm" type="password" placeholder="Repeat your password" autocomplete="new-password" required>
+          <input id="confirm" type="password" placeholder="Repeat your password" autocomplete="new-password">
         </div>
       </div>
       <button class="auth-submit-btn" id="signupBtn" onclick="doSignup()">
-        <span>Create Account</span>
-        <i class="fas fa-rocket"></i>
+        <span>Create Account</span><i class="fas fa-rocket"></i>
       </button>
       <div class="auth-alt">Already have an account? <a href="/login.html">Sign in</a></div>
     </div>
   </div>
 </div>
-
 <div class="toast-container" id="toastContainer"></div>
 <script src="/js/auth.js"></script>
 <script>
-if (localStorage.getItem("token")) window.location.href = "/dashboard.html";
+// Redirect if already logged in
+if (getToken()) window.location.href = "/dashboard.html";
+
+// Pre-fill username from ?claim=
 const claim = new URLSearchParams(location.search).get("claim");
 if (claim) {
   document.getElementById("username").value = claim;
   document.getElementById("preview").textContent = claim;
 }
+
 async function doSignup() {
-  const btn = document.getElementById("signupBtn");
+  const btn      = document.getElementById("signupBtn");
   const username = document.getElementById("username").value.trim();
-  const email = document.getElementById("email").value.trim();
+  const email    = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
-  const confirm = document.getElementById("confirm").value;
-  if (!username || !email || !password || !confirm) { toast("Fill in all fields", "error"); return; }
+  const confirm  = document.getElementById("confirm").value;
+
+  if (!username || !email || !password || !confirm) { toast("Please fill in all fields", "error"); return; }
   if (password !== confirm) { toast("Passwords do not match", "error"); return; }
+  if (password.length < 6)  { toast("Password must be at least 6 characters", "error"); return; }
+
   btn.disabled = true;
   btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
-  const res = await fetch("/api/auth/register", {
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body: JSON.stringify({username, email, password})
-  });
-  const data = await res.json();
-  if (res.ok) {
-    localStorage.setItem("token", data.token);
-    localStorage.setItem("user", JSON.stringify(data.user));
-    toast("Account created! Welcome 🎉", "success");
-    setTimeout(() => window.location.href = "/dashboard.html", 700);
-  } else {
-    toast(data.error || "Registration failed", "error");
+
+  try {
+    const res  = await fetch("/api/auth/register", {
+      method:  "POST",
+      headers: { "Content-Type": "application/json" },
+      body:    JSON.stringify({ username, email, password })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user",  JSON.stringify(data.user));
+      toast("Account created! Welcome 🎉", "success");
+      setTimeout(() => { window.location.href = "/dashboard.html"; }, 700);
+    } else {
+      toast(data.error || "Registration failed", "error");
+      btn.disabled = false;
+      btn.innerHTML = '<span>Create Account</span><i class="fas fa-rocket"></i>';
+    }
+  } catch (err) {
+    console.error("[signup]", err);
+    toast("Network error — please try again", "error");
     btn.disabled = false;
     btn.innerHTML = '<span>Create Account</span><i class="fas fa-rocket"></i>';
   }
 }
+
 document.addEventListener("keydown", e => { if (e.key === "Enter") doSignup(); });
 </script>
 </body>

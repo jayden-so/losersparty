@@ -70,9 +70,8 @@ async function uploadFile(file) {
 
   try {
     const base64 = await readAsDataURL(file);
-    const res = await fetch("/api/upload", {
+    const res = await apiRequest("/api/upload", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${getToken()}` },
       body: JSON.stringify({ file: base64, name: file.name })
     });
     const data = await res.json();

@@ -10,14 +10,10 @@
 <body class="landing-body">
 <div class="bg-grid"></div>
 <div class="bg-orb bg-orb-1"></div>
-
 <nav class="land-nav">
   <a href="/" class="land-brand"><span class="land-brand-icon">✦</span>reminiscent</a>
-  <div class="land-nav-links">
-    <a href="/signup.html" class="land-nav-cta">Sign Up</a>
-  </div>
+  <div class="land-nav-links"><a href="/signup.html" class="land-nav-cta">Sign Up</a></div>
 </nav>
-
 <div class="auth-page-new">
   <div class="auth-card">
     <div class="auth-card-header">
@@ -30,48 +26,64 @@
         <label>Username or Email</label>
         <div class="auth-input-wrap">
           <i class="fas fa-user"></i>
-          <input id="login" type="text" placeholder="yourname or email@example.com" autocomplete="username" required>
+          <input id="login" type="text" placeholder="yourname or email@example.com"
+            autocomplete="username" autocorrect="off" autocapitalize="none">
         </div>
       </div>
       <div class="auth-field">
         <label>Password</label>
         <div class="auth-input-wrap">
           <i class="fas fa-lock"></i>
-          <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+          <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password">
         </div>
       </div>
       <button class="auth-submit-btn" id="loginBtn" onclick="doLogin()">
-        <span>Sign In</span>
-        <i class="fas fa-arrow-right"></i>
+        <span>Sign In</span><i class="fas fa-arrow-right"></i>
       </button>
       <div class="auth-alt">Don't have an account? <a href="/signup.html">Create one</a></div>
     </div>
   </div>
 </div>
-
 <div class="toast-container" id="toastContainer"></div>
 <script src="/js/auth.js"></script>
 <script>
-if (localStorage.getItem("token")) window.location.href = "/dashboard.html";
+if (getToken()) window.location.href = "/dashboard.html";
+
 async function doLogin() {
-  const btn = document.getElementById("loginBtn");
+  const btn      = document.getElementById("loginBtn");
+  const loginVal = document.getElementById("login").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!loginVal || !password) { toast("Please fill in all fields", "error"); return; }
+
   btn.disabled = true;
   btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
-  const login = document.getElementById("login").value.trim();
-  const password = document.getElementById("password").value;
-  if (!login || !password) { toast("Fill in all fields", "error"); btn.disabled=false; btn.innerHTML='<span>Sign In</span><i class="fas fa-arrow-right"></i>'; return; }
-  const res = await fetch("/api/auth/login", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({login,password}) });
-  const data = await res.json();
-  if (res.ok) {
-    localStorage.setItem("token", data.token);
-    localStorage.setItem("user", JSON.stringify(data.user));
-    toast("Welcome back!", "success");
-    setTimeout(() => window.location.href = "/dashboard.html", 600);
-  } else {
-    toast(data.error || "Login failed", "error");
-    btn.disabled=false; btn.innerHTML='<span>Sign In</span><i class="fas fa-arrow-right"></i>';
+
+  try {
+    const res  = await fetch("/api/auth/login", {
+      method:  "POST",
+      headers: { "Content-Type": "application/json" },
+      body:    JSON.stringify({ login: loginVal, password })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user",  JSON.stringify(data.user));
+      toast("Welcome back!", "success");
+      setTimeout(() => { window.location.href = "/dashboard.html"; }, 600);
+    } else {
+      toast(data.error || "Login failed", "error");
+      btn.disabled = false;
+      btn.innerHTML = '<span>Sign In</span><i class="fas fa-arrow-right"></i>';
+    }
+  } catch (err) {
+    console.error("[login]", err);
+    toast("Network error — please try again", "error");
+    btn.disabled = false;
+    btn.innerHTML = '<span>Sign In</span><i class="fas fa-arrow-right"></i>';
   }
 }
+
 document.addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
 </script>
 </body>

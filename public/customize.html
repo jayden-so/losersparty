@@ -73,7 +73,7 @@
 <div class="toast-container" id="toastContainer"></div>
 <script src="/js/auth.js"></script>
 <script>
-  requireAuth();
+  if (!requireAuth()) throw new Error("not authed");
   document.getElementById("app").innerHTML = buildSidebar("customize");
 </script>
 <script src="/js/customize.js"></script>

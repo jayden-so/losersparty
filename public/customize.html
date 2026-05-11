@@ -1,229 +1,82 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="/css/style.css">
-  <link rel="stylesheet" href="/css/customize.css">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Customize — reminiscent</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-<div id="app"></div>
-
 <div class="app-layout">
-  <main class="main-content" role="main">
-
-    <div class="page-header">
-      <h1>Customize Profile</h1>
-      <p>Make your profile uniquely yours</p>
+  <div id="app"></div>
+  <main class="main-content">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+      <div class="page-title" style="margin-bottom:0">Customize</div>
+      <button class="btn btn-primary" onclick="saveAllCustomization()"><i class="fas fa-save"></i> Save Changes</button>
     </div>
 
-    <div class="customize-layout">
-      <!-- Left: settings -->
-      <div>
-
-        <!-- Avatar -->
-        <div class="card" style="margin-bottom:1.25rem">
-          <div class="card-title"><i class="fas fa-user-circle" aria-hidden="true"></i> Avatar</div>
-          <label class="avatar-upload-area" for="avatarInput" aria-label="Upload avatar image">
-            <div class="avatar-placeholder" id="avatarPlaceholder" aria-hidden="true">👤</div>
-            <img id="avatarPreview" class="avatar-preview-img" src="" alt="Avatar preview">
-            <div>
-              <div style="font-weight:600;font-size:.875rem;color:var(--text-2)">Upload avatar</div>
-              <div style="font-size:.75rem;color:var(--text-3)">PNG, JPG, GIF up to 8MB</div>
-            </div>
-            <input type="file" id="avatarInput" accept="image/*" style="display:none"
-              onchange="handleAvatarUpload(this)" aria-label="Choose avatar file">
-          </label>
-        </div>
-
-        <!-- Profile info -->
-        <div class="card" style="margin-bottom:1.25rem">
-          <div class="card-title"><i class="fas fa-id-card" aria-hidden="true"></i> Profile Info</div>
-          <div class="form-group">
-            <label class="form-label" for="displayName">Display Name</label>
-            <input type="text" id="displayName" class="form-input" placeholder="Your name" maxlength="32"
-              oninput="updatePreview()" aria-label="Display name">
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="bio">Bio</label>
-            <textarea id="bio" class="form-textarea" placeholder="Tell people about yourself…" maxlength="200" rows="3"
-              oninput="updatePreview()" aria-label="Bio"></textarea>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="location">Location</label>
-            <input type="text" id="location" class="form-input" placeholder="City, Country" maxlength="50" aria-label="Location">
-          </div>
-        </div>
-
-        <!-- Colors -->
-        <div class="card" style="margin-bottom:1.25rem">
-          <div class="card-title"><i class="fas fa-palette" aria-hidden="true"></i> Colors</div>
-
-          <div class="form-group">
-            <label class="form-label">Accent Color</label>
-            <div class="color-input-row">
-              <input type="color" id="accentColor" class="color-swatch" value="#a855f7"
-                oninput="document.getElementById('accentHex').value=this.value;updatePreview()"
-                aria-label="Accent color picker">
-              <input type="text" id="accentHex" class="color-hex-input" value="#a855f7" maxlength="7"
-                oninput="syncColor('accentColor','accentHex');updatePreview()" aria-label="Accent color hex value">
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label">Text Color</label>
-            <div class="color-input-row">
-              <input type="color" id="textColor" class="color-swatch" value="#ffffff"
-                oninput="document.getElementById('textHex').value=this.value;updatePreview()"
-                aria-label="Text color picker">
-              <input type="text" id="textHex" class="color-hex-input" value="#ffffff" maxlength="7"
-                oninput="syncColor('textColor','textHex');updatePreview()" aria-label="Text color hex value">
-            </div>
-          </div>
-        </div>
-
-        <!-- Background -->
-        <div class="card" style="margin-bottom:1.25rem">
-          <div class="card-title"><i class="fas fa-image" aria-hidden="true"></i> Background</div>
-          <div class="form-group">
-            <label class="form-label" for="backgroundType">Background Type</label>
-            <select id="backgroundType" class="form-select" onchange="handleBgTypeChange();updatePreview()" aria-label="Background type">
-              <option value="solid">Solid Color</option>
-              <option value="gradient">Gradient</option>
-              <option value="image">Image URL</option>
-            </select>
-          </div>
-          <div id="solidSection">
-            <div class="form-group">
-              <label class="form-label">Background Color</label>
-              <div class="color-input-row">
-                <input type="color" id="backgroundColor" class="color-swatch" value="#050508"
-                  oninput="document.getElementById('bgHex').value=this.value;updatePreview()"
-                  aria-label="Background color picker">
-                <input type="text" id="bgHex" class="color-hex-input" value="#050508" maxlength="7"
-                  oninput="syncColor('backgroundColor','bgHex');updatePreview()" aria-label="Background color hex">
-              </div>
-            </div>
-          </div>
-          <div id="gradientSection" style="display:none">
-            <div class="form-group">
-              <label class="form-label" for="gradientValue">CSS Gradient</label>
-              <input type="text" id="gradientValue" class="form-input"
-                placeholder="linear-gradient(135deg, #050508, #1a0a2e)"
-                oninput="updatePreview()" aria-label="CSS gradient value">
-              <div class="form-hint">Enter any valid CSS gradient</div>
-            </div>
-          </div>
-          <div id="imageSection" style="display:none">
-            <div class="form-group">
-              <label class="form-label" for="backgroundImage">Image URL</label>
-              <input type="url" id="backgroundImage" class="form-input"
-                placeholder="https://example.com/image.jpg"
-                oninput="updatePreview()" aria-label="Background image URL">
-            </div>
-          </div>
-        </div>
-
-        <!-- Effects -->
-        <div class="card" style="margin-bottom:1.25rem">
-          <div class="card-title"><i class="fas fa-magic" aria-hidden="true"></i> Effects</div>
-
-          <div class="form-group">
-            <label class="form-label" for="usernameEffect">Username Effect</label>
-            <select id="usernameEffect" class="form-select" onchange="updatePreview()" aria-label="Username effect">
-              <option value="none">None</option>
-              <option value="gradient">Gradient</option>
-              <option value="glow">Glow</option>
-              <option value="rainbow">Rainbow</option>
-              <option value="glitch">Glitch</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="profileLayout">Profile Layout</label>
-            <select id="profileLayout" class="form-select" aria-label="Profile layout">
-              <option value="default">Default (Centered)</option>
-              <option value="compact">Compact</option>
-              <option value="wide">Wide</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="effectAnimation">Page Animation</label>
-            <select id="effectAnimation" class="form-select" aria-label="Page animation">
-              <option value="fadeIn">Fade In</option>
-              <option value="slideIn">Slide In</option>
-            </select>
-          </div>
-
-          <div class="toggle-row">
-            <span class="toggle-label">Glow Username</span>
-            <label class="toggle-switch" aria-label="Toggle glow username">
-              <input type="checkbox" id="glowUsername" checked>
-              <span class="toggle-slider"></span>
-            </label>
-          </div>
-          <div class="toggle-row">
-            <span class="toggle-label">Glow Social Icons</span>
-            <label class="toggle-switch" aria-label="Toggle glow social icons">
-              <input type="checkbox" id="glowSocials" checked>
-              <span class="toggle-slider"></span>
-            </label>
-          </div>
-          <div class="toggle-row">
-            <span class="toggle-label">Glow Badges</span>
-            <label class="toggle-switch" aria-label="Toggle glow badges">
-              <input type="checkbox" id="glowBadges" checked>
-              <span class="toggle-slider"></span>
-            </label>
-          </div>
-          <div class="toggle-row">
-            <span class="toggle-label">Particle Effect <span class="badge badge-premium">Premium</span></span>
-            <label class="toggle-switch" aria-label="Toggle particle effect">
-              <input type="checkbox" id="effectParticles">
-              <span class="toggle-slider"></span>
-            </label>
-          </div>
-          <div class="toggle-row">
-            <span class="toggle-label">Card Glow Effect</span>
-            <label class="toggle-switch" aria-label="Toggle card glow">
-              <input type="checkbox" id="effectGlow" checked>
-              <span class="toggle-slider"></span>
-            </label>
-          </div>
-        </div>
-
-        <button class="btn btn-primary w-full" onclick="saveCustomization()" aria-label="Save all customization">
-          <i class="fas fa-save" aria-hidden="true"></i> Save All Changes
-        </button>
-
+    <div class="section-title">Assets Uploader</div>
+    <div class="card" style="margin-bottom:18px"><div class="card-body">
+      <div class="grid-4">
+        <div><div class="upload-box-label">Background</div><div class="upload-box" id="bgBox" onclick="document.getElementById('bgFileInput').click()"><i class="fas fa-image"></i><span>Click to upload a file</span><div id="bgPreview"></div><input type="file" id="bgFileInput" accept="image/*,video/*,image/gif" hidden></div></div>
+        <div><div class="upload-box-label">Audio</div><div class="upload-box" id="audioBox" onclick="document.getElementById('audioFileInput').click()"><i class="fas fa-music"></i><span>Click to open audio manager</span><div id="audioPreview"></div><input type="file" id="audioFileInput" accept="audio/*" hidden></div></div>
+        <div><div class="upload-box-label">Profile Avatar</div><div class="upload-box" id="avatarBox" onclick="document.getElementById('avatarFileInput').click()"><i class="fas fa-image"></i><span>Click to upload a file</span><div id="avatarPreview"></div><input type="file" id="avatarFileInput" accept="image/*,image/gif" hidden></div></div>
+        <div><div class="upload-box-label">Custom Cursor</div><div class="upload-box" id="cursorBox" onclick="document.getElementById('cursorFileInput').click()"><i class="fas fa-mouse-pointer"></i><span>Click to upload a file</span><div id="cursorPreview"></div><input type="file" id="cursorFileInput" accept="image/*,image/gif" hidden></div></div>
       </div>
+    </div></div>
 
-      <!-- Right: preview -->
-      <div class="preview-sticky">
-        <div class="card" style="margin-bottom:.75rem">
-          <div class="card-title"><i class="fas fa-eye" aria-hidden="true"></i> Live Preview</div>
+    <div class="section-title">General Customization</div>
+    <div class="card" style="margin-bottom:18px"><div class="card-body">
+      <div class="grid-2" style="gap:20px">
+        <div>
+          <div class="customize-field"><label class="customize-label">Description</label><input id="profileDescription" class="field-input" placeholder="Your bio..."></div>
+          <div class="customize-field"><label class="customize-label">Discord Presence</label><select class="field-input"><option>Enabled</option><option>Disabled</option></select></div>
+          <div class="customize-field"><label class="customize-label">Background Effects</label><select id="bgEffect" class="field-input"><option value="none">None</option><option value="particles">Particles</option><option value="snow">Snow</option><option value="rain">Rain</option></select></div>
+          <div class="customize-field"><label class="customize-label">Username Effects</label><select id="usernameEffect" class="field-input"><option value="none">Username Effects</option><option value="glow">Glow</option><option value="rainbow">Rainbow</option><option value="wave">Wave</option><option value="glitch">Glitch</option><option value="neon">Neon</option></select></div>
+          <div class="customize-field"><label class="customize-label">Profile Layout <span style="color:var(--accent);font-size:.65rem;margin-left:4px">PREMIUM</span></label><select id="profileLayout" class="field-input"><option value="default">Default (Vertical)</option><option value="modern">Modern (Horizontal)</option><option value="simplistic">Simplistic (Centered)</option></select></div>
         </div>
-        <div id="profilePreview" class="profile-preview" role="img" aria-label="Profile preview"></div>
+        <div>
+          <div class="customize-field"><label class="customize-label">Profile Opacity</label><input type="range" min="0" max="100" id="opacity" class="field-slider" value="100"><div class="slider-labels"><span>20%</span><span>50%</span><span>80%</span></div></div>
+          <div class="customize-field"><label class="customize-label">Profile Blur</label><input type="range" min="0" max="80" id="blur" class="field-slider" value="0"><div class="slider-labels"><span>20px</span><span>50px</span><span>80px</span></div></div>
+          <div class="customize-field"><label class="customize-label">Location</label><input id="profileLocation" class="field-input" placeholder="Your location..."></div>
+          <div class="customize-field"><label class="customize-label">Glow Settings</label>
+            <div class="glow-toggle-group">
+              <button class="glow-btn" id="glowUsername" onclick="toggleGlow('username')"><i class="fas fa-star"></i> Username</button>
+              <button class="glow-btn" id="glowSocials" onclick="toggleGlow('socials')"><i class="fas fa-star"></i> Socials</button>
+              <button class="glow-btn" id="glowBadges" onclick="toggleGlow('badges')"><i class="fas fa-star"></i> Badges</button>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
+    </div></div>
 
+    <div class="section-title">Color Customization</div>
+    <div class="card" style="margin-bottom:18px"><div class="card-body">
+      <div class="grid-2" style="gap:20px">
+        <div>
+          <div class="customize-field"><label class="customize-label">Accent Color</label><div class="color-row"><input type="color" id="accentColor" value="#f59e0b"></div></div>
+          <div class="customize-field"><label class="customize-label">Background Color</label><div class="color-row"><input type="color" id="backgroundColor" value="#0a0a0f"></div></div>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="section-title">Other Customization</div>
+    <div class="card"><div class="card-body">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px">
+        <div><div style="font-size:.77rem;color:var(--text-2);margin-bottom:6px">Monochrome Icons</div><label class="toggle-wrap"><input type="checkbox" id="monoIcons"><div class="toggle-track"></div><div class="toggle-thumb"></div></label></div>
+        <div><div style="font-size:.77rem;color:var(--text-2);margin-bottom:6px">Animated Title</div><label class="toggle-wrap"><input type="checkbox" id="animTitle" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label></div>
+        <div><div style="font-size:.77rem;color:var(--text-2);margin-bottom:6px">Volume Control</div><label class="toggle-wrap"><input type="checkbox" id="volCtrl" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label></div>
+      </div>
+      <div class="customize-field" style="margin-top:16px"><label class="customize-label">Song Title (Music Bar)</label><input id="songTitle" class="field-input" placeholder="Song name..."></div>
+    </div></div>
   </main>
 </div>
-
+<div class="toast-container" id="toastContainer"></div>
 <script src="/js/auth.js"></script>
-<script src="/js/customize.js"></script>
 <script>
-  function syncColor(colorId, hexId) {
-    var hex = document.getElementById(hexId).value;
-    if (/^#[0-9a-fA-F]{6}$/.test(hex)) {
-      document.getElementById(colorId).value = hex;
-    }
-  }
+  if (!requireAuth()) throw new Error("not authed");
+  document.getElementById("app").innerHTML = buildSidebar("customize");
 </script>
+<script src="/js/customize.js"></script>
 </body>
 </html>

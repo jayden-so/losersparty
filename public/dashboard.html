@@ -1,143 +1,83 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Account Settings — reminiscent</title>
   <link rel="stylesheet" href="/css/style.css">
-  <link rel="stylesheet" href="/css/dashboard.css">
-  <title>Dashboard — reminiscent</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-<div id="app"></div>
-
 <div class="app-layout">
-  <main class="main-content" role="main">
+  <div id="app"></div>
+  <main class="main-content">
+    <div class="page-title">Account Settings</div>
 
-    <div class="page-header">
-      <h1>Dashboard</h1>
-      <p>Manage your profile and track your stats</p>
+    <div class="section-title">General Information</div>
+    <div class="account-input-card" style="margin-bottom:16px">
+      <div class="account-field"><div class="account-field-label">Username</div><div class="account-field-value"><i class="fas fa-pencil-alt"></i><input id="fieldUsername" readonly></div></div>
+      <div class="account-field"><div class="account-field-label">Display Name</div><div class="account-field-value"><i class="fas fa-comment-alt"></i><input id="fieldDisplayName" placeholder="Your display name" onblur="saveDisplayName()"></div></div>
+      <div class="account-field"><div class="account-field-label">Alias</div><div class="account-field-value"><button class="alias-btn" onclick="toast('Alias manager coming soon','info')"><i class="fas fa-user"></i> Open Alias Manager</button></div></div>
+      <div class="account-field"><div class="account-field-label">Email</div><div class="account-field-value"><i class="fas fa-envelope"></i><input id="fieldEmail" readonly type="password"></div></div>
     </div>
 
-    <!-- Profile link -->
-    <div class="profile-link-box" role="region" aria-label="Your profile link">
-      <i class="fas fa-link" style="color:var(--accent)" aria-hidden="true"></i>
-      <span class="profile-link-url" id="profileUrl">Loading…</span>
-      <button class="btn btn-secondary btn-sm" onclick="copyProfileLink()" aria-label="Copy profile link">
-        <i class="fas fa-copy" aria-hidden="true"></i> Copy
-      </button>
-      <a id="viewProfileBtn" href="#" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" aria-label="View your profile">
-        <i class="fas fa-external-link-alt" aria-hidden="true"></i>
-      </a>
+    <div class="section-title">Language Settings</div>
+    <div class="card" style="margin-bottom:16px"><div class="card-body">
+      <p style="font-size:.77rem;color:var(--text-3);margin-bottom:10px">Choose the language you want to use on reminiscent.</p>
+      <select class="field-input"><option>🇺🇸 English (US)</option><option>🇪🇸 Spanish</option><option>🇫🇷 French</option></select>
+    </div></div>
+
+    <div class="section-title">Discord Settings</div>
+    <div class="card" style="margin-bottom:16px">
+      <div style="padding:12px 14px 10px;font-size:.77rem;color:var(--text-3)">Claim your reminiscent badges and perks as roles on the official Discord server</div>
+      <div style="padding:0 14px 14px"><button class="btn btn-secondary btn-full" onclick="toast('Join our Discord to claim perks!','info')">Claim Now</button></div>
     </div>
 
-    <!-- Stats -->
-    <div class="stats-grid" role="region" aria-label="Profile statistics">
-      <div class="stat-card">
-        <div class="stat-icon"><i class="fas fa-eye" aria-hidden="true"></i></div>
-        <div class="stat-value" id="statViews">—</div>
-        <div class="stat-label">Total Views</div>
+    <div class="section-title">Security Settings</div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="setting-row">
+        <div><div class="setting-row-title">Multi-factor authentication</div><div class="setting-row-desc">Adds a layer of security to your account</div></div>
+        <label class="toggle-wrap"><input type="checkbox"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
       </div>
-      <div class="stat-card">
-        <div class="stat-icon"><i class="fas fa-users" aria-hidden="true"></i></div>
-        <div class="stat-value" id="statVisitors">—</div>
-        <div class="stat-label">Est. Visitors</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon"><i class="fas fa-link" aria-hidden="true"></i></div>
-        <div class="stat-value" id="statLinks">—</div>
-        <div class="stat-label">Active Links</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon"><i class="fas fa-calendar" aria-hidden="true"></i></div>
-        <div class="stat-value" id="statJoined">—</div>
-        <div class="stat-label">Member Since</div>
+      <div class="setting-row">
+        <div><div class="setting-row-title">Login with Discord</div><div class="setting-row-desc">Sign in to your account with Discord</div></div>
+        <label class="toggle-wrap"><input type="checkbox" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
       </div>
     </div>
 
-    <!-- Views chart -->
-    <div class="card" style="margin-bottom:1.5rem">
-      <div class="card-title"><i class="fas fa-chart-bar" aria-hidden="true"></i> 14-Day Views</div>
-      <div class="chart-container" id="chart" role="img" aria-label="14-day views chart"></div>
-    </div>
-
-    <!-- Quick actions -->
-    <div class="card" style="margin-bottom:1.5rem">
-      <div class="card-title"><i class="fas fa-bolt" aria-hidden="true"></i> Quick Actions</div>
-      <div class="quick-actions">
-        <a href="/customize.html" class="quick-action-btn">
-          <i class="fas fa-paint-brush" aria-hidden="true"></i> Customize Profile
-        </a>
-        <a href="/links.html" class="quick-action-btn">
-          <i class="fas fa-link" aria-hidden="true"></i> Manage Links
-        </a>
-        <a href="/badges.html" class="quick-action-btn">
-          <i class="fas fa-medal" aria-hidden="true"></i> View Badges
-        </a>
-        <a href="/premium.html" class="quick-action-btn">
-          <i class="fas fa-gem" aria-hidden="true"></i> Go Premium
-        </a>
-        <a href="#" id="adminLink" class="quick-action-btn" style="display:none">
-          <i class="fas fa-shield-alt" aria-hidden="true"></i> Admin Panel
-        </a>
+    <div class="section-title">Email Marketing</div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="setting-row">
+        <div><div class="setting-row-title">Email updates</div><div class="setting-row-desc">Receive occasional emails about launches, features, and product updates.</div></div>
+        <label class="toggle-wrap"><input type="checkbox"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
       </div>
     </div>
 
-    <!-- Edit profile -->
-    <div class="card">
-      <div class="card-title"><i class="fas fa-user-edit" aria-hidden="true"></i> Edit Profile</div>
-
-      <div class="form-group">
-        <label class="form-label" for="fieldUsername">Username</label>
-        <input type="text" id="fieldUsername" class="form-input" disabled aria-label="Username (cannot be changed)">
-        <div class="form-hint">Username cannot be changed after registration</div>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" for="fieldEmail">Email</label>
-        <input type="email" id="fieldEmail" class="form-input" disabled aria-label="Email address">
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" for="fieldDisplayName">Display Name</label>
-        <div class="form-row">
-          <input type="text" id="fieldDisplayName" class="form-input" placeholder="Your display name" maxlength="32" aria-label="Display name">
-          <button class="btn btn-primary" onclick="saveDisplayName()" aria-label="Save display name">
-            <i class="fas fa-save" aria-hidden="true"></i> Save
-          </button>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" for="fieldBio">Bio</label>
-        <textarea id="fieldBio" class="form-textarea" placeholder="Tell people about yourself…" maxlength="200" rows="3"
-          oninput="document.getElementById('bioCount').textContent = this.value.length + ' / 200 characters'"
-          aria-label="Profile bio"></textarea>
-        <div class="form-row" style="margin-top:.5rem">
-          <div class="form-hint" id="bioCount">0 / 200 characters</div>
-          <button class="btn btn-primary" onclick="saveBio()" aria-label="Save bio">
-            <i class="fas fa-save" aria-hidden="true"></i> Save
-          </button>
-        </div>
-      </div>
+    <div class="section-title">Account Actions</div>
+    <div class="card" style="margin-bottom:20px">
+      <div class="action-section">Recovery codes are one-time use. Used codes can't be reused.</div>
+      <div class="action-btn-row"><button class="btn" onclick="toast('Recovery codes regenerated!','success')">Regenerate Recovery Codes</button></div>
+      <div class="action-btn-row"><button class="btn" onclick="toast('Email change coming soon','info')">Change Email</button></div>
+      <div class="action-section">By changing your password, you will be logged out of every device.</div>
+      <div class="action-btn-row"><button class="btn" onclick="toast('Password change coming soon','info')">Change Password</button></div>
+      <div class="action-btn-row"><button class="btn" onclick="toast('Discord unlinked','info')">Unlink Discord</button></div>
+      <div class="action-btn-row"><button class="btn danger" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button></div>
     </div>
 
+    <div class="section-title">Analytics</div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-label">Total Views</div><div class="stat-value" id="statViews">—</div></div>
+      <div class="stat-card"><div class="stat-label">Unique Visitors</div><div class="stat-value" id="statVisitors">—</div></div>
+      <div class="stat-card"><div class="stat-label">Member Since</div><div class="stat-value" id="statJoined" style="font-size:.85rem">—</div></div>
+      <div class="stat-card"><div class="stat-label">Social Links</div><div class="stat-value" id="statLinks">—</div></div>
+    </div>
+    <div class="card" style="margin-top:10px"><div class="card-body">
+      <div style="font-size:.82rem;margin-bottom:10px;color:var(--text-2)">Profile Views — last 14 days</div>
+      <div id="chart" style="height:140px;display:flex;align-items:flex-end;gap:3px;padding:0 4px"></div>
+    </div></div>
   </main>
 </div>
-
+<div class="toast-container" id="toastContainer"></div>
 <script src="/js/auth.js"></script>
 <script src="/js/dashboard.js"></script>
-<script>
-  // Set view profile link
-  document.addEventListener("DOMContentLoaded", function() {
-    var user = getUser();
-    if (user) {
-      var btn = document.getElementById("viewProfileBtn");
-      if (btn) btn.href = "/" + user.username;
-    }
-  });
-</script>
 </body>
 </html>

@@ -1,100 +1,85 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="/css/style.css">
-  <link rel="stylesheet" href="/css/badges.css">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Badges — reminiscent</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .badge-list-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 50%;
+    }
+    .badge-list-icon {
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
 </head>
 <body>
-<div id="app"></div>
-
 <div class="app-layout">
-  <main class="main-content" role="main">
-
-    <div class="page-header">
-      <h1>Badges</h1>
-      <p>Your achievements and collectibles</p>
+  <div id="app"></div>
+  <main class="main-content">
+    <div class="badges-header">
+      <button class="badges-filter-btn" id="filterBtn" onclick="cycleFilter()">All Badges <i class="fas fa-chevron-down"></i></button>
     </div>
-
-    <!-- Owned badges -->
-    <div class="card" style="margin-bottom:1.5rem">
-      <div class="card-title"><i class="fas fa-star" aria-hidden="true"></i> Your Badges</div>
-      <div class="badges-grid" id="ownedBadges">
-        <div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Loading…</p></div>
-      </div>
-    </div>
-
-    <!-- All badges -->
-    <div class="card">
-      <div class="card-title"><i class="fas fa-medal" aria-hidden="true"></i> All Badges</div>
-      <div class="badges-grid" id="allBadges">
-        <div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Loading…</p></div>
-      </div>
-    </div>
-
+    <div class="card"><div class="badge-list" id="badgeList"><div style="padding:40px;text-align:center;color:var(--text-3)">Loading...</div></div></div>
   </main>
 </div>
-
+<div class="toast-container" id="toastContainer"></div>
 <script src="/js/auth.js"></script>
 <script>
-document.addEventListener("DOMContentLoaded", async function() {
-  if (!requireAuth()) return;
-  document.getElementById("app").innerHTML = buildSidebar("badges");
+requireAuth();
+document.getElementById("app").innerHTML = buildSidebar("account");
 
-  var [profileRes, badgesRes] = await Promise.all([
-    apiRequest("/api/profile/me"),
-    fetch("/api/badges")
-  ]);
+const COLORS = { owner:"#fbbf24",admin:"#ef4444",verified:"#3b82f6",premium:"#f59e0b",og:"#f59e0b",donor:"#f59e0b",gifter:"#10b981",imagehost:"#3b82f6",booster:"#5865F2",bughunter:"#22c55e" };
+const ACTIONS = { admin:{label:"Staff Only"}, verified:{label:"Unlock",msg:"Contact staff on Discord"}, premium:{label:"Purchase",msg:"Upgrade to Premium"}, og:{label:"Get OG",msg:"Purchase OG lifetime status"}, donor:{label:"Donate",msg:"Donate at least $10"}, gifter:{label:"Gift",msg:"Gift a product to another user"}, imagehost:{label:"Purchase",msg:"Purchase Image Host"}, booster:{label:"Boost",msg:"Boost the Discord server"}, bughunter:{label:"Report",msg:"Report a bug to the team"} };
 
-  if (!profileRes || !profileRes.ok || !badgesRes.ok) {
-    document.getElementById("ownedBadges").innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Failed to load badges</p></div>';
-    return;
-  }
+let allBadges = {}, myBadges = [], filter = "all";
+const filters = ["all","earned","locked"];
 
-  var profile = await profileRes.json();
-  var badges  = await badgesRes.json();
-  var owned   = profile.badges || [];
+async function load() {
+  const [bRes, pRes] = await Promise.all([fetch("/api/admin/badges"), apiRequest("/api/profile/me")]);
+  allBadges = await bRes.json();
+  if (pRes.ok) { const p = await pRes.json(); myBadges = p.badges || []; if (p.avatar) { const a=document.getElementById("sidebarAvatar"); if(a)a.innerHTML=`<img src="${p.avatar}" alt="">`; } }
+  render();
+}
 
-  // Render owned
-  var ownedContainer = document.getElementById("ownedBadges");
-  var ownedKeys = owned.filter(function(k) { return badges[k]; });
-  if (!ownedKeys.length) {
-    ownedContainer.innerHTML = '<div class="empty-state"><i class="fas fa-medal"></i><p>You haven't earned any badges yet.</p></div>';
-  } else {
-    ownedContainer.innerHTML = ownedKeys.map(function(key) {
-      var b = badges[key];
-      return '<div class="badge-card badge-owned">' +
-        '<div class="badge-owned-indicator"><i class="fas fa-check"></i></div>' +
-        (b.icon ? '<img src="' + b.icon + '" alt="' + b.title + '" class="badge-card-img">' : '<div style="font-size:2rem">🏅</div>') +
-        '<div class="badge-card-name">' + b.title + '</div>' +
-        '<div class="badge-card-desc">' + b.desc + '</div>' +
-      '</div>';
-    }).join("");
-  }
+function render() {
+  document.getElementById("filterBtn").innerHTML = `${filter.charAt(0).toUpperCase()+filter.slice(1)} Badges <i class="fas fa-chevron-down"></i>`;
+  const entries = Object.entries(allBadges).filter(([k]) => filter==="all"||( filter==="earned"?myBadges.includes(k):!myBadges.includes(k)));
+  const list = document.getElementById("badgeList");
+  if (!entries.length) { list.innerHTML='<div style="padding:40px;text-align:center;color:var(--text-3)">No badges in this category.</div>'; return; }
+  list.innerHTML = entries.map(([key,b]) => {
+    const has = myBadges.includes(key);
+    const color = COLORS[key] || "#7c3aed";
+    const action = ACTIONS[key];
+    const actionHtml = has
+      ? `<span class="earned-tag">Purchased</span>`
+      : action?.label && action.label !== "Staff Only" && action.label !== "Earned"
+        ? `<button class="btn btn-sm" onclick="toast('${action.msg||""}','info')">${action.label}</button>`
+        : action?.label === "Staff Only" ? `<span style="font-size:.73rem;color:var(--text-3)">Staff Only</span>` : "";
+    
+    // Fix: Check if icon is a path or a character/font-awesome class
+    let iconHtml = b.icon;
+    if (b.icon && (b.icon.startsWith('/') || b.icon.startsWith('http') || b.icon.includes('.'))) {
+      iconHtml = `<img src="${b.icon}" alt="${b.title}">`;
+    }
 
-  // Render all
-  var allContainer = document.getElementById("allBadges");
-  var allKeys = Object.keys(badges);
-  if (!allKeys.length) {
-    allContainer.innerHTML = '<div class="empty-state"><i class="fas fa-medal"></i><p>No badges available yet.</p></div>';
-  } else {
-    allContainer.innerHTML = allKeys.map(function(key) {
-      var b = badges[key];
-      var isOwned = owned.includes(key);
-      return '<div class="badge-card' + (isOwned ? ' badge-owned' : '') + '">' +
-        (isOwned ? '<div class="badge-owned-indicator"><i class="fas fa-check"></i></div>' : '') +
-        (b.icon ? '<img src="' + b.icon + '" alt="' + b.title + '" class="badge-card-img">' : '<div style="font-size:2rem">🏅</div>') +
-        '<div class="badge-card-name">' + b.title + '</div>' +
-        '<div class="badge-card-desc">' + b.desc + '</div>' +
-      '</div>';
-    }).join("");
-  }
-});
+    return `<div class="badge-list-item">
+      <div class="badge-list-icon" style="background:${color}22;border-color:${color}44">${iconHtml}</div>
+      <div class="badge-list-info"><div class="badge-list-name">${b.title}</div><div class="badge-list-desc">${b.desc}</div></div>
+      <div class="badge-list-action">${actionHtml}</div>
+    </div>`;
+  }).join("");
+}
+
+function cycleFilter() { filter = filters[(filters.indexOf(filter)+1)%filters.length]; render(); }
+load();
 </script>
 </body>
 </html>

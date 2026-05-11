@@ -8,31 +8,16 @@
   ],
   "routes": [
     {
-      "src": "/uploads/(.*)",
-      "dest": "/serve.js"
-    },
-    {
       "src": "/api/(.*)",
-      "dest": "/serve.js"
+      "dest": "serve.js"
     },
     {
-      "src": "/(.*\\.html)",
-      "dest": "/serve.js"
-    },
-    {
-      "src": "/(.*\\.js)",
-      "dest": "/serve.js"
-    },
-    {
-      "src": "/(.*\\.css)",
-      "dest": "/serve.js"
+      "src": "/uploads/(.*)",
+      "dest": "serve.js"
     },
     {
       "src": "/(.*)",
-      "dest": "/serve.js"
+      "dest": "serve.js"
     }
-  ],
-  "env": {
-    "JWT_SECRET": "@jwt_secret"
-  }
+  ]
 }

@@ -14,6 +14,7 @@ async function loadProfile() {
     set("profileLocation",    data.location);
     set("songTitle",          data.songTitle);
     set("usernameEffect",     data.usernameEffect || "none");
+    set("profileLayout",      data.profileLayout  || "default");
     set("accentColor",        data.accentColor    || "#f59e0b");
     set("backgroundColor",    data.backgroundColor|| "#0a0a0f");
 
@@ -96,6 +97,7 @@ async function saveAllCustomization() {
     profileData.location        = get("profileLocation");
     profileData.songTitle       = get("songTitle");
     profileData.usernameEffect  = get("usernameEffect");
+    profileData.profileLayout   = get("profileLayout");
     profileData.accentColor     = get("accentColor");
     profileData.backgroundColor = get("backgroundColor");
 

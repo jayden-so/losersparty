@@ -1,0 +1,314 @@
+/* ==========================================================
+   auth-polish.css — hover/focus states, animations, loading,
+   field errors, empty states, success overlay
+   ========================================================== */
+
+/* ── Keyframes ──────────────────────────────────────────── */
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeOutUp {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-8px); }
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position:  400px 0; }
+}
+@keyframes checkPop {
+  0%   { transform: scale(0) rotate(-20deg); opacity: 0; }
+  60%  { transform: scale(1.15) rotate(4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+@keyframes progressFill {
+  from { width: 0; }
+  to   { width: 100%; }
+}
+@keyframes cardShake {
+  0%,100% { transform: translateX(0); }
+  20%     { transform: translateX(-6px); }
+  40%     { transform: translateX(6px); }
+  60%     { transform: translateX(-4px); }
+  80%     { transform: translateX(4px); }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Auth card: entry animation ─────────────────────────── */
+.auth-card {
+  animation: fadeInUp .35s cubic-bezier(.16,1,.3,1) both;
+  position: relative;
+  overflow: hidden; /* contains success overlay */
+}
+.auth-card.shake {
+  animation: cardShake .4s cubic-bezier(.36,.07,.19,.97);
+}
+
+/* ── Input wrapper: hover / focus / error / disabled ─────── */
+.auth-input-wrap {
+  transition: border-color .12s ease-out, box-shadow .12s ease-out, background .12s ease-out;
+}
+.auth-input-wrap:hover:not(:focus-within) {
+  border-color: rgba(245,158,11,.35);
+  background: rgba(255,255,255,.055);
+}
+.auth-input-wrap:focus-within {
+  border-color: rgba(245,158,11,.6);
+  box-shadow: 0 0 0 3px rgba(245,158,11,.1), 0 1px 4px rgba(0,0,0,.3);
+  background: rgba(255,255,255,.05);
+}
+
+/* Error state on wrapper (via parent .has-error) */
+.has-error .auth-input-wrap {
+  border-color: rgba(239,68,68,.6) !important;
+  box-shadow: none;
+}
+.has-error .auth-input-wrap:focus-within {
+  border-color: rgba(239,68,68,.8) !important;
+  box-shadow: 0 0 0 3px rgba(239,68,68,.12) !important;
+}
+.has-error .auth-input-wrap i,
+.has-error .auth-input-wrap .auth-input-prefix {
+  color: rgba(239,68,68,.7);
+}
+
+/* Disabled state */
+.auth-input-wrap:has(input:disabled) {
+  opacity: .55;
+  cursor: not-allowed;
+  background: rgba(255,255,255,.02);
+}
+.auth-input-wrap input:disabled {
+  cursor: not-allowed;
+}
+
+/* ── Field-level error message ────────────────────────────── */
+.auth-field-error {
+  font-size: .72rem;
+  color: #f87171;
+  padding: 3px 0 0 2px;
+  border-left: 2px solid rgba(239,68,68,.5);
+  padding-left: 6px;
+  animation: fadeInDown .12s ease-out both;
+  line-height: 1.4;
+}
+.auth-field-error[hidden] { display: none; }
+
+/* ── Error banner ─────────────────────────────────────────── */
+.auth-error-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 32px;
+  padding: 12px 14px;
+  background: rgba(239,68,68,.08);
+  border: 1px solid rgba(239,68,68,.25);
+  border-left: 3px solid #ef4444;
+  border-radius: 8px;
+  font-size: .8rem;
+  color: #fca5a5;
+  line-height: 1.45;
+}
+.auth-error-banner[hidden]       { display: none; }
+.auth-error-banner.visible       { animation: fadeInDown .2s ease-out both; }
+.auth-error-banner.dismissing    { animation: fadeOutUp .18s ease-in both; }
+.auth-error-banner i             { color: #ef4444; flex-shrink: 0; margin-top: 1px; }
+.auth-error-banner span          { flex: 1; }
+.auth-error-close {
+  background: none;
+  border: none;
+  color: rgba(239,68,68,.6);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+  flex-shrink: 0;
+  transition: color .12s;
+}
+.auth-error-close:hover { color: #ef4444; }
+.auth-error-link {
+  color: #f59e0b;
+  font-weight: 600;
+  text-decoration: none;
+  margin-left: 4px;
+  transition: color .12s;
+}
+.auth-error-link:hover { color: #fbbf24; text-decoration: underline; }
+
+/* ── Submit button ────────────────────────────────────────── */
+.auth-submit-btn {
+  position: relative;
+  overflow: hidden;
+  transition: background .12s ease-out, transform .08s ease-out,
+              box-shadow .12s ease-out, opacity .12s ease-out;
+}
+.auth-submit-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0);
+  transition: background .12s;
+}
+.auth-submit-btn:hover:not(:disabled)::after {
+  background: rgba(255,255,255,.07);
+}
+.auth-submit-btn:hover:not(:disabled) {
+  background: #d97706;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(245,158,11,.35);
+}
+.auth-submit-btn:active:not(:disabled) {
+  transform: scale(.98) translateY(0);
+  box-shadow: none;
+  transition-duration: .06s;
+}
+.auth-submit-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(245,158,11,.4);
+}
+.auth-submit-btn:disabled {
+  cursor: not-allowed;
+}
+.auth-submit-btn[data-loading="true"] {
+  opacity: .75;
+  cursor: wait;
+}
+
+/* ── Spinner inside button ────────────────────────────────── */
+.auth-btn-spinner { display: inline-flex; align-items: center; }
+.auth-btn-spinner[hidden] { display: none; }
+
+/* ── Password toggle button ──────────────────────────────── */
+.auth-pw-toggle {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,.25);
+  padding: 0 12px;
+  cursor: pointer;
+  font-size: .78rem;
+  flex-shrink: 0;
+  transition: color .12s;
+  display: flex;
+  align-items: center;
+}
+.auth-pw-toggle:hover { color: rgba(255,255,255,.55); }
+.auth-pw-toggle:focus-visible {
+  outline: 2px solid rgba(245,158,11,.5);
+  border-radius: 4px;
+}
+
+/* ── Success overlay ─────────────────────────────────────── */
+.auth-success-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(8,8,8,.95);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  border-radius: inherit;
+}
+.auth-success-overlay[hidden] { display: none; }
+.auth-success-overlay.visible { animation: fadeInDown .3s ease-out both; }
+
+.auth-success-inner {
+  text-align: center;
+  padding: 32px 24px;
+}
+.auth-success-icon {
+  width: 56px;
+  height: 56px;
+  background: rgba(34,197,94,.15);
+  border: 2px solid rgba(34,197,94,.4);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  color: #22c55e;
+  margin: 0 auto 18px;
+  animation: checkPop .5s cubic-bezier(.34,1.56,.64,1) .1s both;
+}
+.auth-success-title {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #f0f0f0;
+  margin-bottom: 6px;
+  letter-spacing: -.02em;
+}
+.auth-success-sub {
+  font-size: .8rem;
+  color: rgba(255,255,255,.4);
+  margin-bottom: 20px;
+}
+.auth-success-bar {
+  height: 3px;
+  background: rgba(255,255,255,.08);
+  border-radius: 100px;
+  overflow: hidden;
+  max-width: 200px;
+  margin: 0 auto;
+}
+.auth-success-bar-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #f59e0b, #22c55e);
+  border-radius: 100px;
+  transition: width 1.4s cubic-bezier(.4,0,.2,1);
+}
+
+/* ── Skeleton shimmer (shown when load takes >800ms) ─────── */
+.auth-skeleton {
+  height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(90deg,
+    rgba(255,255,255,.04) 0%,
+    rgba(255,255,255,.09) 50%,
+    rgba(255,255,255,.04) 100%);
+  background-size: 400px 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+  margin-top: 4px;
+}
+
+/* ── Links inside forms ───────────────────────────────────── */
+.auth-alt a {
+  transition: color .12s, text-decoration-color .12s;
+  text-underline-offset: 2px;
+}
+.auth-alt a:hover {
+  color: #fbbf24;
+  text-decoration: underline;
+}
+.auth-alt a:focus-visible {
+  outline: 2px solid rgba(245,158,11,.5);
+  border-radius: 3px;
+}
+
+/* ── auth-input-prefix on error ───────────────────────────── */
+.has-error .auth-input-prefix {
+  color: rgba(239,68,68,.6);
+  border-right-color: rgba(239,68,68,.2);
+}
+
+/* ── Responsive ───────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .auth-error-banner { margin: 0 16px; }
+  .auth-card-body    { padding: 20px 18px 24px; }
+  .auth-card-header  { padding: 24px 20px 18px; }
+  .auth-submit-btn   { min-height: 46px; font-size: .88rem; }
+  .auth-input-wrap input { font-size: .9rem; }
+}
+
+/* ── Focus-visible ring on all interactive elements ─────────── */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid rgba(245,158,11,.6);
+  outline-offset: 2px;
+}

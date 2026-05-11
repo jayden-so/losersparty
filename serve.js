@@ -1,9 +1,11 @@
 const express = require("express");
+const serverless = require("serverless-http");
 const crypto = require("crypto");
 const path = require("path");
 const fs = require("fs");
 const { MongoClient } = require("mongodb");
 const FormData = require("form-data");
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -514,8 +516,8 @@ app.use((req, res) => {
 
 ensureDataDirs();
 
-// ── Export ────────────────────────────────────────────────────────────────────
-module.exports = app;
+// ── Export handler for serverless ─────────────────────────────────────────────
+module.exports.handler = serverless(app);
 
 // ── Local Dev ─────────────────────────────────────────────────────────────────
 if (require.main === module) {

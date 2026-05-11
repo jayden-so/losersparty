@@ -1,344 +1,148 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Sign Up — reminiscent</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="/css/style.css">
-  <link rel="stylesheet" href="/css/landing.css">
-  <link rel="stylesheet" href="/css/auth-polish.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <title>Sign up — reminiscent</title>
 </head>
-<body class="landing-body">
-<div class="bg-grid"></div>
-<div class="bg-orb bg-orb-1"></div>
+<body class="auth-page">
 
-<nav class="land-nav" role="navigation" aria-label="Main navigation">
-  <a href="/" class="land-brand"><span class="land-brand-icon">✦</span>reminiscent</a>
-  <div class="land-nav-links"><a href="/login.html">Log in</a></div>
-</nav>
+<button class="auth-theme-toggle theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle theme">
+  <i class="fas fa-sun" aria-hidden="true"></i>
+</button>
 
-<div class="auth-page-new">
-  <div class="auth-card" id="authCard">
+<div class="auth-card" role="main">
+  <div class="auth-logo">
+    <span class="auth-logo-icon" aria-hidden="true">✦</span>
+    reminiscent
+  </div>
 
-    <div class="auth-card-header">
-      <div class="auth-logo" aria-hidden="true">✦</div>
-      <h1>Create your page</h1>
-      <p>Free forever. Set up in seconds.</p>
-    </div>
+  <h1 class="auth-title">Create your profile</h1>
+  <p class="auth-subtitle">Free forever · No credit card required</p>
 
-    <!-- Error banner -->
-    <div class="auth-error-banner" id="errorBanner" role="alert" aria-live="polite" hidden>
-      <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
-      <span id="errorBannerText"></span>
-      <button class="auth-error-close" onclick="clearError()" aria-label="Dismiss error">×</button>
-    </div>
-
-    <div class="auth-card-body" role="form" aria-label="Sign up form">
-
-      <!-- Username -->
-      <div class="auth-field" id="field-username">
-        <label for="username">Username</label>
-        <div class="auth-input-wrap">
-          <span class="auth-input-prefix">reminiscent.pw/</span>
-          <input id="username" name="username" type="text"
-            placeholder="yourname" maxlength="20"
-            autocomplete="username" autocorrect="off" autocapitalize="none"
-            aria-describedby="username-hint username-error"
-            oninput="onFieldInput('username')">
-        </div>
-        <div class="auth-field-hint" id="username-hint">
-          reminiscent.pw/<span id="preview">yourname</span>
-        </div>
-        <div class="auth-field-error" id="username-error" role="alert" hidden></div>
-      </div>
-
-      <!-- Email -->
-      <div class="auth-field" id="field-email">
-        <label for="email">Email</label>
-        <div class="auth-input-wrap">
-          <i class="fas fa-envelope" aria-hidden="true"></i>
-          <input id="email" name="email" type="email"
-            placeholder="you@example.com"
-            autocomplete="email"
-            aria-describedby="email-error"
-            oninput="onFieldInput('email')">
-        </div>
-        <div class="auth-field-error" id="email-error" role="alert" hidden></div>
-      </div>
-
-      <!-- Password -->
-      <div class="auth-field" id="field-password">
-        <label for="password">Password</label>
-        <div class="auth-input-wrap">
-          <i class="fas fa-lock" aria-hidden="true"></i>
-          <input id="password" name="password" type="password"
-            placeholder="At least 6 characters"
-            autocomplete="new-password"
-            aria-describedby="password-error"
-            oninput="onFieldInput('password')">
-          <button class="auth-pw-toggle" type="button" onclick="togglePw('password')" aria-label="Toggle password visibility" tabindex="-1">
-            <i class="fas fa-eye" id="pwEye1"></i>
-          </button>
-        </div>
-        <div class="auth-field-error" id="password-error" role="alert" hidden></div>
-      </div>
-
-      <!-- Confirm password -->
-      <div class="auth-field" id="field-confirm">
-        <label for="confirm">Confirm Password</label>
-        <div class="auth-input-wrap">
-          <i class="fas fa-lock" aria-hidden="true"></i>
-          <input id="confirm" name="confirm" type="password"
-            placeholder="Repeat your password"
-            autocomplete="new-password"
-            aria-describedby="confirm-error"
-            oninput="onFieldInput('confirm')">
-          <button class="auth-pw-toggle" type="button" onclick="togglePw('confirm')" aria-label="Toggle password visibility" tabindex="-1">
-            <i class="fas fa-eye" id="pwEye2"></i>
-          </button>
-        </div>
-        <div class="auth-field-error" id="confirm-error" role="alert" hidden></div>
-      </div>
-
-      <!-- Submit -->
-      <button class="auth-submit-btn" id="signupBtn"
-        onclick="doSignup()" aria-live="polite">
-        <span id="btnText">Create Account</span>
-        <i class="fas fa-rocket" id="btnIcon" aria-hidden="true"></i>
-        <span class="auth-btn-spinner" id="btnSpinner" hidden aria-hidden="true">
-          <i class="fas fa-spinner fa-spin"></i>
-        </span>
-      </button>
-
-      <div class="auth-alt">
-        Already have an account? <a href="/login.html">Sign in</a>
+  <form class="auth-form" id="signupForm" onsubmit="handleSignup(event)" novalidate>
+    <div class="auth-input-group">
+      <label class="auth-label" for="usernameField">Username</label>
+      <input type="text" id="usernameField" class="auth-input" placeholder="yourname"
+        autocomplete="username" required aria-required="true"
+        oninput="validateUsername(this.value)">
+      <div class="auth-field-error" id="usernameError" role="alert" aria-live="polite"></div>
+      <div style="font-size:.75rem;color:var(--text-3);margin-top:.2rem">
+        Your profile will be at: <span id="profileUrlPreview" style="color:var(--accent)">reminiscent.pw/yourname</span>
       </div>
     </div>
 
-    <!-- Success overlay -->
-    <div class="auth-success-overlay" id="successOverlay" hidden aria-live="assertive">
-      <div class="auth-success-inner">
-        <div class="auth-success-icon"><i class="fas fa-check"></i></div>
-        <div class="auth-success-title">Account created!</div>
-        <div class="auth-success-sub">Taking you to your dashboard…</div>
-        <div class="auth-success-bar"><div class="auth-success-bar-fill" id="successBar"></div></div>
-      </div>
+    <div class="auth-input-group">
+      <label class="auth-label" for="emailField">Email</label>
+      <input type="email" id="emailField" class="auth-input" placeholder="you@example.com"
+        autocomplete="email" required aria-required="true">
+      <div class="auth-field-error" id="emailError" role="alert" aria-live="polite"></div>
     </div>
 
+    <div class="auth-input-group">
+      <label class="auth-label" for="passwordField">Password</label>
+      <div class="auth-input-wrap">
+        <input type="password" id="passwordField" class="auth-input" placeholder="At least 6 characters"
+          autocomplete="new-password" required aria-required="true">
+        <button type="button" class="auth-input-toggle" onclick="togglePassword('passwordField', this)"
+          aria-label="Toggle password visibility">
+          <i class="fas fa-eye" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="auth-field-error" id="passwordError" role="alert" aria-live="polite"></div>
+    </div>
+
+    <div class="auth-field-error" id="formError" role="alert" aria-live="polite" style="text-align:center"></div>
+
+    <button type="submit" class="auth-submit" id="submitBtn">
+      <span id="submitText">Create account</span>
+    </button>
+  </form>
+
+  <div class="auth-switch">
+    Already have an account? <a href="/login.html">Log in</a>
   </div>
 </div>
 
-<div class="toast-container" id="toastContainer"></div>
 <script src="/js/auth.js"></script>
 <script>
-// ── Preview username slug ──────────────────────────────────────────────────
-document.getElementById("username").addEventListener("input", function() {
-  document.getElementById("preview").textContent = this.value || "yourname";
-});
+  if (isAuthed()) window.location.href = "/dashboard.html";
 
-// ── Redirect if already logged in ─────────────────────────────────────────
-if (getToken()) window.location.href = "/dashboard.html";
-
-// ── Pre-fill from ?claim= ──────────────────────────────────────────────────
-const claim = new URLSearchParams(location.search).get("claim");
-if (claim) {
-  document.getElementById("username").value = claim;
-  document.getElementById("preview").textContent = claim;
-}
-
-// ── Error map: server code → user message (+ optional action) ─────────────
-const ERROR_MAP = {
-  USERNAME_TAKEN:   { text: "That username is taken. Try another one.",           field: "username" },
-  EMAIL_EXISTS:     { text: "Email already registered.",                           field: "email",  link: { href: "/login.html", label: "Sign in instead" } },
-  INVALID_USERNAME: { text: "Username must be 3–20 chars (letters, numbers, _).", field: "username" },
-  INVALID_EMAIL:    { text: "Enter a valid email address.",                        field: "email" },
-  WEAK_PASSWORD:    { text: "Password must be at least 6 characters.",            field: "password" },
-  MISSING_FIELDS:   { text: "Please fill in all fields." },
-  SERVER_ERROR:     { text: "Something went wrong on our end. Please try again." },
-};
-
-// ── Loading state ──────────────────────────────────────────────────────────
-let isLoading = false;
-const INPUTS = ["username","email","password","confirm"];
-
-function setLoading(on) {
-  isLoading = on;
-  const btn     = document.getElementById("signupBtn");
-  const btnText = document.getElementById("btnText");
-  const btnIcon = document.getElementById("btnIcon");
-  const spinner = document.getElementById("btnSpinner");
-  btn.disabled        = on;
-  btn.dataset.loading = on ? "true" : "";
-  btnText.textContent = on ? "Creating account…" : "Create Account";
-  btnIcon.hidden      = on;
-  spinner.hidden      = !on;
-  INPUTS.forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.disabled = on;
-  });
-}
-
-// ── Field error helpers ────────────────────────────────────────────────────
-function setFieldError(fieldId, message) {
-  const wrap = document.getElementById("field-" + fieldId);
-  const err  = document.getElementById(fieldId + "-error");
-  if (!wrap || !err) return;
-  wrap.classList.add("has-error");
-  err.textContent = message;
-  err.hidden = false;
-  const input = wrap.querySelector("input");
-  if (input) {
-    input.setAttribute("aria-invalid", "true");
-    input.focus();
+  function togglePassword(inputId, btn) {
+    var input = document.getElementById(inputId);
+    var icon  = btn.querySelector("i");
+    if (input.type === "password") { input.type = "text"; icon.className = "fas fa-eye-slash"; }
+    else { input.type = "password"; icon.className = "fas fa-eye"; }
   }
-}
 
-function clearFieldError(fieldId) {
-  const wrap = document.getElementById("field-" + fieldId);
-  const err  = document.getElementById(fieldId + "-error");
-  if (!wrap || !err) return;
-  wrap.classList.remove("has-error");
-  err.hidden = true;
-  const input = wrap.querySelector("input");
-  if (input) input.removeAttribute("aria-invalid");
-}
-
-function onFieldInput(fieldId) {
-  clearFieldError(fieldId);
-  clearError();
-  // Live username preview
-  if (fieldId === "username") {
-    const v = document.getElementById("username").value;
-    document.getElementById("preview").textContent = v || "yourname";
-  }
-}
-
-// ── Error banner ───────────────────────────────────────────────────────────
-let errorDismissTimer = null;
-function showError(message, linkHtml = "") {
-  const banner = document.getElementById("errorBanner");
-  const text   = document.getElementById("errorBannerText");
-  text.innerHTML = message + (linkHtml ? " " + linkHtml : "");
-  banner.hidden  = false;
-  banner.classList.remove("dismissing");
-  banner.classList.add("visible");
-  clearTimeout(errorDismissTimer);
-  errorDismissTimer = setTimeout(clearError, 6000);
-}
-
-function clearError() {
-  const banner = document.getElementById("errorBanner");
-  banner.classList.add("dismissing");
-  setTimeout(() => {
-    banner.hidden = true;
-    banner.classList.remove("visible","dismissing");
-  }, 200);
-  clearTimeout(errorDismissTimer);
-}
-
-// ── Success overlay ────────────────────────────────────────────────────────
-function showSuccess() {
-  const overlay = document.getElementById("successOverlay");
-  overlay.hidden = false;
-  overlay.classList.add("visible");
-  // Animate progress bar then redirect
-  setTimeout(() => {
-    const bar = document.getElementById("successBar");
-    bar.style.width = "100%";
-  }, 50);
-  setTimeout(() => { window.location.href = "/dashboard.html"; }, 1600);
-}
-
-// ── Client-side validation ─────────────────────────────────────────────────
-function validateClient() {
-  let ok = true;
-  const username = document.getElementById("username").value.trim();
-  const email    = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const confirm  = document.getElementById("confirm").value;
-
-  if (!username) { setFieldError("username", "Username is required"); ok = false; }
-  else if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) { setFieldError("username", "3–20 chars, letters/numbers/_ only"); ok = false; }
-
-  if (!email) { setFieldError("email", "Email is required"); ok = false; }
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setFieldError("email", "Enter a valid email address"); ok = false; }
-
-  if (!password) { setFieldError("password", "Password is required"); ok = false; }
-  else if (password.length < 6) { setFieldError("password", "At least 6 characters required"); ok = false; }
-
-  if (!confirm) { setFieldError("confirm", "Please confirm your password"); ok = false; }
-  else if (confirm !== password) { setFieldError("confirm", "Passwords don't match"); ok = false; }
-
-  return ok;
-}
-
-// ── Main submit ────────────────────────────────────────────────────────────
-async function doSignup() {
-  if (isLoading) return;
-  // Clear previous errors
-  INPUTS.forEach(clearFieldError);
-  clearError();
-
-  if (!validateClient()) return;
-
-  setLoading(true);
-  const username = document.getElementById("username").value.trim();
-  const email    = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
-  try {
-    const res  = await fetch("/api/auth/register", {
-      method:  "POST",
-      headers: { "Content-Type": "application/json" },
-      body:    JSON.stringify({ username, email, password })
-    });
-    const data = await res.json();
-
-    if (res.ok) {
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("user",  JSON.stringify(data.user));
-      showSuccess();
-      return; // don't call setLoading(false) — page is leaving
+  function validateUsername(val) {
+    var preview = document.getElementById("profileUrlPreview");
+    var errEl   = document.getElementById("usernameError");
+    if (val) preview.textContent = "reminiscent.pw/" + val;
+    else preview.textContent = "reminiscent.pw/yourname";
+    if (val && !/^[a-zA-Z0-9_]{3,20}$/.test(val)) {
+      errEl.textContent = "3–20 characters, letters, numbers, and _ only";
+    } else {
+      errEl.textContent = "";
     }
-
-    // Map server error code to UI
-    const mapped = data.code ? ERROR_MAP[data.code] : null;
-    const msg    = mapped?.text || data.error || "Registration failed. Please try again.";
-    const link   = mapped?.link
-      ? `<a href="${mapped.link.href}" class="auth-error-link">${mapped.link.label}</a>`
-      : "";
-
-    if (mapped?.field) setFieldError(mapped.field, msg);
-    else showError(msg, link);
-    if (mapped?.link) showError(msg, link); // always show banner for actionable errors
-
-  } catch (err) {
-    console.error("[signup]", err);
-    showError("Connection failed. Check your internet and try again.");
-  } finally {
-    setLoading(false);
   }
-}
 
-// ── Password visibility toggle ─────────────────────────────────────────────
-function togglePw(id) {
-  const input = document.getElementById(id);
-  const eyeId = id === "password" ? "pwEye1" : "pwEye2";
-  const eye   = document.getElementById(eyeId);
-  if (input.type === "password") {
-    input.type = "text";
-    eye.className = "fas fa-eye-slash";
-  } else {
-    input.type = "password";
-    eye.className = "fas fa-eye";
+  async function handleSignup(e) {
+    e.preventDefault();
+    var username  = document.getElementById("usernameField").value.trim();
+    var email     = document.getElementById("emailField").value.trim();
+    var password  = document.getElementById("passwordField").value;
+    var submitBtn  = document.getElementById("submitBtn");
+    var submitText = document.getElementById("submitText");
+    var formError  = document.getElementById("formError");
+
+    ["usernameError","emailError","passwordError"].forEach(function(id) {
+      document.getElementById(id).textContent = "";
+    });
+    formError.textContent = "";
+
+    var valid = true;
+    if (!username) { document.getElementById("usernameError").textContent = "Username is required"; valid = false; }
+    else if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) { document.getElementById("usernameError").textContent = "3–20 characters, letters, numbers, and _ only"; valid = false; }
+    if (!email) { document.getElementById("emailError").textContent = "Email is required"; valid = false; }
+    if (!password || password.length < 6) { document.getElementById("passwordError").textContent = "Password must be at least 6 characters"; valid = false; }
+    if (!valid) return;
+
+    submitBtn.disabled = true;
+    submitText.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating account…';
+
+    try {
+      var res  = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: username, email: email, password: password })
+      });
+      var data = await res.json();
+
+      if (res.ok) {
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("user",  JSON.stringify(data.user));
+        toast("Account created! Welcome to reminiscent!", "success");
+        setTimeout(function() { window.location.href = "/dashboard.html"; }, 800);
+      } else {
+        if (data.field === "username") document.getElementById("usernameError").textContent = data.error;
+        else if (data.field === "email") document.getElementById("emailError").textContent = data.error;
+        else if (data.field === "password") document.getElementById("passwordError").textContent = data.error;
+        else formError.textContent = data.error || "Registration failed.";
+        submitBtn.disabled = false;
+        submitText.textContent = "Create account";
+      }
+    } catch (err) {
+      formError.textContent = "Network error. Please check your connection.";
+      submitBtn.disabled = false;
+      submitText.textContent = "Create account";
+    }
   }
-}
-
-// ── Keyboard: Enter submits ────────────────────────────────────────────────
-document.addEventListener("keydown", e => {
-  if (e.key === "Enter" && !isLoading) doSignup();
-});
 </script>
 </body>
 </html>

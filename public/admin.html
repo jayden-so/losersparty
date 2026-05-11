@@ -1,440 +1,260 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Panel - Reminiscent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="/css/style.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-  <style>
-    .admin-container {
-      max-width: 1200px;
-      margin: 100px auto;
-      padding: 24px;
-    }
-    .admin-grid {
-      display: grid;
-      grid-template-columns: 250px 1fr;
-      gap: 32px;
-    }
-    .admin-sidebar {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      height: fit-content;
-    }
-    .admin-nav-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 16px;
-      color: var(--text-secondary);
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      transition: var(--transition);
-      margin-bottom: 4px;
-    }
-    .admin-nav-item:hover, .admin-nav-item.active {
-      background: var(--accent-subtle);
-      color: var(--accent);
-    }
-    .admin-content {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 32px;
-    }
-    .badge-manager-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 16px;
-      margin-top: 24px;
-    }
-    .badge-edit-card {
-      background: var(--bg-tertiary);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 16px;
-      text-align: center;
-    }
-    .badge-preview-large {
-      width: 60px;
-      height: 60px;
-      background: rgba(255,255,255,0.05);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 16px;
-      overflow: hidden;
-    }
-    .badge-preview-large img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-    .admin-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 24px;
-    }
-    .admin-table th, .admin-table td {
-      padding: 12px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-    }
-    .admin-table th {
-      color: var(--text-muted);
-      font-weight: 600;
-      font-size: 0.85rem;
-    }
-    .badge-select-container {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .badge-checkbox {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      background: var(--bg-tertiary);
-      padding: 4px 8px;
-      border-radius: 4px;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    .modal {
-      display: none;
-      position: fixed;
-      top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0,0,0,0.8);
-      z-index: 2000;
-      align-items: center;
-      justify-content: center;
-    }
-    .modal-content {
-      background: var(--bg-secondary);
-      padding: 32px;
-      border-radius: var(--radius);
-      width: 100%;
-      max-width: 500px;
-      border: 1px solid var(--border);
-    }
-    .premium-badge {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #000;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 0.65rem;
-      font-weight: 800;
-      text-transform: uppercase;
-    }
-  </style>
+  <link rel="stylesheet" href="/css/admin.css">
+  <title>Admin — reminiscent</title>
 </head>
 <body>
-  <nav class="navbar">
-    <a href="/" class="navbar-brand">
-      <div class="brand-icon">✦</div>
-      reminiscent <span style="font-size: 0.7rem; opacity: 0.5; margin-left: 8px;">ADMIN</span>
-    </a>
-    <div class="navbar-links">
-      <a href="/dashboard" class="btn btn-ghost btn-sm">Dashboard</a>
-      <button onclick="logout()" class="btn btn-secondary btn-sm">Logout</button>
+<div id="app"></div>
+
+<div class="app-layout">
+  <main class="main-content" role="main">
+
+    <div class="page-header">
+      <h1><i class="fas fa-shield-alt" style="color:var(--accent)"></i> Admin Panel</h1>
+      <p>Manage users, badges, and platform settings</p>
     </div>
-  </nav>
 
-  <div class="admin-container">
-    <div class="admin-grid">
-      <aside class="admin-sidebar">
-        <div class="admin-nav-item active" onclick="showSection('users')">
-          <i class="fas fa-users"></i> Users
-        </div>
-        <div class="admin-nav-item" onclick="showSection('badges')">
-          <i class="fas fa-award"></i> Badges
-        </div>
-        <div class="admin-nav-item" onclick="showSection('premium')">
-          <i class="fas fa-gem"></i> Premium Log
-        </div>
-        <div class="admin-nav-item" onclick="showSection('settings')">
-          <i class="fas fa-cog"></i> Site Settings
-        </div>
-      </aside>
-
-      <main class="admin-content">
-        <div id="usersSection">
-          <h2>User Management</h2>
-          <table class="admin-table">
-            <thead>
-              <tr>
-                <th>User</th>
-                <th>Email</th>
-                <th>Status</th>
-                <th>Badges</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="userTableBody">
-              <!-- Users will be loaded here -->
-            </tbody>
-          </table>
-        </div>
-
-        <div id="badgesSection" style="display: none;">
-          <div style="display: flex; justify-content: space-between; align-items: center;">
-            <h2>Badge Manager</h2>
-            <button class="btn btn-primary btn-sm" onclick="openNewBadgeModal()">+ New Badge</button>
-          </div>
-          <div class="badge-manager-grid" id="badgeGrid">
-            <!-- Badges will be loaded here -->
-          </div>
-        </div>
-
-        <div id="premiumSection" style="display: none;">
-          <h2>Premium Log</h2>
-          <table class="admin-table">
-            <thead>
-              <tr>
-                <th>User</th>
-                <th>Granted At</th>
-                <th>Granted By</th>
-              </tr>
-            </thead>
-            <tbody id="premiumLogBody">
-              <!-- Premium log will be loaded here -->
-            </tbody>
-          </table>
-        </div>
-
-        <div id="settingsSection" style="display: none;">
-          <h2>Site Settings</h2>
-          <p style="color: var(--text-secondary);">Coming soon: Global announcements, maintenance mode, and more.</p>
-        </div>
-      </main>
+    <!-- Stats -->
+    <div class="admin-stats" role="region" aria-label="Platform statistics">
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-users" aria-hidden="true"></i></div>
+        <div class="stat-value" id="adminStatUsers">—</div>
+        <div class="stat-label">Total Users</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-gem" style="color:var(--gold)" aria-hidden="true"></i></div>
+        <div class="stat-value" id="adminStatPremium">—</div>
+        <div class="stat-label">Premium Users</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-eye" aria-hidden="true"></i></div>
+        <div class="stat-value" id="adminStatViews">—</div>
+        <div class="stat-label">Total Views</div>
+      </div>
     </div>
-  </div>
 
-  <!-- Edit User Modal -->
-  <div id="editUserModal" class="modal">
-    <div class="modal-content">
-      <h3 id="editUserTitle">Edit User</h3>
-      <div style="margin-bottom: 20px;">
-        <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
-          <input type="checkbox" id="premiumToggle">
-          <span>Premium Access</span>
+    <!-- Search -->
+    <div class="card" style="margin-bottom:1.25rem">
+      <div class="card-title"><i class="fas fa-search" aria-hidden="true"></i> Search Users</div>
+      <input type="text" class="form-input" id="adminSearch" placeholder="Search by username or email…"
+        oninput="filterUsers(this.value)" aria-label="Search users">
+    </div>
+
+    <!-- Users table -->
+    <div class="card">
+      <div class="card-title"><i class="fas fa-users" aria-hidden="true"></i> Users</div>
+      <div class="admin-table-wrap">
+        <table class="admin-table" role="grid" aria-label="Users table">
+          <thead>
+            <tr>
+              <th scope="col">User</th>
+              <th scope="col">Badges</th>
+              <th scope="col">Status</th>
+              <th scope="col">Views</th>
+              <th scope="col">Joined</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody">
+            <tr><td colspan="6" style="text-align:center;color:var(--text-3);padding:2rem">
+              <i class="fas fa-spinner fa-spin"></i> Loading users…
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Edit user modal -->
+<div class="admin-modal-overlay" id="editModal" role="dialog" aria-modal="true" aria-label="Edit user">
+  <div class="admin-modal">
+    <div class="admin-modal-title">
+      <span id="editModalTitle">Edit User</span>
+      <button class="admin-modal-close" onclick="closeEditModal()" aria-label="Close modal">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <input type="hidden" id="editUsername">
+
+    <div class="form-group">
+      <label class="form-label">Badges</label>
+      <div class="badge-checkboxes" id="badgeCheckboxes" role="group" aria-label="Badge selection"></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1rem">
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">
+          <input type="checkbox" id="editIsPremium" style="accent-color:var(--accent)">
+          Premium
         </label>
       </div>
-      <label class="customize-label">Assign Badges</label>
-      <div id="badgeSelectArea" class="badge-select-container">
-        <!-- Badge checkboxes here -->
-      </div>
-      <div style="margin-top: 24px; display: flex; gap: 12px; justify-content: flex-end;">
-        <button class="btn btn-ghost btn-sm" onclick="closeModal('editUserModal')">Cancel</button>
-        <button class="btn btn-primary btn-sm" id="saveUserBtn">Save Changes</button>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">
+          <input type="checkbox" id="editIsAdmin" style="accent-color:var(--accent)">
+          Admin
+        </label>
       </div>
     </div>
+
+    <div class="form-group">
+      <label class="form-label" for="editNewPassword">New Password (optional)</label>
+      <input type="password" id="editNewPassword" class="form-input" placeholder="Leave blank to keep current">
+    </div>
+
+    <div style="display:flex;gap:.75rem;justify-content:flex-end;margin-top:1rem">
+      <button class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveUserEdit()">
+        <i class="fas fa-save"></i> Save Changes
+      </button>
+    </div>
   </div>
+</div>
 
-  <div class="toast-container" id="toastContainer"></div>
+<script src="/js/auth.js"></script>
+<script>
+var _allUsers  = [];
+var _allBadges = {};
 
-  <script src="/js/auth.js"></script>
-  <script>
-    // Security check
-    const user = getCurrentUser();
-    if (!user || user.username !== 'seria') {
-      window.location.href = '/dashboard';
-    }
+document.addEventListener("DOMContentLoaded", async function() {
+  if (!requireAuth()) return;
+  var user = getUser();
+  if (!user || !user.isAdmin) {
+    toast("Admin access required", "error");
+    setTimeout(function() { window.location.href = "/dashboard.html"; }, 1500);
+    return;
+  }
+  document.getElementById("app").innerHTML = buildSidebar("admin");
+  await Promise.all([loadStats(), loadUsers(), loadBadges()]);
+});
 
-    let allBadges = {};
-    let editingUsername = '';
+async function loadStats() {
+  var res = await apiRequest("/api/admin/stats");
+  if (!res || !res.ok) return;
+  var data = await res.json();
+  document.getElementById("adminStatUsers").textContent   = (data.userCount   || 0).toLocaleString();
+  document.getElementById("adminStatPremium").textContent = (data.premiumCount|| 0).toLocaleString();
+  document.getElementById("adminStatViews").textContent   = (data.totalViews  || 0).toLocaleString();
+}
 
-    function showSection(section) {
-      document.querySelectorAll('.admin-nav-item').forEach(item => item.classList.remove('active'));
-      const activeItem = Array.from(document.querySelectorAll('.admin-nav-item')).find(item => item.getAttribute('onclick') === `showSection('${section}')`);
-      if (activeItem) activeItem.classList.add('active');
-      
-      document.getElementById('usersSection').style.display = 'none';
-      document.getElementById('badgesSection').style.display = 'none';
-      document.getElementById('premiumSection').style.display = 'none';
-      document.getElementById('settingsSection').style.display = 'none';
-      
-      document.getElementById(section + 'Section').style.display = 'block';
-      
-      if (section === 'users') loadUsers();
-      if (section === 'badges') loadBadges();
-      if (section === 'premium') loadPremiumLog();
-    }
+async function loadUsers() {
+  var res = await apiRequest("/api/admin/users");
+  if (!res || !res.ok) { toast("Failed to load users", "error"); return; }
+  _allUsers = await res.json();
+  renderUsers(_allUsers);
+}
 
-    async function loadUsers() {
-      try {
-        const res = await fetch('/api/admin/users', {
-          headers: { 'Authorization': 'Bearer ' + getToken() }
-        });
-        const users = await res.json();
-        const tbody = document.getElementById('userTableBody');
-        tbody.innerHTML = users.map(u => `
-          <tr>
-            <td>
-              <div style="display: flex; align-items: center; gap: 10px;">
-                <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--bg-tertiary); overflow: hidden;">
-                  <img src="${u.avatar || ''}" style="width: 100%; height: 100%; object-fit: cover;">
-                </div>
-                <span>${u.username}</span>
-              </div>
-            </td>
-            <td>${u.email || 'N/A'}</td>
-            <td>${u.isPremium ? '<span class="premium-badge">Premium</span>' : '<span style="opacity:0.4">Free</span>'}</td>
-            <td>${(u.badges || []).map(b => `<span class="badge-checkbox" style="display:inline-flex">${b}</span>`).join(' ')}</td>
-            <td>
-              <button class="btn btn-ghost btn-sm" onclick="openEditUser('${u.username}', '${(u.badges || []).join(',')}', ${u.isPremium})">Edit</button>
-            </td>
-          </tr>
-        `).join('');
-      } catch (err) {
-        showToast('Failed to load users', 'error');
-      }
-    }
+async function loadBadges() {
+  var res = await apiRequest("/api/admin/badges");
+  if (res && res.ok) _allBadges = await res.json();
+}
 
-    async function loadBadges() {
-      try {
-        const res = await fetch('/api/admin/badges');
-        allBadges = await res.json();
-        
-        const grid = document.getElementById('badgeGrid');
-        grid.innerHTML = Object.entries(allBadges).map(([key, b]) => `
-          <div class="badge-edit-card">
-            <div class="badge-preview-large">
-              ${b.icon.startsWith('/') || b.icon.startsWith('http') || b.icon.startsWith('data:') ? `<img src="${b.icon}">` : `<span>${b.icon}</span>`}
-            </div>
-            <h4 style="margin-bottom: 4px;">${b.title}</h4>
-            <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 12px;">${b.desc}</p>
-            <button class="btn btn-secondary btn-sm" style="width: 100%;" onclick="uploadBadgeIcon('${key}')">Upload Icon</button>
-          </div>
-        `).join('');
-      } catch (err) {
-        showToast('Failed to load badges', 'error');
-      }
-    }
+function renderUsers(users) {
+  var tbody = document.getElementById("usersTableBody");
+  if (!users.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-3);padding:2rem">No users found</td></tr>';
+    return;
+  }
+  tbody.innerHTML = users.map(function(u) {
+    var badges = (u.badges || []).map(function(b) {
+      return '<span class="admin-badge-tag">' + b + '</span>';
+    }).join("");
+    var statusBadges = [
+      u.isPremium ? '<span class="badge badge-premium">Premium</span>' : '',
+      u.isAdmin   ? '<span class="badge badge-admin">Admin</span>'   : ''
+    ].filter(Boolean).join(" ");
+    var avatarHtml = u.avatar
+      ? '<img src="' + u.avatar + '" alt="' + u.username + '">'
+      : '<span>👤</span>';
+    var views = (u.profileViews || u.views || 0).toLocaleString();
+    var joined = u.createdAt ? new Date(u.createdAt).toLocaleDateString() : "—";
+    return '<tr>' +
+      '<td><div class="admin-user-cell">' +
+        '<div class="admin-avatar">' + avatarHtml + '</div>' +
+        '<div><div class="admin-username">' + u.username + '</div>' +
+        '<div class="admin-email">' + (u.email||"") + '</div></div>' +
+      '</div></td>' +
+      '<td><div class="admin-badge-list">' + (badges || '<span style="color:var(--text-4);font-size:.75rem">none</span>') + '</div></td>' +
+      '<td>' + (statusBadges || '<span style="color:var(--text-4);font-size:.75rem">Free</span>') + '</td>' +
+      '<td>' + views + '</td>' +
+      '<td>' + joined + '</td>' +
+      '<td><div class="admin-actions">' +
+        '<button class="admin-btn primary" onclick="openEditModal('' + u.username + '')">Edit</button>' +
+        '<a href="/' + u.username + '" target="_blank" class="admin-btn">View</a>' +
+      '</div></td>' +
+    '</tr>';
+  }).join("");
+}
 
-    async function loadPremiumLog() {
-      try {
-        const res = await fetch('/api/admin/premium-log', {
-          headers: { 'Authorization': 'Bearer ' + getToken() }
-        });
-        const log = await res.json();
-        const tbody = document.getElementById('premiumLogBody');
-        tbody.innerHTML = log.map(l => `
-          <tr>
-            <td>${l.username}</td>
-            <td>${new Date(l.grantedAt).toLocaleString()}</td>
-            <td>${l.grantedBy}</td>
-          </tr>
-        `).join('');
-      } catch (err) {
-        showToast('Failed to load premium log', 'error');
-      }
-    }
+function filterUsers(query) {
+  var q = query.toLowerCase();
+  var filtered = _allUsers.filter(function(u) {
+    return u.username.toLowerCase().includes(q) || (u.email||"").toLowerCase().includes(q);
+  });
+  renderUsers(filtered);
+}
 
-    function uploadBadgeIcon(key) {
-      const input = document.createElement('input');
-      input.type = 'file';
-      input.accept = 'image/*';
-      input.onchange = async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        
-        const reader = new FileReader();
-        reader.onload = async () => {
-          try {
-            showToast('Uploading...', 'info');
-            const uploadRes = await fetch('/api/upload', {
-              method: 'POST',
-              headers: { 
-                'Authorization': 'Bearer ' + getToken(),
-                'Content-Type': 'application/json'
-              },
-              body: JSON.stringify({
-                file: reader.result,
-                name: file.name
-              })
-            });
-            const uploadData = await uploadRes.json();
-            
-            if (uploadRes.ok) {
-              const updateRes = await fetch('/api/admin/update-badge', {
-                method: 'POST',
-                headers: { 
-                  'Content-Type': 'application/json',
-                  'Authorization': 'Bearer ' + getToken()
-                },
-                body: JSON.stringify({ key, icon: uploadData.url })
-              });
-              if (updateRes.ok) {
-                showToast('Badge icon updated', 'success');
-                loadBadges();
-              }
-            }
-          } catch (err) {
-            showToast('Upload failed', 'error');
-          }
-        };
-        reader.readAsDataURL(file);
-      };
-      input.click();
-    }
+function openEditModal(username) {
+  var user = _allUsers.find(function(u) { return u.username === username; });
+  if (!user) return;
+  document.getElementById("editUsername").value    = username;
+  document.getElementById("editModalTitle").textContent = "Edit: @" + username;
+  document.getElementById("editIsPremium").checked = !!user.isPremium;
+  document.getElementById("editIsAdmin").checked   = !!user.isAdmin;
+  document.getElementById("editNewPassword").value = "";
 
-    function openEditUser(username, currentBadgesStr, isPremium) {
-      editingUsername = username;
-      const currentBadges = currentBadgesStr ? currentBadgesStr.split(',') : [];
-      document.getElementById('editUserTitle').textContent = `Edit ${username}`;
-      document.getElementById('premiumToggle').checked = isPremium;
-      
-      const container = document.getElementById('badgeSelectArea');
-      container.innerHTML = Object.keys(allBadges).map(key => `
-        <label class="badge-checkbox">
-          <input type="checkbox" value="${key}" ${currentBadges.includes(key) ? 'checked' : ''}>
-          ${key}
-        </label>
-      `).join('');
-      
-      document.getElementById('editUserModal').style.display = 'flex';
-    }
+  // Build badge checkboxes
+  var container = document.getElementById("badgeCheckboxes");
+  container.innerHTML = Object.keys(_allBadges).map(function(key) {
+    var checked = (user.badges || []).includes(key);
+    return '<label class="badge-checkbox-item">' +
+      '<input type="checkbox" value="' + key + '"' + (checked ? " checked" : "") + ' style="accent-color:var(--accent)">' +
+      _allBadges[key].title +
+    '</label>';
+  }).join("");
 
-    document.getElementById('saveUserBtn').onclick = async () => {
-      const selected = Array.from(document.querySelectorAll('#badgeSelectArea input:checked')).map(i => i.value);
-      const isPremium = document.getElementById('premiumToggle').checked;
-      
-      try {
-        const res = await fetch('/api/admin/update-user', {
-          method: 'POST',
-          headers: { 
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + getToken()
-          },
-          body: JSON.stringify({ 
-            username: editingUsername, 
-            badges: selected,
-            isPremium: isPremium
-          })
-        });
-        if (res.ok) {
-          showToast('User updated', 'success');
-          closeModal('editUserModal');
-          loadUsers();
-        }
-      } catch (err) {
-        showToast('Update failed', 'error');
-      }
-    };
+  document.getElementById("editModal").classList.add("active");
+}
 
-    function closeModal(id) {
-      document.getElementById(id).style.display = 'none';
-    }
+function closeEditModal() {
+  document.getElementById("editModal").classList.remove("active");
+}
 
-    // Initial load
-    loadUsers();
-    loadBadges();
-  </script>
+async function saveUserEdit() {
+  var username   = document.getElementById("editUsername").value;
+  var isPremium  = document.getElementById("editIsPremium").checked;
+  var isAdmin    = document.getElementById("editIsAdmin").checked;
+  var newPassword= document.getElementById("editNewPassword").value;
+  var badges     = Array.from(document.querySelectorAll("#badgeCheckboxes input:checked")).map(function(el) { return el.value; });
+
+  var payload = { username: username, badges: badges, isPremium: isPremium, isAdmin: isAdmin };
+  if (newPassword) payload.newPassword = newPassword;
+
+  var res = await apiRequest("/api/admin/update-user", { method: "POST", body: JSON.stringify(payload) });
+  if (res && res.ok) {
+    toast("User updated!", "success");
+    closeEditModal();
+    await loadUsers();
+    await loadStats();
+  } else {
+    var err = res ? await res.json().catch(function(){return{};}) : {};
+    toast(err.error || "Failed to update user", "error");
+  }
+}
+
+// Close modal on backdrop click
+document.getElementById("editModal").addEventListener("click", function(e) {
+  if (e.target === this) closeEditModal();
+});
+</script>
 </body>
 </html>

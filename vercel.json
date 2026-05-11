@@ -3,11 +3,36 @@
   "builds": [
     {
       "src": "serve.js",
-      "use": "@vercel/node",
-      "config": {
-        "maxLambdaSize": "50mb"
-      }
+      "use": "@vercel/node"
     }
   ],
-  "routes": [{ "src": "/(.*)", "dest": "/serve.js" }]
+  "routes": [
+    {
+      "src": "/uploads/(.*)",
+      "dest": "/serve.js"
+    },
+    {
+      "src": "/api/(.*)",
+      "dest": "/serve.js"
+    },
+    {
+      "src": "/(.*\\.html)",
+      "dest": "/serve.js"
+    },
+    {
+      "src": "/(.*\\.js)",
+      "dest": "/serve.js"
+    },
+    {
+      "src": "/(.*\\.css)",
+      "dest": "/serve.js"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/serve.js"
+    }
+  ],
+  "env": {
+    "JWT_SECRET": "@jwt_secret"
+  }
 }

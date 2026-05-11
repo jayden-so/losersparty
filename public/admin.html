@@ -122,6 +122,15 @@
       max-width: 500px;
       border: 1px solid var(--border);
     }
+    .premium-badge {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #000;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
   </style>
 </head>
 <body>
@@ -145,6 +154,9 @@
         <div class="admin-nav-item" onclick="showSection('badges')">
           <i class="fas fa-award"></i> Badges
         </div>
+        <div class="admin-nav-item" onclick="showSection('premium')">
+          <i class="fas fa-gem"></i> Premium Log
+        </div>
         <div class="admin-nav-item" onclick="showSection('settings')">
           <i class="fas fa-cog"></i> Site Settings
         </div>
@@ -158,6 +170,7 @@
               <tr>
                 <th>User</th>
                 <th>Email</th>
+                <th>Status</th>
                 <th>Badges</th>
                 <th>Actions</th>
               </tr>
@@ -178,6 +191,22 @@
           </div>
         </div>
 
+        <div id="premiumSection" style="display: none;">
+          <h2>Premium Log</h2>
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Granted At</th>
+                <th>Granted By</th>
+              </tr>
+            </thead>
+            <tbody id="premiumLogBody">
+              <!-- Premium log will be loaded here -->
+            </tbody>
+          </table>
+        </div>
+
         <div id="settingsSection" style="display: none;">
           <h2>Site Settings</h2>
           <p style="color: var(--text-secondary);">Coming soon: Global announcements, maintenance mode, and more.</p>
@@ -189,13 +218,20 @@
   <!-- Edit User Modal -->
   <div id="editUserModal" class="modal">
     <div class="modal-content">
-      <h3 id="editUserTitle">Edit User Badges</h3>
+      <h3 id="editUserTitle">Edit User</h3>
+      <div style="margin-bottom: 20px;">
+        <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+          <input type="checkbox" id="premiumToggle">
+          <span>Premium Access</span>
+        </label>
+      </div>
+      <label class="customize-label">Assign Badges</label>
       <div id="badgeSelectArea" class="badge-select-container">
         <!-- Badge checkboxes here -->
       </div>
       <div style="margin-top: 24px; display: flex; gap: 12px; justify-content: flex-end;">
         <button class="btn btn-ghost btn-sm" onclick="closeModal('editUserModal')">Cancel</button>
-        <button class="btn btn-primary btn-sm" id="saveUserBadgesBtn">Save Changes</button>
+        <button class="btn btn-primary btn-sm" id="saveUserBtn">Save Changes</button>
       </div>
     </div>
   </div>
@@ -215,16 +251,19 @@
 
     function showSection(section) {
       document.querySelectorAll('.admin-nav-item').forEach(item => item.classList.remove('active'));
-      event.currentTarget.classList.add('active');
+      const activeItem = Array.from(document.querySelectorAll('.admin-nav-item')).find(item => item.getAttribute('onclick') === `showSection('${section}')`);
+      if (activeItem) activeItem.classList.add('active');
       
       document.getElementById('usersSection').style.display = 'none';
       document.getElementById('badgesSection').style.display = 'none';
+      document.getElementById('premiumSection').style.display = 'none';
       document.getElementById('settingsSection').style.display = 'none';
       
       document.getElementById(section + 'Section').style.display = 'block';
       
       if (section === 'users') loadUsers();
       if (section === 'badges') loadBadges();
+      if (section === 'premium') loadPremiumLog();
     }
 
     async function loadUsers() {
@@ -245,9 +284,10 @@
               </div>
             </td>
             <td>${u.email || 'N/A'}</td>
+            <td>${u.isPremium ? '<span class="premium-badge">Premium</span>' : '<span style="opacity:0.4">Free</span>'}</td>
             <td>${(u.badges || []).map(b => `<span class="badge-checkbox" style="display:inline-flex">${b}</span>`).join(' ')}</td>
             <td>
-              <button class="btn btn-ghost btn-sm" onclick="openEditUser('${u.username}', '${(u.badges || []).join(',')}')">Edit Badges</button>
+              <button class="btn btn-ghost btn-sm" onclick="openEditUser('${u.username}', '${(u.badges || []).join(',')}', ${u.isPremium})">Edit</button>
             </td>
           </tr>
         `).join('');
@@ -274,6 +314,25 @@
         `).join('');
       } catch (err) {
         showToast('Failed to load badges', 'error');
+      }
+    }
+
+    async function loadPremiumLog() {
+      try {
+        const res = await fetch('/api/admin/premium-log', {
+          headers: { 'Authorization': 'Bearer ' + getToken() }
+        });
+        const log = await res.json();
+        const tbody = document.getElementById('premiumLogBody');
+        tbody.innerHTML = log.map(l => `
+          <tr>
+            <td>${l.username}</td>
+            <td>${new Date(l.grantedAt).toLocaleString()}</td>
+            <td>${l.grantedBy}</td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        showToast('Failed to load premium log', 'error');
       }
     }
 
@@ -325,10 +384,11 @@
       input.click();
     }
 
-    function openEditUser(username, currentBadgesStr) {
+    function openEditUser(username, currentBadgesStr, isPremium) {
       editingUsername = username;
       const currentBadges = currentBadgesStr ? currentBadgesStr.split(',') : [];
-      document.getElementById('editUserTitle').textContent = `Edit Badges for ${username}`;
+      document.getElementById('editUserTitle').textContent = `Edit ${username}`;
+      document.getElementById('premiumToggle').checked = isPremium;
       
       const container = document.getElementById('badgeSelectArea');
       container.innerHTML = Object.keys(allBadges).map(key => `
@@ -341,8 +401,10 @@
       document.getElementById('editUserModal').style.display = 'flex';
     }
 
-    document.getElementById('saveUserBadgesBtn').onclick = async () => {
+    document.getElementById('saveUserBtn').onclick = async () => {
       const selected = Array.from(document.querySelectorAll('#badgeSelectArea input:checked')).map(i => i.value);
+      const isPremium = document.getElementById('premiumToggle').checked;
+      
       try {
         const res = await fetch('/api/admin/update-user', {
           method: 'POST',
@@ -350,10 +412,14 @@
             'Content-Type': 'application/json',
             'Authorization': 'Bearer ' + getToken()
           },
-          body: JSON.stringify({ username: editingUsername, badges: selected })
+          body: JSON.stringify({ 
+            username: editingUsername, 
+            badges: selected,
+            isPremium: isPremium
+          })
         });
         if (res.ok) {
-          showToast('User badges updated', 'success');
+          showToast('User updated', 'success');
           closeModal('editUserModal');
           loadUsers();
         }

@@ -3,273 +3,761 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>REMINISCENT</title>
-  <meta name="description" content="REMINISCENT - Elite collective">
-  <link rel="stylesheet" href="/css/style.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <title>ℭ-oas Terminal</title>
   <style>
-    body { cursor: none; }
-    .custom-cursor {
-      width: 12px; height: 12px;
-      background: var(--accent);
-      border-radius: 50%;
-      position: fixed;
-      pointer-events: none;
-      z-index: 999999;
-      transition: transform 0.1s ease;
-      box-shadow: 0 0 10px var(--accent-glow), 0 0 20px var(--accent-glow);
-    }
-    .custom-cursor-trail {
-      width: 6px; height: 6px;
-      background: var(--accent);
-      border-radius: 50%;
-      position: fixed;
-      pointer-events: none;
-      z-index: 999998;
-      opacity: 0.3;
-      transition: all 0.15s ease;
+    @import url('https://fonts.googleapis.com/css2?family=IM+Fell+English:wght@400;700&family=Cinzel:wght@400;500;700&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
-    .landing-wrapper {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      padding: 60px 20px 80px;
+    body {
+      font-family: 'IM Fell English', serif;
+      background: #000;
+      color: #b30000;
+      overflow-x: hidden;
       position: relative;
-      z-index: 10;
     }
 
-    /* Nav */
-    .top-nav {
-      position: fixed; top: 0; left: 0; right: 0;
-      padding: 16px 32px;
-      display: flex; align-items: center; justify-content: flex-end;
-      gap: 24px;
-      z-index: 100;
-      font-size: 0.8rem;
-      letter-spacing: 2px;
-      text-transform: lowercase;
-    }
-    .top-nav a { color: var(--text2); }
-    .top-nav a:hover { color: var(--text); }
-
-    /* Brand */
-    .brand-section {
-      text-align: center;
-      margin-top: 80px;
-      margin-bottom: 60px;
-      animation: fadeUp 1s ease;
-    }
-    .brand-title {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(2rem, 5vw, 3.5rem);
-      font-weight: 700;
-      letter-spacing: 16px;
-      text-transform: uppercase;
-      color: var(--text);
-      margin-bottom: 12px;
-    }
-    .brand-sub {
-      font-size: 0.75rem;
-      letter-spacing: 6px;
-      text-transform: uppercase;
-      color: var(--text3);
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: 
+        repeating-linear-gradient(
+          to bottom,
+          rgba(139,0,0,0.03) 0px,
+          rgba(139,0,0,0.03) 1px,
+          transparent 2px,
+          transparent 6px
+        ),
+        radial-gradient(ellipse at 20% 80%, rgba(178,34,34,0.04) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 999;
+      animation: bloodPulse 8s ease-in-out infinite;
     }
 
-    /* Members Grid */
-    .members-grid {
+    @keyframes bloodPulse {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 1; }
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: 
+        radial-gradient(circle at 30% 20%, rgba(139,0,0,0.08) 0%, transparent 40%),
+        radial-gradient(circle at 70% 80%, rgba(178,34,34,0.06) 0%, transparent 50%),
+        radial-gradient(circle at center, transparent 40%, rgba(0,0,0,1) 100%);
+      pointer-events: none;
+      z-index: 998;
+    }
+
+    body.glitch::before {
+      animation: glitch 0.3s linear infinite;
+    }
+
+    @keyframes glitch {
+      0%, 100% { transform: translate(0); }
+      20% { transform: translate(-2px, 2px); }
+      40% { transform: translate(-2px, -2px); }
+      60% { transform: translate(2px, 2px); }
+      80% { transform: translate(2px, -2px); }
+    }
+
+    /* Intro Screen */
+    .intro {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle, #1a0000, #000);
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-      gap: 24px;
-      max-width: 600px;
-      width: 100%;
-      animation: fadeUp 1.2s ease;
+      place-items: center;
+      text-align: center;
+      z-index: 2000;
+      cursor: pointer;
     }
 
-    .member-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      transition: var(--transition);
-      cursor: none;
+    .intro h1 {
+      font-size: 56px;
+      font-weight: 700;
+      font-family: 'Cinzel', serif;
+      color: #ff4444;
+      letter-spacing: 8px;
+      text-shadow: 
+        0 0 20px #8b0000,
+        0 0 40px #b30000,
+        0 0 60px #8b0000,
+        2px 2px 0 #000,
+        -2px -2px 0 #000;
+      border-bottom: 3px solid #8b0000;
+      padding-bottom: 15px;
+      position: relative;
+      animation: bloodDrip 4s ease-in-out infinite;
     }
-    .member-card:hover { transform: translateY(-4px); }
-    .member-card:hover .member-avatar { border-color: var(--accent); box-shadow: 0 0 20px var(--accent-glow); }
 
-    .member-avatar {
-      width: 110px; height: 110px;
-      border-radius: 8px;
+    .intro h1::after {
+      content: "";
+      position: absolute;
+      bottom: -10px;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background: linear-gradient(90deg, transparent, #8b0000, transparent);
+      animation: bloodFlow 3s linear infinite;
+    }
+
+    @keyframes bloodDrip {
+      0%, 100% { 
+        text-shadow: 0 0 20px #8b0000, 0 0 40px #b30000, 0 0 60px #8b0000;
+        transform: scale(1);
+      }
+      50% { 
+        text-shadow: 0 0 30px #ff0000, 0 0 60px #ff4444, 0 0 90px #8b0000;
+        transform: scale(1.02);
+      }
+    }
+
+    @keyframes bloodFlow {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .intro p {
+      color: #660000;
+      margin-top: 30px;
+      font-size: 18px;
+      letter-spacing: 4px;
+      text-shadow: 0 0 10px #8b0000;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 1; }
+    }
+
+    .intro.hide {
+      opacity: 0;
+      visibility: hidden;
+      transition: 3s ease;
+    }
+
+    /* Title */
+    .title {
+      text-align: center;
+      font-size: 44px;
+      font-weight: 700;
+      font-family: 'Cinzel', serif;
+      margin: 80px 0 100px;
+      color: #ff4444;
+      letter-spacing: 6px;
+      text-shadow: 
+        0 0 15px #8b0000,
+        2px 2px 0 #000,
+        -2px -2px 0 #000;
+      position: relative;
+    }
+
+    .title::after {
+      content: "AE";
+      position: absolute;
+      bottom: -25px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 14px;
+      color: #660000;
+      letter-spacing: 2px;
+      text-shadow: 0 0 10px #8b0000;
+      animation: flicker 3s linear infinite;
+    }
+
+    @keyframes flicker {
+      0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; }
+      20%, 24%, 55% { opacity: 0.3; }
+    }
+
+    /* Main Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 35px;
+      padding: 60px;
+      max-width: 1500px;
+      margin: 0 auto;
+    }
+
+    /* Card Styles */
+    .card {
+      background: linear-gradient(160deg, #0a0000, #1a000a);
+      border: 1px solid rgba(139,0,0,0.4);
+      border-radius: 0;
+      height: 300px;
+      position: relative;
       overflow: hidden;
-      border: 1px solid var(--border2);
-      transition: var(--transition);
-      background: var(--bg2);
+      opacity: 0;
+      transform: translateY(50px) scale(0.95);
+      transition: all 1.2s cubic-bezier(0.22, 0.44, 0.38, 0.94);
+      cursor: pointer;
+      box-shadow: 
+        0 20px 40px rgba(139,0,0,0.4),
+        inset 0 1px 0 rgba(139,0,0,0.1);
     }
-    .member-avatar img {
-      width: 100%; height: 100%;
-      object-fit: cover;
-      filter: grayscale(30%);
-      transition: var(--transition);
-    }
-    .member-card:hover .member-avatar img { filter: grayscale(0%); }
 
-    .member-name {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 0.75rem;
-      letter-spacing: 3px;
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, 
+        transparent, 
+        #ff4444, 
+        #8b0000,
+        transparent
+      );
+      animation: bloodSweep 3s linear infinite;
+      box-shadow: 0 0 10px #8b0000;
+    }
+
+    @keyframes bloodSweep {
+      0% { transform: translateX(-100%) scaleX(0.5); }
+      50% { transform: translateX(0) scaleX(1.2); }
+      100% { transform: translateX(100%) scaleX(0.5); }
+    }
+
+    .card.revealed {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .card.unlocked {
+      border-color: #ff4444;
+      box-shadow: 
+        0 30px 60px rgba(139,0,0,0.6),
+        0 0 40px rgba(139,0,0,0.4),
+        inset 0 1px 0 rgba(139,0,0,0.2);
+      animation: unlockPulse 1s ease-out;
+    }
+
+    @keyframes unlockPulse {
+      0% { box-shadow: 0 30px 60px rgba(139,0,0,0.6), 0 0 40px rgba(139,0,0,0.4); }
+      50% { box-shadow: 0 30px 60px rgba(255,68,68,0.8), 0 0 60px rgba(139,0,0,0.8); }
+      100% { box-shadow: 0 30px 60px rgba(139,0,0,0.6), 0 0 40px rgba(139,0,0,0.4); }
+    }
+
+    .card:hover {
+      transform: translateY(-15px) scale(1.02);
+      border-color: #ff6666;
+      box-shadow: 
+        0 40px 80px rgba(139,0,0,0.8),
+        0 0 60px rgba(139,0,0,0.6),
+        inset 0 2px 10px rgba(139,0,0,0.2);
+      background: linear-gradient(160deg, #150000, #25000a);
+    }
+
+    .banner {
+      height: 110px;
+      background: linear-gradient(to bottom, 
+        rgba(10,0,0,0.95), 
+        rgba(26,0,10,1)
+      );
+      position: relative;
+      border-bottom: 2px solid rgba(139,0,0,0.6);
+    }
+
+    .banner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url('https://i.pinimg.com/originals/13/56/e5/1356e5ff229a2270742a7b83cac46e83.gif');
+      background-size: cover;
+      opacity: 0.15;
+      filter: grayscale(1) sepia(0.8) brightness(0.5) contrast(1.5);
+      mix-blend-mode: multiply;
+    }
+
+    .avatar {
+      width: 85px;
+      height: 85px;
+      border-radius: 4px;
+      position: absolute;
+      top: 60px;
+      left: 25px;
+      background-size: cover;
+      border: 3px solid #8b0000;
+      box-shadow: 
+        inset 0 0 20px rgba(0,0,0,0.9),
+        0 0 20px rgba(139,0,0,0.6),
+        2px 2px 0 #000;
+      transition: all 0.5s ease;
+      filter: contrast(1.2) saturate(0.8);
+    }
+
+    .card:hover .avatar {
+      border-color: #ff4444;
+      box-shadow: 
+        inset 0 0 25px rgba(0,0,0,1),
+        0 0 35px rgba(139,0,0,0.9),
+        2px 2px 0 #000;
+      transform: scale(1.1) rotate(2deg);
+      filter: contrast(1.4) saturate(1);
+    }
+
+    .content {
+      padding: 60px 30px 30px;
+    }
+
+    .name {
+      font-size: 23px;
+      font-weight: 700;
+      font-family: 'Cinzel', serif;
+      color: #ff4444;
+      margin-bottom: 8px;
+      letter-spacing: 2px;
+      text-shadow: 
+        0 0 10px #8b0000,
+        2px 2px 0 #000;
+    }
+
+    .role {
+      font-size: 13px;
+      color: #990000;
       text-transform: uppercase;
-      color: var(--text2);
-      transition: var(--transition);
+      letter-spacing: 4px;
+      opacity: 0.95;
+      text-shadow: 0 0 8px #8b0000;
+      font-weight: 700;
     }
-    .member-card:hover .member-name { color: var(--text); }
 
-    /* Footer */
-    .landing-footer {
-      margin-top: 80px;
+    .desc {
+      font-size: 14px;
+      color: #660000;
+      margin-top: 16px;
+      line-height: 1.5;
+      font-style: italic;
+      position: relative;
+      text-shadow: 0 0 5px rgba(139,0,0,0.5);
+    }
+
+    .desc::before {
+      content: "† ";
+      color: #8b0000;
+      text-shadow: 0 0 8px #8b0000;
+      animation: daggerTwitch 4s ease-in-out infinite;
+    }
+
+    @keyframes daggerTwitch {
+      0%, 90%, 100% { transform: rotate(0deg); }
+      5% { transform: rotate(-5deg); }
+      15% { transform: rotate(3deg); }
+      25% { transform: rotate(-2deg); }
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.98);
+      backdrop-filter: blur(15px) saturate(0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 3000;
+    }
+
+    .modal.show {
+      display: flex;
+      animation: modalRise 0.8s cubic-bezier(0.22, 0.44, 0.38, 0.94);
+    }
+
+    @keyframes modalRise {
+      from {
+        opacity: 0;
+        transform: translateY(100px) scale(0.8);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-content {
+      background: linear-gradient(160deg, #100000, #200008);
+      border: 2px solid #8b0000;
+      padding: 50px;
+      border-radius: 8px;
+      width: 450px;
       text-align: center;
-      font-size: 0.7rem;
-      color: var(--text3);
-      letter-spacing: 2px;
+      box-shadow: 
+        0 40px 100px rgba(139,0,0,0.7),
+        0 0 80px rgba(139,0,0,0.4),
+        inset 0 2px 10px rgba(139,0,0,0.1);
+      position: relative;
     }
 
-    /* No members state */
-    .no-members {
-      text-align: center;
-      color: var(--text3);
-      font-size: 0.85rem;
-      padding: 60px 0;
-      letter-spacing: 2px;
+    .modal-content::before {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      background: linear-gradient(45deg, 
+        #ff4444, 
+        #8b0000, 
+        #660000,
+        #ff4444
+      );
+      border-radius: 10px;
+      z-index: -1;
+      animation: bloodBorder 2s ease-in-out infinite;
+      filter: blur(2px);
     }
 
-    @media (max-width: 600px) {
-      .members-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
-      .member-avatar { width: 100%; height: auto; aspect-ratio: 1; }
-      .brand-title { letter-spacing: 8px; }
-      .top-nav { padding: 12px 16px; gap: 16px; }
+    @keyframes bloodBorder {
+      0%, 100% { opacity: 0.7; transform: rotate(0deg); }
+      50% { opacity: 1; transform: rotate(180deg); }
+    }
+
+    .modal-avatar {
+      width: 140px;
+      height: 140px;
+      border-radius: 6px;
+      margin: 0 auto 30px;
+      background-size: cover;
+      border: 4px solid #8b0000;
+      box-shadow: 
+        inset 0 0 30px rgba(0,0,0,1),
+        0 0 40px rgba(139,0,0,0.8);
+      transition: all 0.5s ease;
+      filter: contrast(1.3);
+    }
+
+    .modal-avatar:hover {
+      transform: scale(1.15) rotate(5deg);
+      box-shadow: 
+        inset 0 0 35px rgba(0,0,0,1),
+        0 0 60px rgba(139,0,0,1);
+      filter: contrast(1.5) brightness(1.1);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 20px;
+      right: 25px;
+      cursor: pointer;
+      color: #ff4444;
+      font-size: 30px;
+      font-weight: 700;
+      font-family: 'Cinzel', serif;
+      transition: all 0.4s ease;
+      text-shadow: 0 0 15px #8b0000;
+    }
+
+    .modal-close:hover {
+      color: #ff6666;
+      text-shadow: 
+        0 0 20px #ff4444,
+        2px 2px 0 #000;
+      transform: scale(1.3) rotate(90deg);
+    }
+
+    .modal-content h2 {
+      color: #ff4444;
+      font-size: 28px;
+      font-weight: 700;
+      font-family: 'Cinzel', serif;
+      margin: 0 0 20px;
+      letter-spacing: 3px;
+      text-shadow: 
+        0 0 15px #8b0000,
+        2px 2px 0 #000;
+    }
+
+    .modal-content p {
+      color: #990000;
+      font-size: 16px;
+      margin: 15px 0;
+      line-height: 1.7;
+      text-shadow: 0 0 8px rgba(139,0,0,0.6);
+    }
+
+    /* Mute Button */
+    #muteBtn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 4000;
+      background: #1a0000;
+      border: 1px solid #8b0000;
+      color: #ff4444;
+      font-size: 20px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-family: 'Cinzel', serif;
+      box-shadow: 0 0 15px rgba(139,0,0,0.5);
+      transition: all 0.3s ease;
+      letter-spacing: 1px;
+    }
+
+    #muteBtn:hover {
+      background: #2a0000;
+      box-shadow: 0 0 25px rgba(139,0,0,0.8);
+      border-color: #ff4444;
+    }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .grid {
+        grid-template-columns: repeat(3, 1fr);
+        padding: 40px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 25px;
+        padding: 25px;
+      }
+      .intro h1 { font-size: 40px; letter-spacing: 5px; }
+      .title { font-size: 32px; margin: 50px 0 70px; }
+      .modal-content { width: 95%; padding: 40px 25px; }
+    }
+
+    @media (max-width: 480px) {
+      .grid { grid-template-columns: 1fr; }
+      .intro h1 { font-size: 32px; }
     }
   </style>
 </head>
 <body>
-  <!-- Loader -->
-  <div class="page-loader" id="pageLoader">
-    <div class="loader-content">
-      <div class="loader-brand">REMINISCENT</div>
-      <div class="loader-spinner"></div>
+
+  <!-- Background Music -->
+  <audio id="bgMusic" loop>
+    <source src="https://cdn.pixabay.com/download/audio/2026/04/01/audio_ccff40b4f0.mp3?filename=atlasaudio-horror-ambience-512255.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Mute Toggle -->
+  <button id="muteBtn" style="display:none;">🔊</button>
+
+  <!-- Intro Screen -->
+  <div class="intro" id="intro">
+    <div>
+      <h1>ℭ-oas Roster</h1>
+      <p>Enter To View</p>
     </div>
   </div>
 
-  <!-- Custom Cursor -->
-  <div class="custom-cursor" id="cursor"></div>
-  <div class="custom-cursor-trail" id="cursorTrail"></div>
+  <!-- Main Title -->
+  <h1 class="title">Main Roster</h1>
 
-  <!-- Particles -->
-  <div class="particles-layer" id="particles"></div>
+  <!-- Cards Grid -->
+  <div class="grid">
+    <!-- Profanity -->
+    <div class="card" data-name="Profanity | Oppressionist" data-role="Founder" data-desc="Humans are the root of all evil">
+      <div class="banner"></div>
+      <div class="avatar" style="background-image:url('https://i.pinimg.com/736x/83/73/56/8373560616a827f2dacc0f646416c921.jpg');"></div>
+      <div class="content">
+        <div class="name">Profanity | Oppressionist</div>
+        <div class="role">Founder</div>
+        <div class="desc">Humans are the root of all evil</div>
+      </div>
+    </div>
 
-  <!-- Anti-devtools -->
-  <div class="devtools-overlay" id="devtoolsOverlay">
-    <h1>ACCESS DENIED</h1>
-    <p>Developer tools are not permitted.</p>
+    <!-- Glock -->
+    <div class="card" data-name="Glock" data-role="Co-Owner" data-desc="The blood of my beloved is my blood.">
+      <div class="banner"></div>
+      <div class="avatar" style="background-image:url('https://i.pinimg.com/736x/d2/f2/a5/d2f2a543b6ce395e98a572b5f04203bb.jpg');"></div>
+      <div class="content">
+        <div class="name">Glock</div>
+        <div class="role">Co-Owner</div>
+        <div class="desc">The blood of my beloved is my blood.</div>
+      </div>
+    </div>
+
+    <!-- Valentine -->
+    <div class="card" data-name="Valentine" data-role="CEO" data-desc="Happy to be here">
+      <div class="banner"></div>
+      <div class="avatar" style="background-image:url('https://i.pinimg.com/736x/70/68/11/7068114b8281581b056be24ba036327a.jpg');"></div>
+      <div class="content">
+        <div class="name">Valentine</div>
+        <div class="role">CEO</div>
+        <div class="desc">Happy to be here</div>
+      </div>
+    </div>
+
+    <!-- Cold -->
+    <div class="card" data-name="Cold" data-role="Co-Founder" data-desc="Probably ruining things">
+      <div class="banner"></div>
+      <div class="avatar" style="background-image:url('https://i.pinimg.com/736x/7b/ca/39/7bca3956e4a3aef125ce6f2879221e00.jpg');"></div>
+      <div class="content">
+        <div class="name">Cold</div>
+        <div class="role">Co-Founder</div>
+        <div class="desc">Probably ruining things</div>
+      </div>
+    </div>
+
+    <!-- Coach -->
+    <div class="card" data-name="Coach" data-role="High Ranked Member" data-desc="Death Within Silence">
+      <div class="banner"></div>
+      <div class="avatar" style="background-image:url('https://i.pinimg.com/736x/88/48/26/884826220dc643e521f681d20fe99f97.jpg');"></div>
+      <div class="content">
+        <div class="name">Coach</div>
+        <div class="role">High Ranked Member</div>
+        <div class="desc">Death within silence</div>
+      </div>
+    </div>
+
+    <!-- Realm -->
+    <div class="card" data-name="Realm" data-role="High Ranked Member" data-desc="My heart is tied to the ones I love">
+      <div class="banner"></div>
+      <div class="avatar" style="background-image:url('https://i.pinimg.com/736x/a5/69/32/a56932b3ef946ce0b58e3b0b88803419.jpg');"></div>
+      <div class="content">
+        <div class="name">Realm</div>
+        <div class="role">High Ranked Member</div>
+        <div class="desc">My heart is tied to the ones i love</div>
+      </div>
+    </div>
+
+    <!-- Bladed -->
+    <div class="card" data-name="Bladed" data-role="High Ranked Member" data-desc="A sharp idea always cutsく">
+      <div class="banner"></div>
+      <div class="avatar" style="background-image:url('https://i.pinimg.com/736x/a3/31/ea/a331ea2144917ac2af3ab73708b6e514.jpg');"></div>
+      <div class="content">
+        <div class="name">Bladed</div>
+        <div class="role">High Ranked Member</div>
+        <div class="desc">A sharp idea always cutsく</div>
+      </div>
+    </div>
+
+    <!-- Silent -->
+    <div class="card" data-name="Silent" data-role="High Ranked Member" data-desc="Making my way downtown">
+      <div class="banner"></div>
+      <div class="avatar" style="background-image:url('https://i.pinimg.com/736x/bf/b2/ab/bfb2ab3d057d07ddb59005c10bd58982.jpg');"></div>
+      <div class="content">
+        <div class="name">Silent</div>
+        <div class="role">High Ranked Member</div>
+        <div class="desc">Making my way downtown</div>
+      </div>
+    </div>
+
+    <!-- Beamed -->
+    <div class="card" data-name="Beamed" data-role="High Ranked Member" data-desc="A good coder makes code that a computer understand, a great coder makes code human can understand.">
+      <div class="banner"></div>
+      <div class="avatar" style="background-image:url('https://i.pinimg.com/736x/37/ea/92/37ea92d87a2001d1bdb04e0cc9fdac67.jpg');"></div>
+      <div class="content">
+        <div class="name">Beamed</div>
+        <div class="role">High Ranked Member</div>
+        <div class="desc">A good coder makes code that a computer understand, a great coder makes code human can understand.</div>
+      </div>
+    </div>
   </div>
 
-  <!-- Nav (hidden admin access at /admin/login) -->
-  <nav class="top-nav"></nav>
-
-  <!-- Main -->
-  <div class="landing-wrapper">
-    <div class="brand-section">
-      <h1 class="brand-title">REMINISCENT</h1>
-      <p class="brand-sub">we do not condone violence</p>
-    </div>
-
-    <div class="members-grid" id="membersGrid">
-      <div class="no-members">loading members...</div>
-    </div>
-
-    <div class="landing-footer">
-      <p>© 2024 REMINISCENT — ALL RIGHTS RESERVED</p>
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <div class="modal-content">
+      <div class="modal-close" id="close">†</div>
+      <div class="modal-avatar" id="mAvatar"></div>
+      <h2 id="mName"></h2>
+      <p id="mRole"></p>
+      <p id="mDesc"></p>
     </div>
   </div>
 
   <script>
-    // ===== LOADER =====
-    window.addEventListener('load', () => {
-      setTimeout(() => document.getElementById('pageLoader').classList.add('hidden'), 800);
+    const intro = document.getElementById("intro");
+    const cards = document.querySelectorAll(".card");
+    const modal = document.getElementById("modal");
+    const mName = document.getElementById("mName");
+    const mRole = document.getElementById("mRole");
+    const mDesc = document.getElementById("mDesc");
+    const mAvatar = document.getElementById("mAvatar");
+    const close = document.getElementById("close");
+    const bgMusic = document.getElementById("bgMusic");
+    const muteBtn = document.getElementById("muteBtn");
+
+    // Intro click — starts music and reveals cards
+    intro.addEventListener("click", () => {
+      // Start music on user interaction
+      bgMusic.volume = 0.5;
+      bgMusic.play().catch(() => {});
+
+      // Show mute button
+      muteBtn.style.display = "block";
+
+      document.body.classList.add("glitch");
+      setTimeout(() => document.body.classList.remove("glitch"), 1000);
+
+      intro.classList.add("hide");
+
+      cards.forEach((card, index) => {
+        setTimeout(() => {
+          card.classList.add("revealed");
+          setTimeout(() => card.classList.add("unlocked"), 600);
+        }, index * 200);
+      });
+
+      setTimeout(() => intro.remove(), 1500);
     });
 
-    // ===== CUSTOM CURSOR =====
-    const cursor = document.getElementById('cursor');
-    const trail = document.getElementById('cursorTrail');
-    document.addEventListener('mousemove', (e) => {
-      cursor.style.left = e.clientX - 6 + 'px';
-      cursor.style.top = e.clientY - 6 + 'px';
-      setTimeout(() => {
-        trail.style.left = e.clientX - 3 + 'px';
-        trail.style.top = e.clientY - 3 + 'px';
-      }, 50);
+    // Mute toggle
+    muteBtn.addEventListener("click", () => {
+      bgMusic.muted = !bgMusic.muted;
+      muteBtn.textContent = bgMusic.muted ? "🔇" : "🔊";
     });
 
-    // ===== PARTICLES =====
-    const particlesEl = document.getElementById('particles');
-    for (let i = 0; i < 25; i++) {
-      const p = document.createElement('div');
-      p.className = 'particle';
-      p.style.left = Math.random() * 100 + '%';
-      p.style.width = (Math.random() * 3 + 1) + 'px';
-      p.style.height = p.style.width;
-      p.style.animationDuration = (Math.random() * 20 + 15) + 's';
-      p.style.animationDelay = (Math.random() * 10) + 's';
-      particlesEl.appendChild(p);
-    }
+    // Card click — open modal
+    cards.forEach(card => {
+      card.addEventListener("click", () => {
+        document.body.classList.add("glitch");
+        setTimeout(() => document.body.classList.remove("glitch"), 300);
 
-    // ===== ANTI-DEVTOOLS =====
-    const overlay = document.getElementById('devtoolsOverlay');
-    let devtoolsOpen = false;
-    const isMobile = /Android|iPhone|iPad|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-    const check = () => {
-      if (isMobile) return; // Don't check on mobile
-      const threshold = 160;
-      if (window.outerWidth - window.innerWidth > threshold || window.outerHeight - window.innerHeight > threshold) {
-        if (!devtoolsOpen) { devtoolsOpen = true; overlay.classList.add('active'); }
-      } else {
-        if (devtoolsOpen) { devtoolsOpen = false; overlay.classList.remove('active'); }
+        mName.textContent = card.dataset.name || card.querySelector(".name").textContent;
+        mRole.textContent = card.dataset.role || card.querySelector(".role").textContent;
+        mDesc.textContent = card.dataset.desc || card.querySelector(".desc").textContent;
+        mAvatar.style.backgroundImage = card.querySelector(".avatar").style.backgroundImage;
+        modal.classList.add("show");
+      });
+    });
+
+    // Close modal
+    close.addEventListener("click", () => {
+      document.body.classList.add("glitch");
+      setTimeout(() => document.body.classList.remove("glitch"), 200);
+      modal.classList.remove("show");
+    });
+
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) {
+        document.body.classList.add("glitch");
+        setTimeout(() => document.body.classList.remove("glitch"), 200);
+        modal.classList.remove("show");
       }
-    };
-    setInterval(check, 1000);
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) || (e.ctrlKey && e.key === 'U')) {
+    });
+
+    // Random glitch flicker
+    setInterval(() => {
+      if (Math.random() < 0.1) {
+        document.body.classList.add("glitch");
+        setTimeout(() => document.body.classList.remove("glitch"), 100);
+      }
+    }, 3000);
+
+    // Disable right-click
+    document.addEventListener("contextmenu", e => e.preventDefault());
+
+    // Block devtools keyboard shortcuts
+    document.addEventListener("keydown", e => {
+      if (
+        e.key === "F12" ||
+        (e.ctrlKey && e.shiftKey && ["I","J","C"].includes(e.key)) ||
+        (e.ctrlKey && e.key === "U")
+      ) {
         e.preventDefault();
       }
     });
-    document.addEventListener('contextmenu', (e) => e.preventDefault());
-
-    // ===== LOAD MEMBERS =====
-    async function loadMembers() {
-      try {
-        const res = await fetch('/api/members');
-        const members = await res.json();
-        const grid = document.getElementById('membersGrid');
-
-        if (!members.length) {
-          grid.innerHTML = '<div class="no-members">NO MEMBERS YET</div>';
-          return;
-        }
-
-        grid.innerHTML = members.map(m => `
-          <a href="/${m.username}" class="member-card">
-            <div class="member-avatar">
-              ${m.avatar ? `<img src="${m.avatar}" alt="${m.displayName}">` : `<div style="width:100%;height:100%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:2rem;color:var(--text3);">?</div>`}
-            </div>
-            <span class="member-name">${m.displayName || m.username}</span>
-          </a>
-        `).join('');
-      } catch (e) {
-        document.getElementById('membersGrid').innerHTML = '<div class="no-members">FAILED TO LOAD</div>';
-      }
-    }
-    loadMembers();
   </script>
 </body>
 </html>

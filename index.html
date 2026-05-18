@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>REMINISCENT</title>
+  <meta name="description" content="REMINISCENT - Elite collective">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <style>
+    body { cursor: none; }
+    .custom-cursor {
+      width: 12px; height: 12px;
+      background: var(--accent);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 999999;
+      transition: transform 0.1s ease;
+      box-shadow: 0 0 10px var(--accent-glow), 0 0 20px var(--accent-glow);
+    }
+    .custom-cursor-trail {
+      width: 6px; height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 999998;
+      opacity: 0.3;
+      transition: all 0.15s ease;
+    }
+
+    .landing-wrapper {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 60px 20px 80px;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Nav */
+    .top-nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      padding: 16px 32px;
+      display: flex; align-items: center; justify-content: flex-end;
+      gap: 24px;
+      z-index: 100;
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      text-transform: lowercase;
+    }
+    .top-nav a { color: var(--text2); }
+    .top-nav a:hover { color: var(--text); }
+
+    /* Brand */
+    .brand-section {
+      text-align: center;
+      margin-top: 80px;
+      margin-bottom: 60px;
+      animation: fadeUp 1s ease;
+    }
+    .brand-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 700;
+      letter-spacing: 16px;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .brand-sub {
+      font-size: 0.75rem;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      color: var(--text3);
+    }
+
+    /* Members Grid */
+    .members-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 24px;
+      max-width: 600px;
+      width: 100%;
+      animation: fadeUp 1.2s ease;
+    }
+
+    .member-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      transition: var(--transition);
+      cursor: none;
+    }
+    .member-card:hover { transform: translateY(-4px); }
+    .member-card:hover .member-avatar { border-color: var(--accent); box-shadow: 0 0 20px var(--accent-glow); }
+
+    .member-avatar {
+      width: 110px; height: 110px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border2);
+      transition: var(--transition);
+      background: var(--bg2);
+    }
+    .member-avatar img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      filter: grayscale(30%);
+      transition: var(--transition);
+    }
+    .member-card:hover .member-avatar img { filter: grayscale(0%); }
+
+    .member-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--text2);
+      transition: var(--transition);
+    }
+    .member-card:hover .member-name { color: var(--text); }
+
+    /* Footer */
+    .landing-footer {
+      margin-top: 80px;
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--text3);
+      letter-spacing: 2px;
+    }
+
+    /* No members state */
+    .no-members {
+      text-align: center;
+      color: var(--text3);
+      font-size: 0.85rem;
+      padding: 60px 0;
+      letter-spacing: 2px;
+    }
+
+    @media (max-width: 600px) {
+      .members-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+      .member-avatar { width: 100%; height: auto; aspect-ratio: 1; }
+      .brand-title { letter-spacing: 8px; }
+      .top-nav { padding: 12px 16px; gap: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Loader -->
+  <div class="page-loader" id="pageLoader">
+    <div class="loader-content">
+      <div class="loader-brand">REMINISCENT</div>
+      <div class="loader-spinner"></div>
+    </div>
+  </div>
+
+  <!-- Custom Cursor -->
+  <div class="custom-cursor" id="cursor"></div>
+  <div class="custom-cursor-trail" id="cursorTrail"></div>
+
+  <!-- Particles -->
+  <div class="particles-layer" id="particles"></div>
+
+  <!-- Anti-devtools -->
+  <div class="devtools-overlay" id="devtoolsOverlay">
+    <h1>ACCESS DENIED</h1>
+    <p>Developer tools are not permitted.</p>
+  </div>
+
+  <!-- Nav -->
+  <nav class="top-nav">
+    <a href="/admin/login">admin</a>
+  </nav>
+
+  <!-- Main -->
+  <div class="landing-wrapper">
+    <div class="brand-section">
+      <h1 class="brand-title">REMINISCENT</h1>
+      <p class="brand-sub">we do not condone violence</p>
+    </div>
+
+    <div class="members-grid" id="membersGrid">
+      <div class="no-members">loading members...</div>
+    </div>
+
+    <div class="landing-footer">
+      <p>© 2024 REMINISCENT — ALL RIGHTS RESERVED</p>
+    </div>
+  </div>
+
+  <script>
+    // ===== LOADER =====
+    window.addEventListener('load', () => {
+      setTimeout(() => document.getElementById('pageLoader').classList.add('hidden'), 800);
+    });
+
+    // ===== CUSTOM CURSOR =====
+    const cursor = document.getElementById('cursor');
+    const trail = document.getElementById('cursorTrail');
+    document.addEventListener('mousemove', (e) => {
+      cursor.style.left = e.clientX - 6 + 'px';
+      cursor.style.top = e.clientY - 6 + 'px';
+      setTimeout(() => {
+        trail.style.left = e.clientX - 3 + 'px';
+        trail.style.top = e.clientY - 3 + 'px';
+      }, 50);
+    });
+
+    // ===== PARTICLES =====
+    const particlesEl = document.getElementById('particles');
+    for (let i = 0; i < 25; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.width = (Math.random() * 3 + 1) + 'px';
+      p.style.height = p.style.width;
+      p.style.animationDuration = (Math.random() * 20 + 15) + 's';
+      p.style.animationDelay = (Math.random() * 10) + 's';
+      particlesEl.appendChild(p);
+    }
+
+    // ===== ANTI-DEVTOOLS =====
+    const overlay = document.getElementById('devtoolsOverlay');
+    let devtoolsOpen = false;
+    const check = () => {
+      const threshold = 160;
+      if (window.outerWidth - window.innerWidth > threshold || window.outerHeight - window.innerHeight > threshold) {
+        if (!devtoolsOpen) { devtoolsOpen = true; overlay.classList.add('active'); }
+      } else {
+        if (devtoolsOpen) { devtoolsOpen = false; overlay.classList.remove('active'); }
+      }
+    };
+    setInterval(check, 1000);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) || (e.ctrlKey && e.key === 'U')) {
+        e.preventDefault();
+      }
+    });
+    document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    // ===== LOAD MEMBERS =====
+    async function loadMembers() {
+      try {
+        const res = await fetch('/api/members');
+        const members = await res.json();
+        const grid = document.getElementById('membersGrid');
+
+        if (!members.length) {
+          grid.innerHTML = '<div class="no-members">NO MEMBERS YET</div>';
+          return;
+        }
+
+        grid.innerHTML = members.map(m => `
+          <a href="/${m.username}" class="member-card">
+            <div class="member-avatar">
+              ${m.avatar ? `<img src="${m.avatar}" alt="${m.displayName}">` : `<div style="width:100%;height:100%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:2rem;color:var(--text3);">?</div>`}
+            </div>
+            <span class="member-name">${m.displayName || m.username}</span>
+          </a>
+        `).join('');
+      } catch (e) {
+        document.getElementById('membersGrid').innerHTML = '<div class="no-members">FAILED TO LOAD</div>';
+      }
+    }
+    loadMembers();
+  </script>
+</body>
+</html>

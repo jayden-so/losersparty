@@ -174,23 +174,25 @@
     <p>Developer tools are not permitted.</p>
   </div>
 
-  <!-- Nav -->
-  <nav class="top-nav">
-    <a href="/admin/login">may god be with us</a>
-  </nav>
+  <!-- Nav (hidden admin access at /admin/login) -->
+  <nav class="top-nav"></nav>
 
   <!-- Main -->
   <div class="landing-wrapper">
     <div class="brand-section">
       <h1 class="brand-title">REMINISCENT</h1>
-      <p class="brand-sub">Love is weakness, but also strength.</p>
+      <p class="brand-sub">we do not condone violence</p>
     </div>
 
     <div class="members-grid" id="membersGrid">
       <div class="no-members">loading members...</div>
     </div>
 
-    
+    <div class="landing-footer">
+      <p>© 2024 REMINISCENT — ALL RIGHTS RESERVED</p>
+    </div>
+  </div>
+
   <script>
     // ===== LOADER =====
     window.addEventListener('load', () => {
@@ -225,7 +227,9 @@
     // ===== ANTI-DEVTOOLS =====
     const overlay = document.getElementById('devtoolsOverlay');
     let devtoolsOpen = false;
+    const isMobile = /Android|iPhone|iPad|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
     const check = () => {
+      if (isMobile) return; // Don't check on mobile
       const threshold = 160;
       if (window.outerWidth - window.innerWidth > threshold || window.outerHeight - window.innerHeight > threshold) {
         if (!devtoolsOpen) { devtoolsOpen = true; overlay.classList.add('active'); }

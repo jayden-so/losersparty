@@ -7,582 +7,339 @@
   <style>
     @import url('https://fonts.googleapis.com/css2?family=IM+Fell+English:wght@400;700&family=Cinzel:wght@400;500;700&display=swap');
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --primary: #cc44ff;
-      --primary-deep: #7700aa;
-      --primary-dark: #3d006b;
-      --primary-mid: #9900cc;
-      --primary-glow: #aa00ff;
-      --accent: #e077ff;
-      --bg-dark: #060010;
-      --bg-card: #0d0022;
-      --bg-card2: #160030;
-      --text-bright: #dd88ff;
-      --text-mid: #8800bb;
-      --text-dim: #550077;
+      --blood:    #8b0000;
+      --blood-hi: #cc0000;
+      --bg-card:  #080808;
+      --bg-card2: #111111;
     }
 
     body {
       font-family: 'IM Fell English', serif;
       background: #000;
-      color: var(--primary);
+      color: #c8c8c8;
       overflow-x: hidden;
       position: relative;
     }
 
+    /* scanlines */
     body::before {
       content: "";
-      position: fixed;
-      inset: 0;
-      background: 
-        repeating-linear-gradient(
-          to bottom,
-          rgba(120,0,180,0.03) 0px,
-          rgba(120,0,180,0.03) 1px,
-          transparent 2px,
-          transparent 6px
-        ),
-        radial-gradient(ellipse at 20% 80%, rgba(160,0,220,0.05) 0%, transparent 50%);
+      position: fixed; inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255,255,255,.012) 0px, rgba(255,255,255,.012) 1px,
+        transparent 2px, transparent 5px
+      );
       pointer-events: none;
       z-index: 999;
-      animation: voidPulse 8s ease-in-out infinite;
     }
 
-    @keyframes voidPulse {
-      0%, 100% { opacity: 0.7; }
-      50% { opacity: 1; }
-    }
-
+    /* vignette */
     body::after {
       content: "";
-      position: fixed;
-      inset: 0;
-      background: 
-        radial-gradient(circle at 30% 20%, rgba(110,0,180,0.09) 0%, transparent 40%),
-        radial-gradient(circle at 70% 80%, rgba(150,0,200,0.07) 0%, transparent 50%),
-        radial-gradient(circle, transparent 40%, rgba(0,0,0,1) 100%);
+      position: fixed; inset: 0;
+      background: radial-gradient(circle, transparent 40%, rgba(0,0,0,.96) 100%);
       pointer-events: none;
       z-index: 998;
     }
 
-    body.glitch::before {
-      animation: glitch 0.3s linear infinite;
-    }
-
+    body.glitch::before { animation: glitch .3s linear infinite; }
     @keyframes glitch {
-      0%, 100% { transform: translate(0); }
-      20% { transform: translate(-2px, 2px); }
-      40% { transform: translate(-2px, -2px); }
-      60% { transform: translate(2px, 2px); }
-      80% { transform: translate(2px, -2px); }
+      0%,100%{transform:translate(0)}
+      20%{transform:translate(-2px,2px)}
+      40%{transform:translate(-2px,-2px)}
+      60%{transform:translate(2px,2px)}
+      80%{transform:translate(2px,-2px)}
     }
 
-    /* Intro Screen */
-    .intro {
+    /* ══ BLOOD BAR CANVAS – pinned to very top ══ */
+    #bloodCanvas {
       position: fixed;
-      inset: 0;
-      background: radial-gradient(circle, #0e0020, #000);
-      display: grid;
-      place-items: center;
-      text-align: center;
-      z-index: 2000;
-      cursor: pointer;
+      top: 0; left: 0;
+      width: 100%;
+      height: 320px;       /* only covers the drip zone */
+      pointer-events: none;
+      z-index: 1000;
     }
 
+    /* ══ Intro ══ */
+    .intro {
+      position: fixed; inset: 0;
+      background: #000;
+      display: grid; place-items: center; text-align: center;
+      z-index: 2000; cursor: pointer;
+    }
     .intro h1 {
-      font-size: 56px;
-      font-weight: 700;
+      font-size: 56px; font-weight: 700;
       font-family: 'Cinzel', serif;
-      color: var(--accent);
-      letter-spacing: 8px;
-      text-shadow: 
-        0 0 20px var(--primary-dark),
-        0 0 40px var(--primary-mid),
-        0 0 60px var(--primary-dark),
-        2px 2px 0 #000,
-        -2px -2px 0 #000;
-      border-bottom: 3px solid var(--primary-deep);
-      padding-bottom: 15px;
-      position: relative;
-      animation: voidDrip 4s ease-in-out infinite;
+      color: #fff; letter-spacing: 8px;
+      text-shadow: 0 0 20px rgba(255,255,255,.15), 2px 2px 0 #000, -2px -2px 0 #000;
+      border-bottom: 3px solid #222;
+      padding-bottom: 15px; position: relative;
+      animation: titleBreath 4s ease-in-out infinite;
     }
-
-    .intro h1::after {
-      content: "";
-      position: absolute;
-      bottom: -10px;
-      left: 0;
-      right: 0;
-      height: 8px;
-      background: linear-gradient(90deg, transparent, var(--primary-deep), transparent);
-      animation: voidFlow 3s linear infinite;
+    @keyframes titleBreath {
+      0%,100%{text-shadow:0 0 20px rgba(255,255,255,.15),2px 2px 0 #000;transform:scale(1)}
+      50%{text-shadow:0 0 35px rgba(255,255,255,.3),2px 2px 0 #000;transform:scale(1.02)}
     }
-
-    @keyframes voidDrip {
-      0%, 100% { 
-        text-shadow: 0 0 20px var(--primary-dark), 0 0 40px var(--primary-mid), 0 0 60px var(--primary-dark);
-        transform: scale(1);
-      }
-      50% { 
-        text-shadow: 0 0 30px var(--primary-glow), 0 0 60px var(--accent), 0 0 90px var(--primary-dark);
-        transform: scale(1.02);
-      }
-    }
-
-    @keyframes voidFlow {
-      0% { transform: translateX(-100%); }
-      100% { transform: translateX(100%); }
-    }
-
     .intro p {
-      color: var(--text-dim);
-      margin-top: 30px;
-      font-size: 18px;
-      letter-spacing: 4px;
-      text-shadow: 0 0 10px var(--primary-deep);
+      color: #444; margin-top: 30px;
+      font-size: 18px; letter-spacing: 4px;
       animation: pulse 2s ease-in-out infinite;
     }
+    @keyframes pulse{0%,100%{opacity:.6}50%{opacity:1}}
+    .intro.hide { opacity:0; visibility:hidden; transition:3s ease; }
 
-    @keyframes pulse {
-      0%, 100% { opacity: 0.7; }
-      50% { opacity: 1; }
-    }
-
-    .intro.hide {
-      opacity: 0;
-      visibility: hidden;
-      transition: 3s ease;
-    }
-
-    /* Title */
+    /* ══ Page title ══ */
     .title {
-      text-align: center;
-      font-size: 44px;
-      font-weight: 700;
+      text-align: center; font-size: 44px; font-weight: 700;
       font-family: 'Cinzel', serif;
-      margin: 80px 0 100px;
-      color: var(--accent);
-      letter-spacing: 6px;
-      text-shadow: 
-        0 0 15px var(--primary-deep),
-        2px 2px 0 #000,
-        -2px -2px 0 #000;
+      margin: 90px 0 100px;
+      color: #fff; letter-spacing: 6px;
+      text-shadow: 0 0 15px rgba(255,255,255,.12), 2px 2px 0 #000;
       position: relative;
     }
-
     .title::after {
-      content: "Do not Compare to what does not exist.";
-      position: absolute;
-      bottom: -25px;
-      left: 50%;
+      content: "Shh... Do not be afraid.";
+      position: absolute; bottom: -25px; left: 50%;
       transform: translateX(-50%);
-      font-size: 14px;
-      color: var(--text-dim);
-      letter-spacing: 2px;
-      text-shadow: 0 0 10px var(--primary-deep);
+      font-size: 14px; color: #333; letter-spacing: 2px;
       animation: flicker 3s linear infinite;
     }
+    @keyframes flicker{0%,18%,22%,25%,53%,57%,100%{opacity:1}20%,24%,55%{opacity:.2}}
 
-    @keyframes flicker {
-      0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; }
-      20%, 24%, 55% { opacity: 0.3; }
-    }
-
-    /* Main Grid */
+    /* ══ Grid ══ */
     .grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 35px;
-      padding: 60px;
-      max-width: 1500px;
-      margin: 0 auto;
+      grid-template-columns: repeat(4,1fr);
+      gap: 35px; padding: 60px;
+      max-width: 1500px; margin: 0 auto;
     }
 
-    /* Card Styles */
+    /* ══ Cards ══ */
     .card {
       background: linear-gradient(160deg, var(--bg-card), var(--bg-card2));
-      border: 1px solid rgba(120,0,180,0.4);
-      border-radius: 0;
-      height: 300px;
-      position: relative;
-      overflow: hidden;
-      opacity: 0;
-      transform: translateY(50px) scale(0.95);
-      transition: all 1.2s cubic-bezier(0.22, 0.44, 0.38, 0.94);
+      border: 1px solid rgba(255,255,255,.08);
+      height: 300px; position: relative; overflow: hidden;
+      opacity: 0; transform: translateY(50px) scale(.95);
+      transition: all 1.2s cubic-bezier(.22,.44,.38,.94);
       cursor: pointer;
-      box-shadow: 
-        0 20px 40px rgba(110,0,170,0.4),
-        inset 0 1px 0 rgba(120,0,180,0.1);
+      box-shadow: 0 20px 40px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.04);
     }
-
+    /* shimmer line */
     .card::before {
       content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, 
-        transparent, 
-        var(--accent), 
-        var(--primary-deep),
-        transparent
-      );
-      animation: voidSweep 3s linear infinite;
-      box-shadow: 0 0 10px var(--primary-deep);
+      position: absolute; top:0; left:0; right:0; height:2px;
+      background: linear-gradient(90deg, transparent,#fff,#555,transparent);
+      animation: sweep 3s linear infinite;
+      box-shadow: 0 0 8px rgba(255,255,255,.2);
     }
-
-    @keyframes voidSweep {
-      0% { transform: translateX(-100%) scaleX(0.5); }
-      50% { transform: translateX(0) scaleX(1.2); }
-      100% { transform: translateX(100%) scaleX(0.5); }
+    @keyframes sweep{
+      0%{transform:translateX(-100%) scaleX(.5)}
+      50%{transform:translateX(0) scaleX(1.2)}
+      100%{transform:translateX(100%) scaleX(.5)}
     }
-
-    .card.revealed {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-
+    .card.revealed { opacity:1; transform:translateY(0) scale(1); }
     .card.unlocked {
-      border-color: var(--accent);
-      box-shadow: 
-        0 30px 60px rgba(110,0,170,0.6),
-        0 0 40px rgba(120,0,180,0.4),
-        inset 0 1px 0 rgba(120,0,180,0.2);
+      border-color: rgba(255,255,255,.2);
+      box-shadow: 0 30px 60px rgba(0,0,0,.95),0 0 30px rgba(255,255,255,.05),inset 0 1px 0 rgba(255,255,255,.06);
       animation: unlockPulse 1s ease-out;
     }
-
-    @keyframes unlockPulse {
-      0% { box-shadow: 0 30px 60px rgba(110,0,170,0.6), 0 0 40px rgba(120,0,180,0.4); }
-      50% { box-shadow: 0 30px 60px rgba(200,80,255,0.8), 0 0 60px rgba(110,0,170,0.8); }
-      100% { box-shadow: 0 30px 60px rgba(110,0,170,0.6), 0 0 40px rgba(120,0,180,0.4); }
+    @keyframes unlockPulse{
+      0%{box-shadow:0 30px 60px rgba(0,0,0,.95),0 0 30px rgba(255,255,255,.05)}
+      50%{box-shadow:0 30px 60px rgba(0,0,0,.95),0 0 60px rgba(255,255,255,.12)}
+      100%{box-shadow:0 30px 60px rgba(0,0,0,.95),0 0 30px rgba(255,255,255,.05)}
     }
-
     .card:hover {
       transform: translateY(-15px) scale(1.02);
-      border-color: var(--accent);
-      box-shadow: 
-        0 40px 80px rgba(110,0,170,0.8),
-        0 0 60px rgba(120,0,180,0.6),
-        inset 0 2px 10px rgba(120,0,180,0.2);
-      background: linear-gradient(160deg, #130026, #200040);
+      border-color: rgba(255,255,255,.18);
+      box-shadow: 0 40px 80px rgba(0,0,0,1),0 0 50px rgba(255,255,255,.06),inset 0 2px 10px rgba(255,255,255,.04);
+      background: linear-gradient(160deg,#111,#1a1a1a);
     }
 
     .banner {
       height: 110px;
-      background: linear-gradient(to bottom, 
-        rgba(6,0,16,0.95), 
-        rgba(13,0,34,1)
-      );
+      background: linear-gradient(to bottom,#050505,#0a0a0a);
       position: relative;
-      border-bottom: 2px solid rgba(120,0,180,0.6);
+      border-bottom: 2px solid rgba(255,255,255,.06);
     }
-
     .banner::before {
       content: "";
-      position: absolute;
-      inset: 0;
+      position: absolute; inset: 0;
       background: url('https://i.pinimg.com/originals/13/56/e5/1356e5ff229a2270742a7b83cac46e83.gif');
       background-size: cover;
-      opacity: 0.15;
-      filter: grayscale(1) sepia(0.8) hue-rotate(200deg) brightness(0.5) contrast(1.5);
-      mix-blend-mode: multiply;
+      opacity: .07;
+      filter: grayscale(1) brightness(.4) contrast(1.8);
+      mix-blend-mode: screen;
     }
 
+    /* ── CIRCULAR avatar ── */
     .avatar {
-      width: 85px;
-      height: 85px;
-      border-radius: 4px;
+      width: 85px; height: 85px;
+      border-radius: 50%;           /* ← circle */
       position: absolute;
-      top: 60px;
-      left: 25px;
+      top: 60px; left: 25px;
       background-size: cover;
-      border: 3px solid var(--primary-deep);
-      box-shadow: 
-        inset 0 0 20px rgba(0,0,0,0.9),
-        0 0 20px rgba(110,0,170,0.6),
-        2px 2px 0 #000;
-      transition: all 0.5s ease;
-      filter: contrast(1.2) saturate(0.8) hue-rotate(10deg);
+      background-position: center;
+      border: 3px solid #333;
+      box-shadow:
+        inset 0 0 20px rgba(0,0,0,.9),
+        0 0 18px rgba(0,0,0,.8),
+        0 0 0 2px #000;
+      transition: all .5s ease;
+      filter: grayscale(.3) contrast(1.2);
     }
-
     .card:hover .avatar {
-      border-color: var(--accent);
-      box-shadow: 
+      border-color: #666;
+      box-shadow:
         inset 0 0 25px rgba(0,0,0,1),
-        0 0 35px rgba(110,0,170,0.9),
-        2px 2px 0 #000;
+        0 0 30px rgba(255,255,255,.1),
+        0 0 0 2px #000;
       transform: scale(1.1) rotate(2deg);
-      filter: contrast(1.4) saturate(1) hue-rotate(10deg);
+      filter: grayscale(0) contrast(1.3);
     }
 
-    .content {
-      padding: 60px 30px 30px;
-    }
-
+    .content { padding: 60px 30px 30px; }
     .name {
-      font-size: 23px;
-      font-weight: 700;
+      font-size: 23px; font-weight: 700;
       font-family: 'Cinzel', serif;
-      color: var(--accent);
-      margin-bottom: 8px;
-      letter-spacing: 2px;
-      text-shadow: 
-        0 0 10px var(--primary-deep),
-        2px 2px 0 #000;
+      color: #fff; margin-bottom: 8px; letter-spacing: 2px;
+      text-shadow: 0 0 10px rgba(255,255,255,.12),2px 2px 0 #000;
     }
-
     .role {
-      font-size: 13px;
-      color: var(--text-mid);
-      text-transform: uppercase;
-      letter-spacing: 4px;
-      opacity: 0.95;
-      text-shadow: 0 0 8px var(--primary-deep);
-      font-weight: 700;
+      font-size: 13px; color: #555;
+      text-transform: uppercase; letter-spacing: 4px; font-weight: 700;
     }
-
     .desc {
-      font-size: 14px;
-      color: var(--text-dim);
-      margin-top: 16px;
-      line-height: 1.5;
-      font-style: italic;
-      position: relative;
-      text-shadow: 0 0 5px rgba(110,0,170,0.5);
+      font-size: 14px; color: #333; margin-top: 16px;
+      line-height: 1.5; font-style: italic;
     }
-
     .desc::before {
-      content: "† ";
-      color: var(--primary-deep);
-      text-shadow: 0 0 8px var(--primary-deep);
+      content: "† "; color: #444;
       animation: daggerTwitch 4s ease-in-out infinite;
     }
-
-    @keyframes daggerTwitch {
-      0%, 90%, 100% { transform: rotate(0deg); }
-      5% { transform: rotate(-5deg); }
-      15% { transform: rotate(3deg); }
-      25% { transform: rotate(-2deg); }
+    @keyframes daggerTwitch{
+      0%,90%,100%{transform:rotate(0)}
+      5%{transform:rotate(-5deg)}15%{transform:rotate(3deg)}25%{transform:rotate(-2deg)}
     }
 
-    /* Modal */
+    /* ══ Modal ══ */
     .modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.98);
-      backdrop-filter: blur(15px) saturate(0.8);
-      display: none;
-      justify-content: center;
-      align-items: center;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.98);
+      backdrop-filter: blur(15px) saturate(.5);
+      display: none; justify-content: center; align-items: center;
       z-index: 3000;
     }
-
-    .modal.show {
-      display: flex;
-      animation: modalRise 0.8s cubic-bezier(0.22, 0.44, 0.38, 0.94);
-    }
-
-    @keyframes modalRise {
-      from {
-        opacity: 0;
-        transform: translateY(100px) scale(0.8);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
+    .modal.show { display:flex; animation:modalRise .8s cubic-bezier(.22,.44,.38,.94); }
+    @keyframes modalRise{from{opacity:0;transform:translateY(100px) scale(.8)}to{opacity:1;transform:translateY(0) scale(1)}}
 
     .modal-content {
-      background: linear-gradient(160deg, #0a001a, #180036);
-      border: 2px solid var(--primary-deep);
-      padding: 50px;
-      border-radius: 8px;
-      width: 450px;
-      text-align: center;
-      box-shadow: 
-        0 40px 100px rgba(110,0,170,0.7),
-        0 0 80px rgba(110,0,170,0.4),
-        inset 0 2px 10px rgba(120,0,180,0.1);
+      background: linear-gradient(160deg,#080808,#101010);
+      border: 2px solid #222; padding: 50px; border-radius: 8px;
+      width: 450px; text-align: center;
+      box-shadow: 0 40px 100px rgba(0,0,0,1),inset 0 2px 10px rgba(255,255,255,.02);
       position: relative;
     }
-
     .modal-content::before {
       content: "";
-      position: absolute;
-      inset: -3px;
-      background: linear-gradient(45deg, 
-        var(--accent), 
-        var(--primary-deep), 
-        var(--text-dim),
-        var(--accent)
-      );
-      border-radius: 10px;
-      z-index: -1;
-      animation: voidBorder 2s ease-in-out infinite;
+      position: absolute; inset:-3px;
+      background: linear-gradient(45deg,#444,#111,#333,#444);
+      border-radius: 10px; z-index:-1;
+      animation: borderSpin 2s ease-in-out infinite;
       filter: blur(2px);
     }
+    @keyframes borderSpin{0%,100%{opacity:.5;transform:rotate(0)}50%{opacity:.9;transform:rotate(180deg)}}
 
-    @keyframes voidBorder {
-      0%, 100% { opacity: 0.7; transform: rotate(0deg); }
-      50% { opacity: 1; transform: rotate(180deg); }
-    }
-
+    /* ── circular modal avatar ── */
     .modal-avatar {
-      width: 140px;
-      height: 140px;
-      border-radius: 6px;
+      width: 140px; height: 140px;
+      border-radius: 50%;           /* ← circle */
       margin: 0 auto 30px;
       background-size: cover;
-      border: 4px solid var(--primary-deep);
-      box-shadow: 
-        inset 0 0 30px rgba(0,0,0,1),
-        0 0 40px rgba(110,0,170,0.8);
-      transition: all 0.5s ease;
-      filter: contrast(1.3) hue-rotate(10deg);
+      background-position: center;
+      border: 4px solid #333;
+      box-shadow: inset 0 0 30px rgba(0,0,0,1), 0 0 40px rgba(0,0,0,.8);
+      transition: all .5s ease;
+      filter: contrast(1.3) grayscale(.3);
     }
-
     .modal-avatar:hover {
-      transform: scale(1.15) rotate(5deg);
-      box-shadow: 
-        inset 0 0 35px rgba(0,0,0,1),
-        0 0 60px rgba(110,0,170,1);
-      filter: contrast(1.5) brightness(1.1) hue-rotate(10deg);
+      transform: scale(1.12) rotate(4deg);
+      box-shadow: inset 0 0 35px rgba(0,0,0,1),0 0 60px rgba(255,255,255,.08);
+      filter: contrast(1.5) brightness(1.1) grayscale(0);
     }
 
     .modal-close {
-      position: absolute;
-      top: 20px;
-      right: 25px;
-      cursor: pointer;
-      color: var(--accent);
-      font-size: 30px;
-      font-weight: 700;
-      font-family: 'Cinzel', serif;
-      transition: all 0.4s ease;
-      text-shadow: 0 0 15px var(--primary-deep);
+      position: absolute; top:20px; right:25px;
+      cursor: pointer; color:#aaa; font-size:30px; font-weight:700;
+      font-family:'Cinzel',serif; transition:all .4s ease;
     }
-
     .modal-close:hover {
-      color: #f0aaff;
-      text-shadow: 
-        0 0 20px var(--accent),
-        2px 2px 0 #000;
-      transform: scale(1.3) rotate(90deg);
+      color:#fff;
+      text-shadow:0 0 20px rgba(255,255,255,.3),2px 2px 0 #000;
+      transform:scale(1.3) rotate(90deg);
     }
-
     .modal-content h2 {
-      color: var(--accent);
-      font-size: 28px;
-      font-weight: 700;
-      font-family: 'Cinzel', serif;
-      margin: 0 0 20px;
-      letter-spacing: 3px;
-      text-shadow: 
-        0 0 15px var(--primary-deep),
-        2px 2px 0 #000;
+      color:#fff; font-size:28px; font-weight:700;
+      font-family:'Cinzel',serif; margin:0 0 20px; letter-spacing:3px;
+      text-shadow:0 0 15px rgba(255,255,255,.12),2px 2px 0 #000;
     }
+    .modal-content p { color:#555; font-size:16px; margin:15px 0; line-height:1.7; }
 
-    .modal-content p {
-      color: var(--text-mid);
-      font-size: 16px;
-      margin: 15px 0;
-      line-height: 1.7;
-      text-shadow: 0 0 8px rgba(110,0,170,0.6);
-    }
-
-    /* Mute Button */
+    /* ══ Mute ══ */
     #muteBtn {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 4000;
-      background: #0a001a;
-      border: 1px solid var(--primary-deep);
-      color: var(--accent);
-      font-size: 20px;
-      padding: 8px 14px;
-      cursor: pointer;
-      font-family: 'Cinzel', serif;
-      box-shadow: 0 0 15px rgba(110,0,170,0.5);
-      transition: all 0.3s ease;
-      letter-spacing: 1px;
+      position:fixed; bottom:20px; right:20px; z-index:4000;
+      background:#0a0a0a; border:1px solid #222; color:#888;
+      font-size:20px; padding:8px 14px; cursor:pointer;
+      font-family:'Cinzel',serif;
+      box-shadow:0 0 12px rgba(0,0,0,.8); transition:all .3s ease;
     }
+    #muteBtn:hover{background:#181818;border-color:#555;color:#fff}
 
-    #muteBtn:hover {
-      background: #160030;
-      box-shadow: 0 0 25px rgba(110,0,170,0.8);
-      border-color: var(--accent);
+    @media(max-width:1200px){.grid{grid-template-columns:repeat(3,1fr);padding:40px}}
+    @media(max-width:768px){
+      .grid{grid-template-columns:repeat(2,1fr);gap:25px;padding:25px}
+      .intro h1{font-size:40px}
+      .title{font-size:32px;margin:70px 0 70px}
+      .modal-content{width:95%;padding:40px 25px}
     }
-
-    /* Responsive */
-    @media (max-width: 1200px) {
-      .grid {
-        grid-template-columns: repeat(3, 1fr);
-        padding: 40px;
-      }
-    }
-
-    @media (max-width: 768px) {
-      .grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 25px;
-        padding: 25px;
-      }
-      .intro h1 { font-size: 40px; letter-spacing: 5px; }
-      .title { font-size: 32px; margin: 50px 0 70px; }
-      .modal-content { width: 95%; padding: 40px 25px; }
-    }
-
-    @media (max-width: 480px) {
-      .grid { grid-template-columns: 1fr; }
-      .intro h1 { font-size: 32px; }
-    }
+    @media(max-width:480px){.grid{grid-template-columns:1fr}.intro h1{font-size:32px}}
   </style>
 </head>
 <body>
 
-  <!-- Background Music -->
+  <!-- Blood drip canvas -->
+  <canvas id="bloodCanvas"></canvas>
+
   <audio id="bgMusic" loop>
     <source src="https://cdn.pixabay.com/download/audio/2026/04/01/audio_ccff40b4f0.mp3?filename=atlasaudio-horror-ambience-512255.mp3" type="audio/mpeg">
   </audio>
-
-  <!-- Mute Toggle -->
   <button id="muteBtn" style="display:none;">🔊</button>
 
-  <!-- Intro Screen -->
   <div class="intro" id="intro">
     <div>
-      <h1>✞ HxH </h1>
+      <h1>✞ HHX</h1>
       <p>Enter To View</p>
     </div>
   </div>
 
-  <!-- Main Title -->
-  <h1 class="title">REMINISCENT | HXH </h1>
+  <h1 class="title">REMINISCENT | HXH ✞ </h1>
 
-  <!-- Cards Grid -->
   <div class="grid">
-    <!-- Seria -->
     <div class="card" data-name="Seria | Jayden" data-role="Holyness" data-desc=" Only God Can Judge Us. ✞">
       <div class="banner"></div>
       <div class="avatar" style="background-image:url('https://i.pinimg.com/736x/83/73/56/8373560616a827f2dacc0f646416c921.jpg');"></div>
       <div class="content">
-        <div class="name">Seria | Jayden </div>
+        <div class="name">Seria | Jayden</div>
         <div class="role">Founder</div>
-        <div class="desc">Do not deceive the lord, he knows all. </div>
+        <div class="desc">Do not deceive the lord, he knows all.</div>
       </div>
     </div>
   </div>
 
-  <!-- Modal -->
   <div class="modal" id="modal">
     <div class="modal-content">
       <div class="modal-close" id="close">†</div>
@@ -593,82 +350,251 @@
     </div>
   </div>
 
-  <script>
-    const intro = document.getElementById("intro");
-    const cards = document.querySelectorAll(".card");
-    const modal = document.getElementById("modal");
-    const mName = document.getElementById("mName");
-    const mRole = document.getElementById("mRole");
-    const mDesc = document.getElementById("mDesc");
-    const mAvatar = document.getElementById("mAvatar");
-    const close = document.getElementById("close");
-    const bgMusic = document.getElementById("bgMusic");
-    const muteBtn = document.getElementById("muteBtn");
+<script>
+/* ═══════════════════════════════════════════════════════
+   BLOOD DRIP — thick top bar + hanging stalactite drips
+   matching the reference image style
+═══════════════════════════════════════════════════════ */
+const canvas = document.getElementById('bloodCanvas');
+const ctx    = canvas.getContext('2d');
 
-    intro.addEventListener("click", () => {
-      bgMusic.volume = 0.5;
-      bgMusic.play().catch(() => {});
-      muteBtn.style.display = "block";
-      document.body.classList.add("glitch");
-      setTimeout(() => document.body.classList.remove("glitch"), 1000);
-      intro.classList.add("hide");
-      cards.forEach((card, index) => {
-        setTimeout(() => {
-          card.classList.add("revealed");
-          setTimeout(() => card.classList.add("unlocked"), 600);
-        }, index * 200);
-      });
-      setTimeout(() => intro.remove(), 1500);
-    });
+function resize() {
+  canvas.width  = window.innerWidth;
+  canvas.height = 320;
+}
+resize();
+window.addEventListener('resize', () => { resize(); buildDrips(); });
 
-    muteBtn.addEventListener("click", () => {
-      bgMusic.muted = !bgMusic.muted;
-      muteBtn.textContent = bgMusic.muted ? "🔇" : "🔊";
-    });
+/* ── Colour helpers ── */
+const C_DARK   = 'rgb(90,0,0)';
+const C_MID    = 'rgb(140,0,0)';
+const C_BRIGHT = 'rgb(190,0,0)';
 
-    cards.forEach(card => {
-      card.addEventListener("click", () => {
-        document.body.classList.add("glitch");
-        setTimeout(() => document.body.classList.remove("glitch"), 300);
-        mName.textContent = card.dataset.name || card.querySelector(".name").textContent;
-        mRole.textContent = card.dataset.role || card.querySelector(".role").textContent;
-        mDesc.textContent = card.dataset.desc || card.querySelector(".desc").textContent;
-        mAvatar.style.backgroundImage = card.querySelector(".avatar").style.backgroundImage;
-        modal.classList.add("show");
-      });
-    });
+/* ── One stalactite slot ── */
+class BloodDrip {
+  constructor(x) {
+    this.x = x;
+    this.reset();
+  }
+  reset() {
+    /* base blob height (the "tooth" at the top) */
+    this.baseH   = 18 + Math.random() * 38;
+    /* half-width of the tooth base */
+    this.hw      = 6  + Math.random() * 14;
+    /* how far the tail will ultimately fall */
+    this.maxDrop = this.baseH + 60 + Math.random() * 160;
+    /* current tail end position */
+    this.drop    = this.baseH;
+    /* speed – slow ooze */
+    this.speed   = 0.35 + Math.random() * 0.9;
+    /* pause before this drip starts moving */
+    this.delay   = Math.random() * 420;
+    /* alpha of this whole drip */
+    this.alpha   = 0.7 + Math.random() * 0.3;
+    /* are we growing the tail? */
+    this.growing = false;
+    /* has the tail fully grown? */
+    this.done    = false;
+    /* bulge radius at the tip */
+    this.tipR    = 4 + Math.random() * 5;
+  }
 
-    close.addEventListener("click", () => {
-      document.body.classList.add("glitch");
-      setTimeout(() => document.body.classList.remove("glitch"), 200);
-      modal.classList.remove("show");
-    });
+  update() {
+    if (this.delay > 0) { this.delay--; return; }
+    this.growing = true;
+    if (!this.done) {
+      this.drop += this.speed;
+      if (this.drop >= this.maxDrop) this.done = true;
+    }
+  }
 
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) {
-        document.body.classList.add("glitch");
-        setTimeout(() => document.body.classList.remove("glitch"), 200);
-        modal.classList.remove("show");
-      }
-    });
+  draw() {
+    ctx.save();
+    ctx.globalAlpha = this.alpha;
 
-    setInterval(() => {
-      if (Math.random() < 0.1) {
-        document.body.classList.add("glitch");
-        setTimeout(() => document.body.classList.remove("glitch"), 100);
-      }
-    }, 3000);
+    const x  = this.x;
+    const hw = this.hw;
 
-    document.addEventListener("contextmenu", e => e.preventDefault());
-    document.addEventListener("keydown", e => {
-      if (
-        e.key === "F12" ||
-        (e.ctrlKey && e.shiftKey && ["I","J","C"].includes(e.key)) ||
-        (e.ctrlKey && e.key === "U")
-      ) {
-        e.preventDefault();
-      }
-    });
-  </script>
+    /* ── tooth / stalactite shape ── */
+    /* Draw as a rounded-bottom triangle */
+    ctx.beginPath();
+    // top-left corner of tooth
+    ctx.moveTo(x - hw, 0);
+    // top-right
+    ctx.lineTo(x + hw, 0);
+    // right side narrows toward tip
+    ctx.quadraticCurveTo(x + hw * 0.6, this.baseH * 0.7, x, this.baseH);
+    // left side mirrors
+    ctx.quadraticCurveTo(x - hw * 0.6, this.baseH * 0.7, x - hw, 0);
+    ctx.closePath();
+
+    const tg = ctx.createLinearGradient(x, 0, x, this.baseH);
+    tg.addColorStop(0, C_BRIGHT);
+    tg.addColorStop(1, C_MID);
+    ctx.fillStyle = tg;
+    ctx.fill();
+
+    if (!this.growing) { ctx.restore(); return; }
+
+    /* ── falling tail ── */
+    const tailTop    = this.baseH;
+    const tailBottom = this.drop;
+    const tailW      = Math.max(1.5, this.hw * 0.22);
+
+    /* gradient from tooth bottom → drip tip */
+    const lg = ctx.createLinearGradient(x, tailTop, x, tailBottom);
+    lg.addColorStop(0, C_MID);
+    lg.addColorStop(1, C_DARK);
+
+    ctx.beginPath();
+    ctx.moveTo(x - tailW, tailTop);
+    ctx.lineTo(x + tailW, tailTop);
+    ctx.lineTo(x + tailW * 0.5, tailBottom - this.tipR);
+    ctx.lineTo(x - tailW * 0.5, tailBottom - this.tipR);
+    ctx.closePath();
+    ctx.fillStyle = lg;
+    ctx.fill();
+
+    /* ── bulging drip tip ── */
+    ctx.beginPath();
+    ctx.arc(x, tailBottom, this.tipR, 0, Math.PI * 2);
+    ctx.fillStyle = C_MID;
+    ctx.fill();
+
+    /* inner highlight on tip */
+    ctx.beginPath();
+    ctx.arc(x - this.tipR * 0.3, tailBottom - this.tipR * 0.3, this.tipR * 0.35, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,80,80,0.18)';
+    ctx.fill();
+
+    ctx.restore();
+  }
+}
+
+/* ── Solid blood bar across the very top ── */
+function drawTopBar() {
+  const barH = 22;
+  const g = ctx.createLinearGradient(0, 0, 0, barH);
+  g.addColorStop(0,   'rgb(200,0,0)');
+  g.addColorStop(0.4, 'rgb(160,0,0)');
+  g.addColorStop(1,   'rgb(100,0,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, canvas.width, barH);
+
+  /* thin bright highlight line */
+  ctx.fillStyle = 'rgba(255,60,60,0.35)';
+  ctx.fillRect(0, 0, canvas.width, 2);
+}
+
+/* ── Build drip array to fill the width ── */
+let drips = [];
+function buildDrips() {
+  drips = [];
+  const spacing = 28 + Math.random() * 12;
+  let x = 8 + Math.random() * spacing;
+  while (x < canvas.width) {
+    drips.push(new BloodDrip(x));
+    x += spacing * (0.6 + Math.random() * 0.9);
+  }
+}
+buildDrips();
+
+/* ── Animate ── */
+function animateBlood() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  drawTopBar();
+
+  /* draw all teeth first (behind tails) */
+  for (const d of drips) d.draw();
+  /* update after draw so first frame is clean */
+  for (const d of drips) {
+    d.update();
+    /* once a drip finishes falling, restart it after a random pause */
+    if (d.done && Math.random() < 0.002) d.reset();
+  }
+
+  requestAnimationFrame(animateBlood);
+}
+animateBlood();
+
+
+/* ═══════════════════════════════════════════════════════
+   PAGE LOGIC
+═══════════════════════════════════════════════════════ */
+const intro   = document.getElementById('intro');
+const cards   = document.querySelectorAll('.card');
+const modal   = document.getElementById('modal');
+const mName   = document.getElementById('mName');
+const mRole   = document.getElementById('mRole');
+const mDesc   = document.getElementById('mDesc');
+const mAvatar = document.getElementById('mAvatar');
+const closeBtn= document.getElementById('close');
+const bgMusic = document.getElementById('bgMusic');
+const muteBtn = document.getElementById('muteBtn');
+
+intro.addEventListener('click', () => {
+  bgMusic.volume = 0.5;
+  bgMusic.play().catch(() => {});
+  muteBtn.style.display = 'block';
+  document.body.classList.add('glitch');
+  setTimeout(() => document.body.classList.remove('glitch'), 1000);
+  intro.classList.add('hide');
+  cards.forEach((card, i) => {
+    setTimeout(() => {
+      card.classList.add('revealed');
+      setTimeout(() => card.classList.add('unlocked'), 600);
+    }, i * 200);
+  });
+  setTimeout(() => intro.remove(), 1500);
+});
+
+muteBtn.addEventListener('click', () => {
+  bgMusic.muted = !bgMusic.muted;
+  muteBtn.textContent = bgMusic.muted ? '🔇' : '🔊';
+});
+
+cards.forEach(card => {
+  card.addEventListener('click', () => {
+    document.body.classList.add('glitch');
+    setTimeout(() => document.body.classList.remove('glitch'), 300);
+    mName.textContent  = card.dataset.name || card.querySelector('.name').textContent;
+    mRole.textContent  = card.dataset.role || card.querySelector('.role').textContent;
+    mDesc.textContent  = card.dataset.desc || card.querySelector('.desc').textContent;
+    mAvatar.style.backgroundImage = card.querySelector('.avatar').style.backgroundImage;
+    modal.classList.add('show');
+  });
+});
+
+closeBtn.addEventListener('click', () => {
+  document.body.classList.add('glitch');
+  setTimeout(() => document.body.classList.remove('glitch'), 200);
+  modal.classList.remove('show');
+});
+
+modal.addEventListener('click', e => {
+  if (e.target === modal) {
+    document.body.classList.add('glitch');
+    setTimeout(() => document.body.classList.remove('glitch'), 200);
+    modal.classList.remove('show');
+  }
+});
+
+setInterval(() => {
+  if (Math.random() < 0.1) {
+    document.body.classList.add('glitch');
+    setTimeout(() => document.body.classList.remove('glitch'), 100);
+  }
+}, 3000);
+
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('keydown', e => {
+  if (
+    e.key === 'F12' ||
+    (e.ctrlKey && e.shiftKey && ['I','J','C'].includes(e.key)) ||
+    (e.ctrlKey && e.key === 'U')
+  ) e.preventDefault();
+});
+</script>
 </body>
 </html>

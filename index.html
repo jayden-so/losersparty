@@ -295,7 +295,7 @@
       border-radius: 50%;
       box-shadow: 0 0 12px rgba(0,0,0,.8);
       transition: all .3s ease;
-      display: flex;
+      display: none; /* initially hidden, shown after intro */
       align-items: center;
       justify-content: center;
     }
@@ -306,11 +306,10 @@
       transform: scale(1.08);
     }
 
-    #muteBtn img {
+    #muteIcon {
       width: 28px;
       height: 28px;
       object-fit: contain;
-      pointer-events: none;
     }
 
     /* ══ Top Links ══ */
@@ -358,10 +357,14 @@
   </style>
 </head>
 <body>
-    
+
   <audio id="bgMusic" loop>
     <source src="https://cdn.pixabay.com/download/audio/2026/04/01/audio_ccff40b4f0.mp3?filename=atlasaudio-horror-ambience-512255.mp3" type="audio/mpeg" />
   </audio>
+  
+  <button id="muteBtn" style="display:none;">
+    <img id="muteIcon" src="sound_effect.PNG" alt="Sound" />
+  </button>
 
   <!-- Top Navigation Links -->
   <header>
@@ -404,9 +407,7 @@
   </div>
 
 <script>
-/* ═══════════════════════════════════════════════════════
-   PAGE LOGIC
-═══════════════════════════════════════════════════════ */
+/* PAGE LOGIC */
 const intro   = document.getElementById('intro');
 const cards   = document.querySelectorAll('.card');
 const modal   = document.getElementById('modal');
@@ -417,14 +418,12 @@ const mAvatar = document.getElementById('mAvatar');
 const closeBtn= document.getElementById('close');
 const bgMusic = document.getElementById('bgMusic');
 const muteBtn = document.getElementById('muteBtn');
+const muteIcon = document.getElementById('muteIcon');
 
 intro.addEventListener('click', () => {
   bgMusic.volume = 0.5;
   bgMusic.play().catch(() => {});
-  // Show mute button if not visible
-  if (muteBtn) {
-    muteBtn.style.display = 'block';
-  }
+  muteBtn.style.display = 'flex';
   document.body.classList.add('glitch');
   setTimeout(() => document.body.classList.remove('glitch'), 1000);
   intro.classList.add('hide');
@@ -437,20 +436,14 @@ intro.addEventListener('click', () => {
   setTimeout(() => intro.remove(), 1500);
 });
 
-if (muteBtn) {
-  muteBtn.addEventListener('click', () => {
-    bgMusic.muted = !bgMusic.muted;
-
-    const muteIcon = document.querySelector('#muteBtn img');
-    if (muteIcon) {
-      if (bgMusic.muted) {
-        muteIcon.src = "mute84.PNG";
-      } else {
-        muteIcon.src = "sound_effect.PNG";
-      }
-    }
-  });
-}
+muteBtn.addEventListener('click', () => {
+  bgMusic.muted = !bgMusic.muted;
+  if (bgMusic.muted) {
+    muteIcon.src = "mute84.PNG";
+  } else {
+    muteIcon.src = "sound_effect.PNG";
+  }
+});
 
 cards.forEach(card => {
   card.addEventListener('click', () => {

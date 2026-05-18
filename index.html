@@ -280,14 +280,40 @@
     .modal-content p { color:#555; font-size:16px; margin:15px 0; line-height:1.7; }
 
     /* ══ Mute ══ */
-    #muteBtn {
-      position:fixed; bottom:20px; right:20px; z-index:4000;
-      background:#0a0a0a; border:1px solid #222; color:#888;
-      font-size:20px; padding:8px 14px; cursor:pointer;
-      font-family:'Cinzel',serif;
-      box-shadow:0 0 12px rgba(0,0,0,.8); transition:all .3s ease;
-    }
-    #muteBtn:hover{background:#181818;border-color:#555;color:#fff}
+   /* ══ Mute ══ */
+#muteBtn {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 4000;
+  background: #0a0a0a;
+  border: 1px solid #222;
+  cursor: pointer;
+  padding: 8px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  box-shadow: 0 0 12px rgba(0,0,0,.8);
+  transition: all .3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#muteBtn:hover {
+  background: #181818;
+  border-color: #555;
+  transform: scale(1.08);
+}
+
+#muteBtn img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  pointer-events: none;
+}
+    const muteBtn = document.getElementById('muteBtn');
+    const muteIcon = document.getElementById('muteIcon');
 
     /* ══ Top Links ══ */
     .topLinks {
@@ -338,8 +364,10 @@
   <audio id="bgMusic" loop>
     <source src="https://cdn.pixabay.com/download/audio/2026/04/01/audio_ccff40b4f0.mp3?filename=atlasaudio-horror-ambience-512255.mp3" type="audio/mpeg">
   </audio>
-  <button id="muteBtn" style="display:none;">🔊</button>
-
+<button id="muteBtn" style="display:none;">
+  <img id="muteIcon" src="sound_effect.PNG" alt="Sound">
+</button>
+  
   <!-- Top Navigation Links -->
   <header>
     <div class="topLinks">
@@ -413,7 +441,12 @@ intro.addEventListener('click', () => {
 
 muteBtn.addEventListener('click', () => {
   bgMusic.muted = !bgMusic.muted;
-  muteBtn.textContent = bgMusic.muted ? '🔇' : '🔊';
+
+  if (bgMusic.muted) {
+    muteIcon.src = "mute84.PNG";
+  } else {
+    muteIcon.src = "sound_effect.PNG";
+  }
 });
 
 cards.forEach(card => {

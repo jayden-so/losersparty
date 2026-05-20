@@ -1,0 +1,14 @@
+<!-- Member Card Template -->
+<div class="card" data-name="NAME HERE" data-role="ROLE HERE" data-desc="">
+  <div class="banner"></div>
+
+  <div class="avatar"
+    style="background-image:url('IMAGE_URL_HERE');">
+  </div>
+
+  <div class="content">
+    <div class="name">NAME HERE</div>
+    <div class="role">ROLE HERE</div>
+    <div class="desc">description here</div>
+    </div>
+  </div>

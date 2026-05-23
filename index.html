@@ -76,18 +76,7 @@ body{background:var(--bg);font-family:var(--type);cursor:none;user-select:none;}
   );
 }
 
-/* ── FLICKER ── */
-#flicker{
-  position:fixed;inset:0;z-index:9995;pointer-events:none;
-  animation:flk 0.08s step-end infinite;
-}
-@keyframes flk{
-  0%,85%{background:rgba(0,0,0,0);}
-  87%{background:rgba(255,255,255,.015);}
-  92%{background:rgba(0,0,0,0);}
-  96%{background:rgba(255,255,255,.01);}
-  97%{background:rgba(0,0,0,0);}
-}
+
 
 /* ══════════════════════════════
    INTRO

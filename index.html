@@ -6,22 +6,28 @@
 
   <title>HOLY x ✞RINITY</title>
 
-  <!-- Discord Embed -->
-  <meta property="og:title" content="✞">
+  <!-- Discord Embed - Fixed for proper preview -->
+  <meta property="og:title" content="HOLY × TRINITY">
   <meta property="og:description" content="Not all saints die alone, some die with us by their side.">
-  <meta property="og:image" content="https://cdn.discordapp.com/emojis/1499102839384047626.webp?size=96&quality=lossless">
+  <meta property="og:image" content="https://i.pinimg.com/736x/ea/99/da/ea99daf2363af428ce1e3b5c65dc2db2.jpg">
   <meta property="og:url" content="https://reminiscent.pw">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="HOLY × TRINITY">
 
-  <!-- Large Discord Image -->
-  <meta name="twitter:card" content="https://i.pinimg.com/736x/ea/99/da/ea99daf2363af428ce1e3b5c65dc2db2.jpg">
+  <!-- Twitter Card for Discord compatibility -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="HOLY × TRINITY">
+  <meta name="twitter:description" content="Not all saints die alone, some die with us by their side.">
+  <meta name="twitter:image" content="https://i.pinimg.com/736x/ea/99/da/ea99daf2363af428ce1e3b5c65dc2db2.jpg">
 
   <!-- Embed Color -->
   <meta name="theme-color" content="#880808">
 
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=IM+Fell+English:ital@0;1&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
   
-</body>
+</head>
+<body>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HOLY × TRINITY</title>
@@ -49,6 +55,84 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
   cursor: crosshair;
+}
+
+/* ── AUDIO PLAYER ─────────────────────────────── */
+.audio-control {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(135deg, rgba(10, 6, 18, 0.95), rgba(5, 3, 10, 0.98));
+  border: 1px solid rgba(90, 0, 0, 0.35);
+  padding: 12px 16px;
+  border-radius: 50px;
+  box-shadow: 0 0 30px rgba(90, 0, 0, 0.3), inset 0 0 20px rgba(90, 0, 0, 0.05);
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+}
+
+.audio-control:hover {
+  border-color: rgba(90, 0, 0, 0.55);
+  box-shadow: 0 0 40px rgba(150, 0, 16, 0.4), inset 0 0 20px rgba(90, 0, 0, 0.08);
+}
+
+.mute-btn {
+  background: transparent;
+  border: 1px solid rgba(90, 0, 0, 0.35);
+  color: rgba(206, 197, 174, 0.7);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.mute-btn:hover {
+  color: var(--pale);
+  border-color: rgba(150, 0, 16, 0.6);
+  background: rgba(90, 0, 0, 0.15);
+  box-shadow: 0 0 15px rgba(150, 0, 16, 0.3);
+}
+
+.mute-btn.muted {
+  color: rgba(90, 0, 0, 0.6);
+}
+
+.audio-label {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.3em;
+  color: rgba(90, 0, 0, 0.55);
+  text-transform: uppercase;
+  white-space: nowrap;
+  user-select: none;
+}
+
+@media (max-width: 600px) {
+  .audio-control {
+    bottom: 20px;
+    right: 20px;
+    padding: 10px 14px;
+  }
+  
+  .mute-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 1rem;
+  }
+  
+  .audio-label {
+    display: none;
+  }
 }
 
 /* ── OVERLAYS ─────────────────────────────────── */
@@ -381,123 +465,90 @@ main::after{top:36px;right:18px;}
   padding-right:12px;
   margin-bottom:12px;
 }
-.card-identity-text{flex:1;padding-bottom:4px;}
-
-/* role badge gone — replaced by banner layout */
-
-/* CARD BODY */
-.card-body{position:relative;z-index:2;padding:0 17px 0;}
-
-/* NAME displayed small (courier) */
+.card-identity-text{flex:1;padding-left:0;}
 .card-role-display{
-  font-family:'Courier Prime',monospace;
-  font-size:.5rem;letter-spacing:.4em;
-  color:rgba(90,0,0,.7);text-transform:uppercase;
-  margin-bottom:3px;
+  font-family:'Courier Prime',monospace;font-size:.48rem;letter-spacing:.4em;
+  color:rgba(90,0,0,.5);text-transform:uppercase;margin-bottom:2px;
 }
-/* ROLE displayed big */
 .card-name-display{
-  font-family:'Cinzel',serif;font-size:.95rem;font-weight:700;
-  color:var(--pale);letter-spacing:.06em;
-  text-shadow:0 0 22px rgba(90,0,0,.3);
-  margin-bottom:10px;line-height:1.2;
+  font-family:'Cinzel Decorative',serif;font-size:clamp(1.05rem,2.2vw,1.35rem);font-weight:700;
+  color:var(--pale);letter-spacing:.05em;line-height:1.1;
 }
 
-/* QUOTE with typewriter */
+/* quote body */
+.card-body{padding:0 16px 14px;}
 .card-quote{
-  font-family:'IM Fell English',serif;font-size:.78rem;line-height:1.58;
-  color:var(--ghost);font-style:italic;
-  border-left:1px solid rgba(90,0,0,.4);padding-left:10px;
-  margin-bottom:0;
-  min-height:3.5em;
+  font-family:'IM Fell English',serif;font-size:.85rem;line-height:1.55;
+  color:rgba(206,197,174,.65);font-style:italic;
+  min-height:1.5em;
 }
 .card-quote .tw-cursor{
-  display:inline-block;width:1px;height:.85em;
-  background:rgba(90,0,0,.8);margin-left:1px;
-  vertical-align:text-bottom;
-  animation:blink .8s step-end infinite;
+  display:inline-block;width:1px;height:1em;
+  background:rgba(90,0,0,.6);margin-left:1px;
+  vertical-align:text-bottom;animation:blink .8s step-end infinite;
 }
-@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
 
-/* ── DON'T LET GO FOOTER ──────────────────────── */
+/* dlg footer */
 .dlg-footer{
-  position:relative;z-index:3;
-  display:flex;align-items:stretch;
-  border-top:1px solid rgba(90,0,0,.18);
-  margin-top:16px;
+  display:flex;border-top:1px solid rgba(90,0,0,.1);
 }
 .dlg-link{
   flex:1;display:flex;align-items:center;justify-content:center;
-  font-family:'Courier Prime',monospace;font-size:.5rem;letter-spacing:.25em;
-  text-transform:uppercase;color:rgba(90,0,0,.55);
-  text-decoration:none;padding:10px 4px;
+  font-family:'Courier Prime',monospace;font-size:.48rem;letter-spacing:.25em;
+  text-transform:uppercase;color:rgba(90,0,0,.4);
+  text-decoration:none;padding:10px 6px;
   transition:color .3s,background .3s,text-shadow .3s;
-  border-right:1px solid rgba(90,0,0,.12);
+  border-right:1px solid rgba(90,0,0,.08);
 }
 .dlg-link:last-child{border-right:none;}
 .dlg-link:hover{
-  color:var(--blood);
-  background:rgba(90,0,0,.06);
-  text-shadow:0 0 10px rgba(150,0,16,.5);
+  color:var(--blood);background:rgba(90,0,0,.08);
+  text-shadow:0 0 10px rgba(150,0,16,.4);
 }
 
-/* ── MODAL ────────────────────────────────────── */
+/* ── MODAL ───────────────────────────────────── */
 .modal-overlay{
-  position:fixed;inset:0;
-  background:rgba(0,0,0,0);
-  z-index:40000;
-  display:flex;align-items:center;justify-content:center;
-  pointer-events:none;
-  transition:background .6s;
-  padding:20px;
+  position:fixed;inset:0;background:rgba(0,0,0,.88);opacity:0;visibility:hidden;
+  z-index:40000;display:flex;align-items:center;justify-content:center;
+  padding:20px;transition:opacity .4s,visibility .4s;
+  backdrop-filter:blur(2px);
 }
-.modal-overlay.active{background:rgba(0,0,0,.97);pointer-events:all;}
-.modal-overlay.active::after{
-  content:'';position:fixed;inset:0;
-  background:radial-gradient(ellipse 45% 25% at 50% 98%,rgba(90,0,0,.13) 0%,transparent 70%);
-  pointer-events:none;animation:candle 3s ease-in-out infinite;
-}
-@keyframes candle{0%,100%{opacity:.45;}40%{opacity:.95;}70%{opacity:.6;}}
-
+.modal-overlay.active{opacity:1;visibility:visible;}
 .modal{
-  position:relative;
-  background:linear-gradient(165deg,#0b0814 0%,#050308 60%,#070105 100%);
-  border:1px solid rgba(90,0,0,.22);
-  max-width:650px;width:100%;max-height:90vh;overflow-y:auto;
-  opacity:0;transform:scale(.84) translateY(44px);
-  transition:opacity .58s cubic-bezier(.23,1,.32,1),transform .58s cubic-bezier(.23,1,.32,1);
-  box-shadow:0 0 0 1px rgba(90,0,0,.18),0 55px 150px rgba(0,0,0,1),inset 0 0 110px rgba(90,0,0,.04);
+  position:relative;width:100%;max-width:420px;
+  background:linear-gradient(170deg,rgba(10,6,18,.99) 0%,rgba(5,3,10,1) 100%);
+  border:1px solid rgba(90,0,0,.25);
+  max-height:85vh;overflow-y:auto;
+  box-shadow:0 0 60px rgba(90,0,0,.5),0 0 120px rgba(0,0,0,.8);
+  animation:modal-in .45s cubic-bezier(.23,1,.32,1);
 }
-.modal::before{
-  content:'';position:absolute;top:0;left:0;right:0;height:2px;
-  background:linear-gradient(to right,transparent,var(--crimson),var(--blood),var(--crimson),transparent);
-  box-shadow:0 0 22px rgba(150,0,16,.4);
+@keyframes modal-in{
+  from{opacity:0;transform:scale(.92) translateY(22px);filter:blur(8px);}
+  to{opacity:1;transform:scale(1) translateY(0);filter:blur(0);}
 }
-.modal-overlay.active .modal{opacity:1;transform:scale(1) translateY(0);}
 
-/* cross close */
+/* modal close button */
 .modal-close{
-  position:absolute;top:15px;right:15px;
-  width:26px;height:38px;z-index:10;
-  cursor:pointer;background:none;border:none;padding:0;
-  transition:transform .45s cubic-bezier(.23,1,.32,1);
+  position:absolute;top:18px;right:18px;z-index:5;
+  background:transparent;border:1px solid rgba(90,0,0,.25);
+  width:32px;height:32px;border-radius:50%;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all .3s;
 }
-.modal-close:hover{transform:rotate(54deg) scale(1.18);}
-.cross{position:relative;width:100%;height:100%;}
-.cross::before{
-  content:'';position:absolute;left:50%;top:0;transform:translateX(-50%);
-  width:4px;height:100%;
-  background:linear-gradient(to bottom,rgba(90,0,0,.45),var(--blood),rgba(90,0,0,.45));
-  border-radius:1px;transition:background .3s,box-shadow .3s;
+.modal-close:hover{
+  border-color:var(--blood);background:rgba(90,0,0,.15);
+  box-shadow:0 0 20px rgba(150,0,16,.3);
 }
-.cross::after{
-  content:'';position:absolute;left:50%;top:28%;transform:translate(-50%,-50%);
-  width:70%;height:4px;
-  background:linear-gradient(to right,rgba(90,0,0,.45),var(--blood),rgba(90,0,0,.45));
-  border-radius:1px;transition:background .3s,box-shadow .3s;
+.cross{
+  width:14px;height:14px;position:relative;
 }
-.modal-close:hover .cross::before,
-.modal-close:hover .cross::after{background:var(--ember);box-shadow:0 0 12px rgba(196,24,0,.7);}
+.cross::before,.cross::after{
+  content:'';position:absolute;background:rgba(90,0,0,.5);
+  transition:background .3s;
+}
+.cross::before{width:100%;height:1px;top:50%;left:0;transform:translateY(-50%);}
+.cross::after{width:1px;height:100%;top:0;left:50%;transform:translateX(-50%);}
+.modal-close:hover .cross::before,.modal-close:hover .cross::after{background:var(--blood);}
 
 /* modal image */
 .modal-img-wrap{position:relative;width:100%;height:290px;overflow:hidden;}
@@ -583,6 +634,8 @@ main::after{top:36px;right:18px;}
 .modal::-webkit-scrollbar{width:2px;}
 .modal::-webkit-scrollbar-thumb{background:rgba(90,0,0,.4);}
 
+@keyframes blink{0%,49%{opacity:1;}50%,100%{opacity:0;}}
+
 /* FOOTER */
 footer{
   text-align:center;padding:34px 20px;
@@ -611,6 +664,15 @@ footer p{
 <div class="grain"></div>
 <div class="vignette"></div>
 <div class="scanlines"></div>
+
+<!-- ══════════════ AUDIO CONTROL ══════════════ -->
+<div class="audio-control">
+  <button class="mute-btn" id="mute-btn" title="Toggle audio">🔊</button>
+  <span class="audio-label">AMBIENT</span>
+  <audio id="bg-audio" loop>
+    <source src="https://cdn.discordapp.com/attachments/your-audio-url.mp3" type="audio/mpeg">
+  </audio>
+</div>
 
 <!-- ══════════════ INTRO ══════════════ -->
 <div id="intro">
@@ -680,6 +742,46 @@ footer p{
 </div>
 
 <script>
+/* ── AUDIO CONTROL ─────────────────────────────── */
+(function(){
+  const audio = document.getElementById('bg-audio');
+  const muteBtn = document.getElementById('mute-btn');
+  let isMuted = false;
+
+  // Try to autoplay with sound
+  audio.volume = 0.3; // Set volume to 30%
+  audio.play().catch(() => {
+    // Autoplay failed, user interaction required
+    isMuted = true;
+    updateMuteButton();
+  });
+
+  muteBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    isMuted = !isMuted;
+    
+    if (isMuted) {
+      audio.pause();
+    } else {
+      audio.play().catch(() => console.log('Audio play failed'));
+    }
+    
+    updateMuteButton();
+  });
+
+  function updateMuteButton() {
+    if (isMuted) {
+      muteBtn.textContent = '🔇';
+      muteBtn.classList.add('muted');
+      muteBtn.title = 'Unmute audio';
+    } else {
+      muteBtn.textContent = '🔊';
+      muteBtn.classList.remove('muted');
+      muteBtn.title = 'Mute audio';
+    }
+  }
+})();
+
 /* ── DRIPS ─────────────────────────────────────── */
 (function(){
   const c = document.getElementById('drip-container');
@@ -846,8 +948,7 @@ function openModal(m){
   setTimeout(()=>{ modalTw=typewrite(qEl,m.quote,42); },380);
 }
 function closeModal(e){
-  if(e&&e.target!==document.getElementById('modal-overlay'))return;
-  doClose();
+  if(e.target === e.currentTarget) doClose();
 }
 function forceClose(){doClose();}
 function doClose(){

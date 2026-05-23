@@ -1,5 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
+  <head>
+  <title>HOLY x ✞RINITY </title>
+
+  <meta property="og:title" content="✞">
+  <meta property="og:description" content="Not all saints die alone, some die with us by their side.">
+  <meta property="og:image" content="https://i.pinimg.com/originals/53/c8/8c/53c88c1383f3a873273b23a365006197.gif">
+  <meta property="og:url" content="https://reminiscent.pw">
+  <meta property="og:type" content="website">
+
+  <meta name="twitter:card" content="https://i.pinimg.com/originals/53/c8/8c/53c88c1383f3a873273b23a365006197.gif">
+  <meta name="theme-color" content="#6d28d9">
+</head>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -289,59 +301,97 @@ main::after{top:36px;right:18px;}
 .card:hover::before{opacity:1;}
 .card:hover .card-bleed{opacity:1;}
 
-/* IMAGE */
-.card-img-wrap{
-  position:relative;width:100%;aspect-ratio:1;overflow:hidden;
+/* ── BANNER ───────────────────────────────────── */
+.card-banner{
+  position:relative;width:100%;height:110px;overflow:hidden;flex-shrink:0;
 }
-/* heavy darkness gradient */
-.card-img-wrap::after{
-  content:'';position:absolute;inset:0;
+/* dark overlay on banner */
+.card-banner::after{
+  content:'';position:absolute;inset:0;z-index:1;
   background:
-    linear-gradient(to bottom,rgba(0,0,0,.25) 0%,rgba(0,0,0,.05) 30%,rgba(4,2,8,.99) 100%),
-    linear-gradient(to right,rgba(0,0,0,.55) 0%,transparent 20%,transparent 80%,rgba(0,0,0,.55) 100%);
-  z-index:1;
+    linear-gradient(to bottom,rgba(0,0,0,.18) 0%,rgba(0,0,0,.05) 40%,rgba(4,2,8,.92) 100%),
+    linear-gradient(to right,rgba(0,0,0,.5) 0%,transparent 18%,transparent 82%,rgba(0,0,0,.5) 100%);
 }
-/* scanline on image */
-.card-img-wrap::before{
+.card-banner::before{
   content:'';position:absolute;inset:0;z-index:2;pointer-events:none;
-  background:repeating-linear-gradient(to bottom,transparent 0px,transparent 3px,rgba(0,0,0,.08) 3px,rgba(0,0,0,.08) 6px);
+  background:repeating-linear-gradient(to bottom,transparent 0px,transparent 3px,rgba(0,0,0,.07) 3px,rgba(0,0,0,.07) 6px);
 }
-.card img{
+.card-banner-img{
   width:100%;height:100%;object-fit:cover;display:block;
-  filter:grayscale(55%) brightness(.62) contrast(1.2) sepia(12%);
+  filter:grayscale(50%) brightness(.58) contrast(1.18) sepia(14%);
   transition:filter .65s,transform .7s cubic-bezier(.23,1,.32,1);
 }
-.card:hover img{
-  filter:grayscale(20%) brightness(.8) contrast(1.22) sepia(6%);
-  transform:scale(1.09);
+/* fallback dark gradient when no banner set */
+.card-banner-img[src=""],
+.card-banner-img:not([src]){
+  visibility:hidden;
+}
+.card-banner-fallback{
+  position:absolute;inset:0;z-index:0;
+  background:linear-gradient(135deg,#0a0510 0%,#100008 40%,#05020a 100%);
+}
+.card:hover .card-banner-img{
+  filter:grayscale(15%) brightness(.75) contrast(1.2) sepia(7%);
+  transform:scale(1.07);
 }
 
-/* role badge (was rank-badge) */
-.role-badge{
-  position:absolute;top:10px;right:10px;z-index:4;
-  font-family:'Courier Prime',monospace;font-size:.44rem;letter-spacing:.2em;
-  color:rgba(90,0,0,.85);
-  background:rgba(1,0,2,.92);
-  border:1px solid rgba(90,0,0,.28);
-  padding:3px 7px;text-transform:uppercase;backdrop-filter:blur(4px);
+/* ── PFP ──────────────────────────────────────── */
+.card-pfp-wrap{
+  position:relative;z-index:5;
+  width:72px;height:72px;
+  margin:-36px 0 0 16px;
+  flex-shrink:0;
 }
+.card-pfp-wrap::before{
+  content:'';position:absolute;inset:-2px;
+  border-radius:50%;
+  background:linear-gradient(135deg,rgba(90,0,0,.7),rgba(1,0,2,1),rgba(90,0,0,.4));
+  z-index:0;
+}
+.card-pfp-wrap::after{
+  content:'';position:absolute;inset:0;
+  border-radius:50%;
+  box-shadow:0 0 0 1px rgba(90,0,0,.35),0 0 18px rgba(90,0,0,.35),inset 0 0 12px rgba(0,0,0,.6);
+  z-index:2;pointer-events:none;
+}
+.card-pfp{
+  position:relative;z-index:1;
+  width:100%;height:100%;
+  border-radius:50%;object-fit:cover;display:block;
+  filter:grayscale(45%) brightness(.7) contrast(1.18) sepia(10%);
+  transition:filter .5s,transform .5s cubic-bezier(.23,1,.32,1);
+}
+.card:hover .card-pfp{
+  filter:grayscale(10%) brightness(.88) contrast(1.2) sepia(4%);
+  transform:scale(1.06);
+}
+
+/* row that holds pfp + name/role side by side */
+.card-identity{
+  display:flex;align-items:flex-end;gap:12px;
+  padding-right:12px;
+  margin-bottom:12px;
+}
+.card-identity-text{flex:1;padding-bottom:4px;}
+
+/* role badge gone — replaced by banner layout */
 
 /* CARD BODY */
-.card-body{position:relative;z-index:2;padding:15px 17px 0;}
+.card-body{position:relative;z-index:2;padding:0 17px 0;}
 
-/* NAME displayed where role was (big) */
+/* NAME displayed small (courier) */
 .card-role-display{
   font-family:'Courier Prime',monospace;
-  font-size:.52rem;letter-spacing:.4em;
+  font-size:.5rem;letter-spacing:.4em;
   color:rgba(90,0,0,.7);text-transform:uppercase;
-  margin-bottom:4px;
+  margin-bottom:3px;
 }
-/* ROLE displayed where name was (prominent) */
+/* ROLE displayed big */
 .card-name-display{
-  font-family:'Cinzel',serif;font-size:1rem;font-weight:700;
-  color:var(--pale);letter-spacing:.07em;
+  font-family:'Cinzel',serif;font-size:.95rem;font-weight:700;
+  color:var(--pale);letter-spacing:.06em;
   text-shadow:0 0 22px rgba(90,0,0,.3);
-  margin-bottom:12px;line-height:1.2;
+  margin-bottom:10px;line-height:1.2;
 }
 
 /* QUOTE with typewriter */
@@ -644,36 +694,62 @@ function enterSite(){
 }
 
 /* ── DATA ───────────────────────────────────────── */
+// ─────────────────────────────────────────────────────────────────────────────
+// MEMBER DATA
+// banner: paste your banner image URL between the quotes (leave "" for default dark bg)
+// pfp:    profile picture URL — already set
+// dlg:    ["DON'T link","LET link","GO link"] — replace "#" with your URLs
+// ─────────────────────────────────────────────────────────────────────────────
 const members = [
-  { name:"Honored | Seria",           role:"Founder",             quote:"Love is an illusion created by the government.",
-    pfp:"https://i.pinimg.com/280x280_RS/f3/f7/1e/f3f71e0c5f83db45347f6be904eea5ad.jpg",
-    dlg:["https://instagram.com/doxings","https://doxbin.com/seria","https://t.me/seria"] },
-  { name:"Profanity | Oppressionist", role:"Co-Founder",          quote:"Humans are the root of all evil.",
+  { name:"Honored | Seria",           role:"Founder",
+    banner:"https://i.pinimg.com/736x/9c/3b/58/9c3b583c0ec741c1b25fd13688744bb1.jpg",  // ← paste banner URL here
+    pfp:"https://i.pinimg.com/736x/35/38/55/353855b29d7cd6c2c1eded9946003562.jpg",
+    quote:"am i truly the winning loser?",
+    dlg:["https://instagram.com/weluvseria","https://doxbin.com/seria","https://t.me/seria"] },
+  { name:"Profanity | Oppressionist", role:"Co-Founder",
+    banner:"https://media.discordapp.net/attachments/1506440189592207380/1507635031907110982/d3ed6386f5a78eb2ff1c16a623806bbf.png?ex=6a129e0a&is=6a114c8a&hm=2bb67b9cd644fd53960b4dde0bf516b14fc6e1139366f7acdede935022395364&=&format=webp&quality=lossless&width=550&height=310",  // ← paste banner URL here
     pfp:"https://media.discordapp.net/attachments/1506440189592207380/1507635023166050425/0ppressionist_1105559282553978970.gif?ex=6a129e08&is=6a114c88&hm=86309c04bdba43ca6a66db32ef0bfc4d7b24b7852c28cf524f4ee6891a8b8d56&=&width=299&height=299",
-    dlg:["https://instagram.com/unholy","https://doxbin.com/oppressionist","https://t.me/oppress"] },
-  { name:"Glock",                     role:"High Ranked",  quote:"The blood of my beloved is my blood.",
+    quote:"Humans are the root of all evil.",
+    dlg:["#","#","#"] },
+  { name:"Glock",                     role:"High Ranked Member",
+    banner:"https://i.pinimg.com/736x/fc/c8/dc/fcc8dc0d6af25556875690f443003566.jpg",  // ← paste banner URL here
     pfp:"https://i.pinimg.com/736x/d2/f2/a5/d2f2a543b6ce395e98a572b5f04203bb.jpg",
-    dlg:["#","#","#"] },
-  { name:"Valentine",                 role:"The Cupid",  quote:"Happy to be here.",
+    quote:"these niggas are my children - seria",
+    dlg:["https://instagram.com/impression","https://doxbin.com/loserskid","https://t.me/oneandonlyglock"] },
+  { name:"Valentine",                 role:"High Ranked Member",
+    banner:"https://i.pinimg.com/originals/e6/67/64/e66764a7ae6b33bd2bab3ef8a19ca3b5.gif",  // ← paste banner URL here
     pfp:"https://i.pinimg.com/736x/70/68/11/7068114b8281581b056be24ba036327a.jpg",
-    dlg:["#","#","#"] },
-  { name:"Cold",                      role:"Lord",              quote:"Probably ruining things.",
+    quote:"Stop calling me a larp, its annoying.",
+    dlg:["https://instagram.com/lovevalentine","https://doxbin.com/realorg","https://t.me/pornstar"] },
+  { name:"Cold",                      role:"Member",
+    banner:"",  // ← paste banner URL here
     pfp:"https://i.pinimg.com/736x/7b/ca/39/7bca3956e4a3aef125ce6f2879221e00.jpg",
+    quote:"Probably ruining things.",
     dlg:["#","#","#"] },
-  { name:"Coach",                     role:"UnderBoss",  quote:"Death within silence.",
+  { name:"Coach",                     role:"Member",
+    banner:"",  // ← paste banner URL here
     pfp:"https://i.pinimg.com/736x/88/48/26/884826220dc643e521f681d20fe99f97.jpg",
+    quote:"Death within silence.",
     dlg:["#","#","#"] },
-  { name:"Realm",                     role:"UnderBoss",  quote:"My heart is tied to the ones I love.",
+  { name:"Realm",                     role:"Member",
+    banner:"",  // ← paste banner URL here
     pfp:"https://i.pinimg.com/736x/a5/69/32/a56932b3ef946ce0b58e3b0b88803419.jpg",
+    quote:"My heart is tied to the ones I love.",
     dlg:["#","#","#"] },
-  { name:"Bladed",                    role:" Member",  quote:"A sharp idea always cuts.",
+  { name:"Bladed",                    role:"Member",
+    banner:"",  // ← paste banner URL here
     pfp:"https://i.pinimg.com/736x/a3/31/ea/a331ea2144917ac2af3ab73708b6e514.jpg",
+    quote:"A sharp idea always cuts.",
     dlg:["#","#","#"] },
-  { name:"Silent",                    role:" Member",  quote:"Making my way downtown.",
+  { name:"Silent",                    role:"Member",
+    banner:"",  // ← paste banner URL here
     pfp:"https://i.pinimg.com/736x/bf/b2/ab/bfb2ab3d057d07ddb59005c10bd58982.jpg",
+    quote:"Making my way downtown.",
     dlg:["#","#","#"] },
-  { name:"Beamed",                    role:"Member",  quote:"Great code is made for humans, not just machines.",
+  { name:"Beamed",                    role:"Member",
+    banner:"",  // ← paste banner URL here
     pfp:"https://i.pinimg.com/736x/37/ea/92/37ea92d87a2001d1bdb04e0cc9fdac67.jpg",
+    quote:"Great code is made for humans, not just machines.",
     dlg:["#","#","#"] },
 ];
 
@@ -699,17 +775,24 @@ members.forEach(m=>{
   card.className='card';
   card.innerHTML=`
     <div class="card-bleed"></div>
-    <div class="card-img-wrap">
-      <img src="${m.pfp}" alt="${m.name}" loading="lazy">
-      <span class="role-badge">${m.name}</span>
+    <div class="card-banner">
+      <div class="card-banner-fallback"></div>
+      <img class="card-banner-img" src="${m.banner||''}" alt="" loading="lazy">
+    </div>
+    <div class="card-identity">
+      <div class="card-pfp-wrap">
+        <img class="card-pfp" src="${m.pfp}" alt="${m.name}" loading="lazy">
+      </div>
+      <div class="card-identity-text">
+        <p class="card-role-display">${m.name}</p>
+        <h2 class="card-name-display">${m.role}</h2>
+      </div>
     </div>
     <div class="card-body">
-      <p class="card-role-display">${m.name}</p>
-      <h2 class="card-name-display">${m.role}</h2>
       <p class="card-quote" data-quote="${m.quote.replace(/"/g,'&quot;')}"></p>
     </div>
     <div class="dlg-footer">
-      <a class="dlg-link" href="${m.dlg[0]}" onclick="event.stopPropagation()">INSTAGRAM</a>
+      <a class="dlg-link" href="${m.dlg[0]}" onclick="event.stopPropagation()">INSTAGRAM'T</a>
       <a class="dlg-link" href="${m.dlg[1]}" onclick="event.stopPropagation()">DOXBIN</a>
       <a class="dlg-link" href="${m.dlg[2]}" onclick="event.stopPropagation()">TELEGRAM</a>
     </div>`;

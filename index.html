@@ -55,19 +55,11 @@ body{background:var(--bg);font-family:var(--type);cursor:none;user-select:none;}
   filter:grayscale(100%) contrast(1.2);
 }
 
-/* ── GRAIN ── */
+/* ── GRAIN canvas ── */
 #grain{
   position:fixed;inset:0;z-index:9998;pointer-events:none;
   opacity:.55;
-  background-image:url("https://media.tenor.com/ezX1eaQ7Bc8AAAAM/trees-forest.gif");
-  animation:grainShift 0.08s steps(1) infinite;
-}
-@keyframes grainShift{
-  0%{background-position:0 0;}
-  25%{background-position:-50px -30px;}
-  50%{background-position:30px 50px;}
-  75%{background-position:-20px 40px;}
-  100%{background-position:50px -20px;}
+  /* no background-image — drawn by JS */
 }
 
 /* ── VIGNETTE ── */
@@ -259,7 +251,7 @@ body{background:var(--bg);font-family:var(--type);cursor:none;user-select:none;}
   filter:brightness(.88) contrast(1.05);
 }
 
-/* pushpin — white */
+/* pushpin */
 .cf-inner::before{
   content:'';position:absolute;
   top:-11px;left:50%;transform:translateX(-50%);
@@ -532,7 +524,8 @@ body{background:var(--bg);font-family:var(--type);cursor:none;user-select:none;}
   <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1920&q=80" alt="">
 </div>
 
-<div id="grain"></div>
+<!-- Grain: canvas, starts blank — JS fills it only after Proceed -->
+<canvas id="grain"></canvas>
 <div id="vignette"></div>
 <div id="scanlines"></div>
 <div id="flicker"></div>
@@ -540,9 +533,9 @@ body{background:var(--bg);font-family:var(--type);cursor:none;user-select:none;}
 <!-- INTRO -->
 <div id="intro">
   <div class="intro-pre">classified — do not distribute</div>
-  <div class="intro-title">ℭ-oas</div>
+  <div class="intro-title">Hx✞</div>
   <div class="intro-rule"></div>
-  <div class="intro-sub">case files // restricted access</div>
+  <div class="intro-sub">Hx✞ / Files | Restricted </div>
   <div class="intro-btn" id="proceedBtn" tabindex="0">Proceed</div>
 </div>
 
@@ -557,7 +550,7 @@ body{background:var(--bg);font-family:var(--type);cursor:none;user-select:none;}
     <div class="b-logo">ℭ-oas</div>
     <div class="b-roster">
       <div class="b-roster-label">— official —</div>
-      <div class="b-roster-title">ℭ-oas Roster</div>
+      <div class="b-roster-title">ℭ-oas | Hx✞  Roster</div>
     </div>
     <button id="muteBtn" class="muted" aria-label="Toggle sound">
       <svg class="icon-sound" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -607,8 +600,6 @@ body{background:var(--bg);font-family:var(--type);cursor:none;user-select:none;}
 
 <script>
 // ── DATA ────────────────────────────────────────────────────
-// Each member has cardSocials (2 buttons shown on the card itself)
-// and links (shown in the modal detail view)
 const members = [
   {
     name:"Profanity | Oppressionist",alias:"DON'T LET GO",role:"Founder",
@@ -697,6 +688,37 @@ function proxy(url){
   return "https://images.weserv.nl/?url="+encodeURIComponent(url.replace(/^https?:\/\//,""))+"&w=400&output=jpg";
 }
 
+// ── GRAIN (canvas-based, starts only after Proceed) ──────────
+let grainRAF = null;
+
+function startGrain(){
+  const canvas = document.getElementById('grain');
+  const ctx = canvas.getContext('2d');
+
+  function resize(){
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function drawGrain(){
+    const w = canvas.width, h = canvas.height;
+    const imageData = ctx.createImageData(w, h);
+    const data = imageData.data;
+    for(let i = 0; i < data.length; i += 4){
+      const v = Math.random() * 255 | 0;
+      data[i]   = v;
+      data[i+1] = v;
+      data[i+2] = v;
+      data[i+3] = 255;
+    }
+    ctx.putImageData(imageData, 0, 0);
+    grainRAF = requestAnimationFrame(drawGrain);
+  }
+  drawGrain();
+}
+
 // ── CURSOR ──────────────────────────────────────────────────
 const cur=document.getElementById('cur');
 const trail=document.getElementById('cur-trail');
@@ -712,6 +734,8 @@ document.addEventListener('mouseup',()=>cur.classList.remove('big'));
 function launch(){
   const intro=document.getElementById('intro');
   intro.classList.add('out');
+  // Start grain only now, after Proceed
+  startGrain();
   setTimeout(()=>{
     intro.remove();
     document.getElementById('board').classList.add('on');
@@ -747,7 +771,6 @@ function buildBoard(){
     el.className='cf';
     el.style.cssText=`left:clamp(80px,${m.pos.x}%,calc(100% - 80px));top:${m.pos.y}%;--r:${m.rot}deg;animation-delay:${i*.15}s;`;
 
-    // Build social buttons HTML
     const socs=(m.cardSocials||[]).slice(0,2).map(s=>
       `<a class="cf-soc-btn" href="${s.href}" target="_blank" rel="noopener" onclick="event.stopPropagation()"><span>${s.label}<\/span><\/a>`
     ).join('');
@@ -769,7 +792,6 @@ function buildBoard(){
     el.addEventListener('click',()=>openModal(m));
     el.addEventListener('mouseenter',()=>cur.classList.add('big'));
     el.addEventListener('mouseleave',()=>cur.classList.remove('big'));
-    // also enlarge cursor on social btn hover
     el.querySelectorAll('.cf-soc-btn').forEach(btn=>{
       btn.addEventListener('mouseenter',e=>{e.stopPropagation();cur.classList.add('big');});
       btn.addEventListener('mouseleave',e=>{e.stopPropagation();cur.classList.remove('big');});

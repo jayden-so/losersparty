@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HxT Archive — Holy X Trinity </title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&family=IBM+Plex+Mono:wght@400;500&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* ==================== RESET & ROOT VARIABLES ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Institutional Color Palette */
+            --color-void: #0a0a0a;
+            --color-charcoal: #1a1a1a;
+            --color-concrete: #2a2a2a;
+            --color-steel: #3a3a3a;
+            --color-iron: #5a5a5a;
+            --color-ash: #7a7a7a;
+            --color-silver: #a8a8a8;
+            --color-bone: #d4d4d4;
+            
+            /* Accent Colors */
+            --color-rust: #6b4e4e;
+            --color-oxidized: #8b5a3c;
+            --color-crimson: #4a1a1a;
+            --color-blood: #6b2e2e;
+            --color-warning: #c41e3a;
+            
+            /* Typography */
+            --font-display: 'Roboto Condensed', sans-serif;
+            --font-system: 'IBM Plex Mono', monospace;
+            --font-serif: 'Courier Prime', monospace;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            background: var(--color-void);
+            color: var(--color-bone);
+            font-family: var(--font-system);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* ==================== BACKGROUND & ATMOSPHERE ==================== */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(0,0,0,0.15) 0px,
+                    rgba(0,0,0,0.15) 2px,
+                    transparent 2px,
+                    transparent 4px
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    transparent 0px,
+                    transparent 2px,
+                    rgba(200,200,200,0.02) 2px,
+                    rgba(200,200,200,0.02) 4px
+                );
+            pointer-events: none;
+            z-index: 1;
+            animation: scanFlicker 0.15s infinite;
+        }
+
+        @keyframes scanFlicker {
+            0%, 100% { opacity: 0.04; }
+            50% { opacity: 0.08; }
+        }
+
+        /* Dust particle effect */
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #9a9a9a, rgba(154,154,154,0.2)),
+                radial-gradient(2px 2px at 60px 70px, #8a8a8a, rgba(138,138,138,0.2)),
+                radial-gradient(1px 1px at 50px 50px, #b0b0b0, rgba(176,176,176,0.2)),
+                radial-gradient(1px 1px at 130px 80px, #9a9a9a, rgba(154,154,154,0.2)),
+                radial-gradient(2px 2px at 90px 10px, #8a8a8a, rgba(138,138,138,0.2));
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            pointer-events: none;
+            z-index: 2;
+            opacity: 0.03;
+            animation: dustDrift 8s linear infinite;
+        }
+
+        @keyframes dustDrift {
+            0% { background-position: 0 0; }
+            100% { background-position: 40px 60px; }
+        }
+
+        /* ==================== SCROLLBAR STYLING ==================== */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--color-charcoal);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(to bottom, var(--color-rust), var(--color-blood));
+            border-radius: 0;
+            border: 1px solid var(--color-concrete);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(to bottom, var(--color-oxidized), var(--color-rust));
+        }
+
+        * {
+            scrollbar-color: var(--color-rust) var(--color-charcoal);
+            scrollbar-width: thin;
+        }
+
+        /* ==================== LAYOUT WRAPPER ==================== */
+        .page-wrapper {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* ==================== SIDEBAR NAVIGATION ==================== */
+        .sidebar {
+            width: 220px;
+            background: linear-gradient(180deg, var(--color-concrete) 0%, var(--color-charcoal) 100%);
+            border-right: 3px solid var(--color-rust);
+            padding: 30px 0;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            overflow-y: auto;
+            box-shadow: inset -2px 0 8px rgba(0,0,0,0.6);
+        }
+
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 2px dashed var(--color-rust);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-title {
+            font-family: var(--font-display);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--color-bone);
+            text-transform: uppercase;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .sidebar-link {
+            padding: 16px 20px;
+            color: var(--color-silver);
+            text-decoration: none;
+            font-size: 11px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border-left: 3px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            background: transparent;
+        }
+
+        .sidebar-link::before {
+            content: "▸ ";
+            margin-right: 6px;
+            color: var(--color-warning);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar-link:hover {
+            background: rgba(107, 78, 78, 0.3);
+            border-left-color: var(--color-rust);
+            color: var(--color-bone);
+            padding-left: 24px;
+        }
+
+        .sidebar-link:hover::before {
+            opacity: 1;
+        }
+
+        .sidebar-link.active {
+            background: rgba(196, 30, 58, 0.2);
+            border-left-color: var(--color-warning);
+            color: var(--color-bone);
+            box-shadow: inset -3px 0 8px rgba(196, 30, 58, 0.2);
+        }
+
+        .sidebar-footer {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            font-size: 8px;
+            letter-spacing: 1px;
+            color: var(--color-ash);
+            text-align: center;
+            opacity: 0.6;
+        }
+
+        /* ==================== MAIN CONTENT AREA ==================== */
+        .main-content {
+            margin-left: 220px;
+            flex: 1;
+            width: calc(100% - 220px);
+        }
+
+        /* ==================== HEADER ==================== */
+        header {
+            position: relative;
+            z-index: 10;
+            padding: 40px 40px;
+            background: linear-gradient(180deg, var(--color-concrete) 0%, var(--color-charcoal) 100%);
+            border-bottom: 3px solid var(--color-rust);
+            box-shadow: 
+                inset 0 1px 0 rgba(212,212,212,0.1),
+                0 4px 12px rgba(0,0,0,0.8);
+        }
+
+        header::before {
+            content: "⚠ INSTITUTIONAL ARCHIVE SYSTEM ⚠";
+            display: block;
+            font-size: 9px;
+            letter-spacing: 3px;
+            color: var(--color-warning);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            font-weight: 700;
+            animation: warningPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes warningPulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; text-shadow: 0 0 10px var(--color-warning); }
+        }
+
+        .title {
+            font-family: var(--font-display);
+            font-size: 42px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            color: var(--color-bone);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.9);
+        }
+
+        .subtitle {
+            font-family: var(--font-system);
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: var(--color-silver);
+            text-transform: uppercase;
+            opacity: 0.8;
+        }
+
+        /* ==================== ARCHIVE GRID ==================== */
+        .archive-container {
+            padding: 40px;
+            max-width: 1000px;
+        }
+
+        .archive-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        /* ==================== ARCHIVE BOXES ==================== */
+        .archive-box {
+            background: linear-gradient(135deg, var(--color-concrete) 0%, var(--color-charcoal) 100%);
+            border: 2px solid var(--color-rust);
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 8px 24px rgba(0,0,0,0.7),
+                inset 0 1px 0 rgba(212,212,212,0.05);
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .archive-box::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: 
+                repeating-linear-gradient(90deg, transparent 0px, transparent 1px, rgba(150,120,100,0.01) 1px, rgba(150,120,100,0.01) 2px),
+                repeating-linear-gradient(0deg, transparent 0px, transparent 1px, rgba(120,100,80,0.02) 1px, rgba(120,100,80,0.02) 2px);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .archive-box:hover {
+            background: linear-gradient(135deg, var(--color-steel) 0%, var(--color-concrete) 100%);
+            border-color: var(--color-warning);
+            box-shadow: 
+                0 12px 32px rgba(0,0,0,0.9),
+                0 0 24px rgba(196, 30, 58, 0.3),
+                inset 0 1px 0 rgba(212,212,212,0.1);
+            transform: translateY(-8px);
+        }
+
+        .archive-box-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .archive-box-number {
+            font-family: var(--font-serif);
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: var(--color-warning);
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            opacity: 0.8;
+        }
+
+        .archive-box-title {
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--color-bone);
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .archive-box-description {
+            font-size: 12px;
+            color: var(--color-silver);
+            line-height: 1.6;
+            margin-bottom: auto;
+            flex: 1;
+        }
+
+        .archive-box-footer {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--color-rust);
+            font-size: 9px;
+            letter-spacing: 1px;
+            color: var(--color-ash);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .archive-box-icon {
+            font-size: 14px;
+            color: var(--color-warning);
+        }
+
+        /* ==================== MODAL ==================== */
+        .modal {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5000;
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            padding: 20px;
+        }
+
+        .modal.open {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .modal-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.92);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            position: relative;
+            z-index: 1;
+            background: linear-gradient(135deg, var(--color-concrete) 0%, var(--color-charcoal) 100%);
+            border: 2px solid var(--color-rust);
+            padding: 40px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 
+                0 16px 48px rgba(0,0,0,0.9),
+                inset 0 1px 0 rgba(212,212,212,0.05);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            background: var(--color-blood);
+            border: 2px solid var(--color-rust);
+            color: var(--color-bone);
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            z-index: 10;
+        }
+
+        .modal-close:hover {
+            background: var(--color-rust);
+            box-shadow: 0 0 12px rgba(107,78,78,0.6);
+        }
+
+        .modal-title {
+            font-family: var(--font-display);
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--color-bone);
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .modal-divider {
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--color-rust), transparent);
+            margin-bottom: 20px;
+        }
+
+        .modal-text {
+            color: var(--color-silver);
+            font-size: 13px;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .modal-links {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .modal-link-btn {
+            padding: 10px 16px;
+            background: linear-gradient(135deg, var(--color-blood) 0%, var(--color-rust) 100%);
+            border: 2px solid var(--color-warning);
+            color: var(--color-bone);
+            font-family: var(--font-system);
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-block;
+        }
+
+        .modal-link-btn:hover {
+            box-shadow: 0 0 16px rgba(196,30,58,0.4);
+            transform: translateY(-2px);
+        }
+
+        /* ==================== RESPONSIVE DESIGN ==================== */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 180px;
+            }
+
+            .main-content {
+                margin-left: 180px;
+                width: calc(100% - 180px);
+            }
+
+            .archive-container {
+                padding: 30px 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-wrapper {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                border-right: none;
+                border-bottom: 3px solid var(--color-rust);
+                display: flex;
+                overflow-x: auto;
+                overflow-y: hidden;
+            }
+
+            .sidebar-header {
+                display: none;
+            }
+
+            .sidebar-nav {
+                flex-direction: row;
+                flex: 1;
+            }
+
+            .sidebar-link {
+                white-space: nowrap;
+                flex: 1;
+                padding: 12px 16px;
+            }
+
+            .sidebar-footer {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            header {
+                padding: 30px 20px;
+            }
+
+            .title {
+                font-size: 28px;
+            }
+
+            .archive-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header {
+                padding: 24px 16px;
+            }
+
+            header::before {
+                font-size: 8px;
+            }
+
+            .title {
+                font-size: 22px;
+                letter-spacing: 2px;
+            }
+
+            .subtitle {
+                font-size: 9px;
+            }
+
+            .archive-container {
+                padding: 20px 16px;
+            }
+
+            .archive-box {
+                padding: 16px;
+                min-height: 240px;
+            }
+
+            .archive-box-title {
+                font-size: 14px;
+            }
+
+            .modal-content {
+                padding: 24px;
+            }
+
+            .sidebar-link {
+                font-size: 10px;
+                padding: 12px 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Security sweep effect -->
+    <div class="security-sweep" id="securitySweep"></div>
+
+    <!-- Page Wrapper -->
+    <div class="page-wrapper">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-title">Navigation</div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="index.html" class="sidebar-link" title="Back to roster">
+                     ROSTER
+                </a>
+                <a href="#" class="sidebar-link active" title="Archive">
+                     ARCHIVE
+                </a>
+                <a href="#" class="sidebar-link" data-section="research" title="Research">
+                     RESEARCH
+                </a>
+                <a href="#" class="sidebar-link" data-section="records" title="Records">
+                     RECORDS
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                CLASSIFIED MATERIAL<br>AUTHORIZED PERSONNEL ONLY
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header>
+                <div class="title">INSTITUTIONAL ARCHIVE</div>
+                <div class="subtitle">Classified Records Database</div>
+            </header>
+
+            <!-- Archive Container -->
+            <div class="archive-container">
+                <div class="archive-grid" id="archiveGrid">
+                    <!-- Archive boxes will be generated here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for box details -->
+    <div class="modal" id="detailsModal">
+        <div class="modal-backdrop" id="modalBackdrop"></div>
+        <div class="modal-content">
+            <button class="modal-close" id="modalClose">&times;</button>
+            <h2 class="modal-title" id="modalTitle"></h2>
+            <div class="modal-divider"></div>
+            <p class="modal-text" id="modalText"></p>
+            <div class="modal-links" id="modalLinks"></div>
+        </div>
+    </div>
+
+    <script>
+        /* ==================== ARCHIVE DATA ==================== */
+        const archiveBoxes = [
+            {
+                id: 1,
+                number: "FILE_001",
+                title: "CASE SUMMARIES",
+                shortDesc: "Comprehensive archive of operational case files and investigation summaries.",
+                fullDesc: "The case summaries archive contains detailed records of all major institutional investigations, operations, and activities. Each case file includes incident reports, evidence documentation, timeline analysis, and personnel involved. Access restricted to authorized level 3+ clearance.",
+                icon: "📄",
+                links: [
+                    { text: "View Cases", url: "#" },
+                    { text: "Evidence Log", url: "#" }
+                ]
+            },
+            {
+                id: 2,
+                number: "FILE_002",
+                title: "INTELLIGENCE REPORTS",
+                shortDesc: "Compiled intelligence reports and threat assessments from ongoing investigations.",
+                fullDesc: "Intelligence reports detail findings from OSINT operations, threat assessments, and digital forensics analysis. Includes network mapping, social engineering documentation, and security vulnerability research. This archive maintains classified intelligence on active subjects and ongoing operations.",
+                icon: "🔍",
+                links: [
+                    { text: "Current Threats", url: "#" },
+                    { text: "OSINT Tools", url: "#" }
+                ]
+            },
+            {
+                id: 3,
+                number: "FILE_003",
+                title: "OPERATION LOGS",
+                shortDesc: "Complete logs of institutional operations and mission parameters.",
+                fullDesc: "Operation logs maintain records of all coordinated institutional activities, mission objectives, team deployments, and tactical decisions. Each operation entry includes approval authority, resource allocation, timeline, and outcomes. Contains sensitive operational security information.",
+                icon: "⚙️",
+                links: [
+                    { text: "Active Operations", url: "#" },
+                    { text: "Historical Log", url: "#" }
+                ]
+            }
+        ];
+
+        /* ==================== DOM ELEMENTS ==================== */
+        const archiveGrid = document.getElementById("archiveGrid");
+        const detailsModal = document.getElementById("detailsModal");
+        const modalBackdrop = document.getElementById("modalBackdrop");
+        const modalClose = document.getElementById("modalClose");
+        const modalTitle = document.getElementById("modalTitle");
+        const modalText = document.getElementById("modalText");
+        const modalLinks = document.getElementById("modalLinks");
+
+        /* ==================== RENDER ARCHIVE BOXES ==================== */
+        function renderArchiveBoxes() {
+            archiveGrid.innerHTML = "";
+            archiveBoxes.forEach(box => {
+                const boxElement = document.createElement("div");
+                boxElement.className = "archive-box";
+                boxElement.innerHTML = `
+                    <div class="archive-box-content">
+                        <div class="archive-box-number">${box.number}</div>
+                        <div class="archive-box-title">${box.title}</div>
+                        <div class="archive-box-description">${box.shortDesc}</div>
+                        <div class="archive-box-footer">
+                            <span>${box.icon}</span>
+                            <span>TAP FOR DETAILS</span>
+                        </div>
+                    </div>
+                `;
+                boxElement.addEventListener("click", () => openBoxDetails(box));
+                archiveGrid.appendChild(boxElement);
+            });
+        }
+
+        /* ==================== OPEN BOX DETAILS ==================== */
+        function openBoxDetails(box) {
+            modalTitle.textContent = box.title;
+            modalText.textContent = box.fullDesc;
+            
+            modalLinks.innerHTML = "";
+            box.links.forEach(link => {
+                const linkBtn = document.createElement("a");
+                linkBtn.href = link.url;
+                linkBtn.className = "modal-link-btn";
+                linkBtn.textContent = link.text;
+                linkBtn.target = "_blank";
+                modalLinks.appendChild(linkBtn);
+            });
+            
+            detailsModal.classList.add("open");
+        }
+
+        /* ==================== MODAL CONTROLS ==================== */
+        modalClose.addEventListener("click", () => {
+            detailsModal.classList.remove("open");
+        });
+
+        modalBackdrop.addEventListener("click", () => {
+            detailsModal.classList.remove("open");
+        });
+
+        /* ==================== SIDEBAR NAVIGATION ==================== */
+        document.querySelectorAll(".sidebar-link").forEach(link => {
+            link.addEventListener("click", function(e) {
+                if (this.href === "#") {
+                    e.preventDefault();
+                    document.querySelectorAll(".sidebar-link").forEach(l => l.classList.remove("active"));
+                    this.classList.add("active");
+                }
+            });
+        });
+
+        /* ==================== SECURITY CAMERA EFFECT ==================== */
+        function triggerCameraScan() {
+            const sweep = document.getElementById("securitySweep");
+            if (sweep) {
+                sweep.classList.remove("active");
+                void sweep.offsetWidth;
+                sweep.classList.add("active");
+            }
+        }
+
+        /* ==================== SECURITY FEATURES ==================== */
+        document.addEventListener("contextmenu", e => e.preventDefault());
+
+        /* ==================== INITIALIZATION ==================== */
+        renderArchiveBoxes();
+        triggerCameraScan();
+
+        /* ==================== CONSOLE SECURITY WARNING ==================== */
+        console.log("%c⚠ INSTITUTIONAL ARCHIVE SYSTEM ⚠", "color: #c41e3a; font-size: 14px; font-weight: bold; font-family: monospace;");
+        console.log("%cUnauthorized access is prohibited. All activity is monitored and recorded.", "color: #a8a8a8; font-family: monospace;");
+    </script>
+</body>
+</html>

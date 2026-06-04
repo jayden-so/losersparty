@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Holy X Trinity - Roster</title>
+    <title>HXT - Holy X Trinity </title>
     <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&family=IBM+Plex+Mono:wght@400;500&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
     <style>
         /* ==================== RESET & ROOT VARIABLES ==================== */
@@ -101,6 +101,157 @@
             100% { background-position: 40px 60px; }
         }
 
+        /* ==================== ENTER GATE (PRISON THEMED) ==================== */
+        #enterGate {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--color-void);
+            z-index: 9999;
+            gap: 30px;
+            backdrop-filter: blur(2px);
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        #enterGate.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .gate-container {
+            text-align: center;
+            animation: gateIntro 0.8s ease-out;
+        }
+
+        @keyframes gateIntro {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .gate-warning {
+            font-size: 12px;
+            letter-spacing: 4px;
+            color: var(--color-warning);
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            animation: warningPulse 1.5s ease-in-out infinite;
+            font-weight: 700;
+        }
+
+        @keyframes warningPulse {
+            0%, 100% { opacity: 0.6; text-shadow: none; }
+            50% { opacity: 1; text-shadow: 0 0 20px var(--color-warning); }
+        }
+
+        .gate-title {
+            font-family: var(--font-display);
+            font-size: 56px;
+            font-weight: 700;
+            letter-spacing: 6px;
+            color: var(--color-bone);
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            text-shadow: 3px 3px 8px rgba(0,0,0,0.9);
+            word-spacing: 6px;
+        }
+
+        .gate-subtitle {
+            font-family: var(--font-serif);
+            font-size: 12px;
+            letter-spacing: 2px;
+            color: var(--color-silver);
+            margin-bottom: 8px;
+            opacity: 0.8;
+        }
+
+        .gate-divider {
+            width: 200px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--color-rust), transparent);
+            margin: 20px 0;
+            opacity: 0.6;
+        }
+
+        .gate-description {
+            font-size: 10px;
+            letter-spacing: 1px;
+            color: var(--color-ash);
+            max-width: 400px;
+            margin-bottom: 24px;
+            line-height: 1.8;
+        }
+
+        /* Enter Button */
+        #enterBtn {
+            padding: 16px 48px;
+            background: linear-gradient(135deg, var(--color-blood) 0%, var(--color-rust) 100%);
+            border: 3px solid var(--color-warning);
+            color: var(--color-bone);
+            font-family: var(--font-display);
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 8px 24px rgba(0,0,0,0.8),
+                inset 0 1px 0 rgba(212,212,212,0.1);
+        }
+
+        #enterBtn::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--color-rust) 0%, var(--color-warning) 100%);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+            z-index: -1;
+        }
+
+        #enterBtn:hover::before {
+            transform: scaleX(1);
+        }
+
+        #enterBtn:hover {
+            letter-spacing: 6px;
+            box-shadow: 
+                0 12px 32px rgba(196,30,58,0.4),
+                0 0 24px rgba(196,30,58,0.3),
+                inset 0 1px 0 rgba(212,212,212,0.2);
+        }
+
+        #enterBtn:active {
+            transform: scale(0.98);
+        }
+
+        .gate-footer {
+            font-size: 8px;
+            letter-spacing: 3px;
+            color: var(--color-ash);
+            margin-top: 40px;
+            opacity: 0.6;
+            animation: footerBlink 3s ease-in-out infinite;
+        }
+
+        @keyframes footerBlink {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.7; }
+        }
+
         /* ==================== SCROLLBAR STYLING ==================== */
         ::-webkit-scrollbar {
             width: 12px;
@@ -120,7 +271,6 @@
             background: linear-gradient(to bottom, var(--color-oxidized), var(--color-rust));
         }
 
-        /* Firefox scrollbar */
         * {
             scrollbar-color: var(--color-rust) var(--color-charcoal);
             scrollbar-width: thin;
@@ -149,11 +299,6 @@
             text-transform: uppercase;
             font-weight: 700;
             animation: warningPulse 2s ease-in-out infinite;
-        }
-
-        @keyframes warningPulse {
-            0%, 100% { opacity: 0.6; }
-            50% { opacity: 1; text-shadow: 0 0 10px var(--color-warning); }
         }
 
         .title {
@@ -208,7 +353,6 @@
             overflow: hidden;
         }
 
-        /* Worn paper texture overlay */
         .dossier-card::before {
             content: "";
             position: absolute;
@@ -343,7 +487,7 @@
             margin-bottom: 4px;
         }
 
-        .member-Member {
+        .member-designation {
             font-size: 9px;
             letter-spacing: 2px;
             color: var(--color-warning);
@@ -351,7 +495,6 @@
             margin-bottom: 8px;
         }
 
-        /* Info grid */
         .info-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -397,7 +540,6 @@
             50% { opacity: 1; box-shadow: 0 0 0 6px rgba(196,30,58,0); }
         }
 
-        /* Stamped labels */
         .stamp {
             position: absolute;
             font-family: var(--font-serif);
@@ -542,55 +684,6 @@
             word-break: break-word;
         }
 
-        /* ==================== MODAL ==================== */
-        .modal {
-            position: fixed;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 5000;
-            visibility: hidden;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-            padding: 20px;
-        }
-
-        .modal.open {
-            visibility: visible;
-            opacity: 1;
-        }
-
-        .modal-backdrop {
-            position: absolute;
-            inset: 0;
-            background: rgba(0,0,0,0.92);
-            backdrop-filter: blur(4px);
-        }
-
-        .modal-close {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            width: 40px;
-            height: 40px;
-            background: var(--color-blood);
-            border: 2px solid var(--color-rust);
-            color: var(--color-bone);
-            font-size: 24px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s ease;
-            z-index: 1;
-        }
-
-        .modal-close:hover {
-            background: var(--color-rust);
-            box-shadow: 0 0 12px rgba(107,78,78,0.6);
-        }
-
         /* ==================== CONTROL PANEL BUTTONS ==================== */
         .action-buttons {
             display: flex;
@@ -618,6 +711,8 @@
             box-shadow: 
                 inset 0 1px 0 rgba(212,212,212,0.1),
                 0 4px 12px rgba(0,0,0,0.6);
+            text-decoration: none;
+            display: inline-block;
         }
 
         .control-btn::before {
@@ -645,8 +740,41 @@
             transform: scale(0.98);
         }
 
+        /* ==================== CUSTOMIZABLE SECTIONS ==================== */
+        .custom-section {
+            position: relative;
+            z-index: 10;
+            padding: 40px 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(26, 26, 26, 0.5);
+            border-top: 2px solid var(--color-rust);
+            border-bottom: 2px solid var(--color-rust);
+            margin-bottom: 20px;
+        }
+
+        .custom-section-title {
+            font-family: var(--font-display);
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: var(--color-bone);
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .custom-content {
+            color: var(--color-silver);
+            line-height: 1.8;
+            font-size: 13px;
+        }
+
         /* ==================== RESPONSIVE DESIGN ==================== */
         @media (max-width: 768px) {
+            .gate-title {
+                font-size: 36px;
+            }
+
             .title {
                 font-size: 28px;
             }
@@ -684,6 +812,11 @@
                 padding: 30px 20px;
             }
 
+            .gate-title {
+                font-size: 28px;
+                letter-spacing: 3px;
+            }
+
             .title {
                 font-size: 20px;
                 letter-spacing: 2px;
@@ -708,12 +841,6 @@
         }
 
         /* ==================== SECURITY CAMERA EFFECT ==================== */
-        @keyframes cameraSwipe {
-            0% { left: -100%; }
-            50% { left: 100%; }
-            100% { left: -100%; }
-        }
-
         .security-sweep {
             position: fixed;
             top: 0;
@@ -735,11 +862,33 @@
             50% { opacity: 0.25; }
         }
 
-        /* ==================== UTILITY CLASSES ==================== */
-        .clearfix::after {
-            content: "";
-            display: table;
-            clear: both;
+        /* ==================== AUDIO CONTROLS ==================== */
+        #audioToggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--color-blood) 0%, var(--color-rust) 100%);
+            border: 2px solid var(--color-warning);
+            color: var(--color-bone);
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.2s ease;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+        }
+
+        #audioToggle:hover {
+            box-shadow: 0 6px 16px rgba(196,30,58,0.4), 0 0 12px rgba(196,30,58,0.3);
+        }
+
+        #audioToggle:active {
+            transform: scale(0.95);
         }
     </style>
 </head>
@@ -747,11 +896,27 @@
     <!-- Security sweep effect -->
     <div class="security-sweep" id="securitySweep"></div>
 
+    <!-- Enter Gate (Prison Themed) -->
+    <div id="enterGate">
+        <div class="gate-container">
+            <div class="gate-warning">⚠ RESTRICTED ACCESS AREA ⚠</div>
+            <div class="gate-title">HxT ROSTER</div>
+            <div class="gate-subtitle">Institutional Personnel Database</div>
+            <div class="gate-divider"></div>
+            <div class="gate-description">
+                You are about to enter a classified institutional personnel system.<br>
+                All activity is monitored and recorded. Unauthorized access is prohibited.
+            </div>
+            <button id="enterBtn">TAP TO ENTER</button>
+            <div class="gate-footer">SECURITY PROTOCOL ACTIVE | BIOMETRIC VERIFICATION REQUIRED</div>
+        </div>
+    </div>
+
     <!-- Main Header -->
     <header>
-        <div class="title">HXT MEMBER</div>
+        <div class="title">HxT MEMBER ROSTER</div>
         <div class="subtitle">Member Database</div>
-        <div class="security-level">SECURITY LEVEL: CLASSIFIED | ACCESS AUTHORIZED |ACTIVE</div>
+        <div class="security-level">SECURITY LEVEL: CLASSIFIED | ACCESS AUTHORIZED | ACTIVE</div>
     </header>
 
     <!-- Profile Dossier Section -->
@@ -776,13 +941,78 @@
         </div>
     </main>
 
-    <!-- Modal for expanded view -->
-    <div class="modal" id="detailsModal">
-        <div class="modal-backdrop" id="modalBackdrop"></div>
-        <button class="modal-close" id="modalClose">&times;</button>
-    </div>
+    <!-- Customizable Section Example (Add more as needed) -->
+    <section class="custom-section">
+        <h2 class="custom-section-title">Organization Information</h2>
+        <div class="custom-content">
+            <p>Holy X Trinity (HxT) is an anti pedophile and anti exortion group founded by Honored and Oppresionist.  these people are known to be able to have access to digitalfootprint osint tools and multiple connections with online criminal groups. HxT does not allow self harml, Pedophilia nor child porn we try out best to prevent such things happening on discord. join us today. Discord: https://discord.gg/KbgjFKP7.</p>
+        </div>
+    </section>
+
+    <!-- Audio Element -->
+    <audio id="ambience" loop>
+        <source src="reminiscent.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Audio Toggle Button -->
+    <button id="audioToggle" title="Toggle Audio">🔊</button>
 
     <script>
+        /* ==================== GATE SYSTEM ==================== */
+        const enterGate = document.getElementById("enterGate");
+        const enterBtn = document.getElementById("enterBtn");
+        const audioElement = document.getElementById("ambience");
+        const audioToggle = document.getElementById("audioToggle");
+
+        // Enter Gate Click Handler
+        enterBtn.addEventListener("click", () => {
+            enterGate.classList.add("hidden");
+            playAudio();
+            triggerCameraScan();
+        });
+
+        /* ==================== AUDIO SYSTEM ==================== */
+        let audioPlaying = false;
+
+        function playAudio() {
+            audioElement.volume = 0;
+            audioElement.play().catch(err => {
+                console.log("Audio playback failed:", err);
+            });
+            
+            // Fade in audio
+            let vol = 0;
+            const fadeInterval = setInterval(() => {
+                if (vol < 0.15) {
+                    vol += 0.01;
+                    audioElement.volume = Math.min(vol, 0.15);
+                } else {
+                    clearInterval(fadeInterval);
+                    audioPlaying = true;
+                    updateAudioToggle();
+                }
+            }, 100);
+        }
+
+        function toggleAudio() {
+            if (audioPlaying) {
+                audioElement.pause();
+                audioPlaying = false;
+            } else {
+                audioElement.play().catch(err => {
+                    console.log("Audio playback failed:", err);
+                });
+                audioPlaying = true;
+            }
+            updateAudioToggle();
+        }
+
+        function updateAudioToggle() {
+            audioToggle.textContent = audioPlaying ? "🔊" : "🔇";
+        }
+
+        audioToggle.addEventListener("click", toggleAudio);
+
         /* ==================== MEMBER DATA ==================== */
         const members = [
             {
@@ -822,7 +1052,7 @@
                 id: "Holy X Trinity",
                 name: "KINO",
                 rank: "Member",
-                joinDate: "Kino is a discord serve owner who has knowledge about swattings and contat with the police. ",
+                joinDate: "Kino is a discord serve owner who has knowledge about swattings and contat with the police.",
                 status: "ACTIVE",
                 img: "https://media.discordapp.net/attachments/1511359116549947504/1511788568622792805/IMG_9820.jpg?ex=6a21ba52&is=6a2068d2&hm=44668343222ccc2aa5fb26f7d4d2b865d0546def2abb3245aa21b639acb04530&=&format=webp&width=561&height=561",
                 bio: "you live alone. you're born alone. you die alone. - Kino",
@@ -833,7 +1063,7 @@
                 id: "Holy X Trinity",
                 name: "RADIO",
                 rank: "Allies",
-                joinDate: "Radio is not a member but an  affiliate  of HxT, hes a known comboy with hella money, W respect - Honored",
+                joinDate: "Radio is not a member but an affiliate of HxT, hes a known comboy with hella money, W respect - Honored",
                 status: "ACTIVE",
                 img: "https://media.discordapp.net/attachments/1511531345837559839/1511533082228817940/IMG_6156.jpg?ex=6a217521&is=6a2023a1&hm=81f9aca16c8ed93cc0faa8d13a130026b2562df8a2a756a23954821ab68b16ad&=&format=webp&width=439&height=457",
                 bio: "Save the world - Radio",
@@ -844,7 +1074,7 @@
                 id: "Holy X Trinity",
                 name: "EVICT",
                 rank: "Member",
-                joinDate: "Evict is known for his iconic website intelcheck.cc hes one of the best Osint overlords. ",
+                joinDate: "Evict is known for his iconic website intelcheck.cc hes one of the best Osint overlords.",
                 status: "ACTIVE",
                 img: "https://media.discordapp.net/attachments/1511075578831310989/1511789055350800404/e0519efc2ab6f5d7f6e83f0f8416f97d-2163185167.jpg?ex=6a21bac6&is=6a206946&hm=e12add1699155660d63dc2f21130e1c64430c3ada05c2303fb5d516d0e216d76&=&format=webp&width=561&height=561",
                 bio: "Honored is my son </3 - evict",
@@ -855,7 +1085,7 @@
                 id: "Holy X Trinity",
                 name: "VOIDSSR",
                 rank: "Member",
-                joinDate: "VOid is a member of SSR and other harmful groups he joined HxT looking for bad bitches.",
+                joinDate: "Void is a member of SSR and other harmful groups he joined HxT looking for bad bitches.",
                 status: "ACTIVE",
                 img: "https://media.discordapp.net/attachments/1511114333906665603/1511835458949222431/626387474f36bd11eac5a186ef401654.jpg?ex=6a21e5fd&is=6a20947d&hm=cac8559b037ed09b0a231f7e71e4bf5277e3cab6ce114850c404c1112684b3ea&=&format=webp&width=698&height=696",
                 bio: "Shallow waters - Void",
@@ -866,7 +1096,7 @@
                 id: "Holy X Trinity",
                 name: "PERCEVIST",
                 rank: "Member",
-                joinDate: "Percevist, is one of my favorite members hes known for being able to get any information  from any social media account gaming account.",
+                joinDate: "Percevist, is one of my favorite members hes known for being able to get any information from any social media account gaming account.",
                 status: "ACTIVE",
                 img: "https://media.discordapp.net/attachments/1511072515894804524/1511839592850915388/IMG_7745.jpg?ex=6a21e9d7&is=6a209857&hm=c9a185fc451920fc7fe962069af3b9d10b41957f60545a5d98cc7b6d1be0060c&=&format=webp&width=822&height=617",
                 bio: "physical wounds heal - percevist",
@@ -879,11 +1109,7 @@
         const profileContent = document.getElementById("profileContent");
         const profileActions = document.getElementById("profileActions");
         const rosterGrid = document.getElementById("rosterGrid");
-        const detailsModal = document.getElementById("detailsModal");
-        const modalBackdrop = document.getElementById("modalBackdrop");
-        const modalClose = document.getElementById("modalClose");
 
-        /* ==================== CURRENT PROFILE STATE ==================== */
         let currentProfile = members[0];
 
         /* ==================== RENDER PROFILE DOSSIER ==================== */
@@ -906,7 +1132,7 @@
                 <div class="dossier-info">
                     <div class="info-header">
                         <div class="member-name">${member.name}</div>
-                        <div class="member-Rank">${member.rank}</div>
+                        <div class="member-designation">${member.rank}</div>
                     </div>
                     <div class="info-grid">
                         <div class="info-field">
@@ -920,11 +1146,11 @@
                             </div>
                         </div>
                         <div class="info-field">
-                            <label class="info-label">Member</label>
+                            <label class="info-label">Designation</label>
                             <div class="info-value">${member.rank}</div>
                         </div>
                         <div class="info-field">
-                            <label class="info-label">Description </label>
+                            <label class="info-label">Profile Description</label>
                             <div class="info-value">${member.joinDate}</div>
                         </div>
                     </div>
@@ -981,18 +1207,9 @@
         function triggerCameraScan() {
             const sweep = document.getElementById("securitySweep");
             sweep.classList.remove("active");
-            void sweep.offsetWidth; // Trigger reflow
+            void sweep.offsetWidth;
             sweep.classList.add("active");
         }
-
-        /* ==================== MODAL CONTROLS ==================== */
-        modalClose.addEventListener("click", () => {
-            detailsModal.classList.remove("open");
-        });
-
-        modalBackdrop.addEventListener("click", () => {
-            detailsModal.classList.remove("open");
-        });
 
         /* ==================== SECURITY FEATURES ==================== */
         document.addEventListener("contextmenu", e => e.preventDefault());
@@ -1001,9 +1218,9 @@
         renderProfile(members[0]);
         renderRoster();
 
-        /* ==================== SECURITY WARNING (CONSOLE) ==================== */
+        /* ==================== CONSOLE SECURITY WARNING ==================== */
         console.log("%c⚠ INSTITUTIONAL PERSONNEL ROSTER SYSTEM ⚠", "color: #c41e3a; font-size: 14px; font-weight: bold; font-family: monospace;");
-        console.log("%cUnauthorized access is prohibited. All activity is monitored.", "color: #a8a8a8; font-family: monospace;");
+        console.log("%cUnauthorized access is prohibited. All activity is monitored and recorded.", "color: #a8a8a8; font-family: monospace;");
     </script>
 </body>
 </html>

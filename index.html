@@ -666,6 +666,7 @@ const members = [
     {name:"Void", img:"", status:"The space between execution blocks where unallocated entities breathe. You felt it too, didn't you?", links:["#","#"]}
 ];
 
+// === SYSTEM INITIALIZATION ===
 const roster = document.getElementById("roster");
 const modal = document.getElementById("modal");
 const statusBox = document.getElementById("mStatus");
@@ -710,6 +711,7 @@ document.getElementById("modalBackdrop").addEventListener("click", () => {
     if(timer) clearInterval(timer);
 });
 
+// === BLOOD DRIPS ===
 const dripsEl = document.getElementById("drips");
 for(let i = 0; i < 30; i++){
     const d = document.createElement("div");
@@ -723,6 +725,7 @@ for(let i = 0; i < 30; i++){
     dripsEl.appendChild(d);
 }
 
+// === CURSOR ===
 const cursor = document.getElementById("cursor");
 const cursorDot = document.getElementById("cursor-dot");
 document.addEventListener("mousemove", e => {
@@ -745,6 +748,7 @@ document.querySelectorAll(".tile, .pill, #modalBackdrop").forEach(el => {
     });
 });
 
+// === PARTICLES ===
 const canvas = document.getElementById("particles");
 const ctx = canvas.getContext("2d");
 let pts = [];
@@ -787,6 +791,7 @@ function loop() {
 }
 loop();
 
+// === INTERACTION GLITCHES ===
 document.addEventListener("click", e => {
     if(Math.random() < 0.3) {
         const overlay = document.getElementById("glitchOverlay");
@@ -801,6 +806,7 @@ document.addEventListener("click", e => {
     setTimeout(()=>t.remove(), 900);
 });
 
+// === KONAMI EASTER EGG ===
 let keys = "";
 document.addEventListener("keydown", e => {
     keys += e.key.toLowerCase();
@@ -812,6 +818,7 @@ document.addEventListener("keydown", e => {
     }
 });
 
+// === PENDULUM ===
 (function() {
     const mascotEl = document.getElementById("mascot");
     const wrap = document.getElementById("mascot-wrap");
@@ -825,6 +832,7 @@ document.addEventListener("keydown", e => {
     requestAnimationFrame(tick);
 })();
 
+// === DEVTOOLS DETECTOR ===
 (function(){
     let count = 0;
     const db = document.getElementById("devblock");

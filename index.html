@@ -2,183 +2,735 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Holy X Trinity</title>
+<title>Holy x Trinity</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=IM+Fell+English:ital@0;1&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
-* { 
-    margin:0; 
-    padding:0; 
-    box-sizing:border-box; 
-    user-select:none; 
-    cursor:crosshair !important; 
+*, *::before, *::after {
+    margin: 0; padding: 0; box-sizing: border-box;
+    user-select: none; cursor: none !important;
 }
 
-html, body { 
-    height:100%; 
-    font-family:"Courier New", monospace; 
-    color:#8c8c8c; 
-    background:#000; 
-    overflow-x:hidden; 
+:root {
+    --blood: #888;
+    --deep-blood: #555;
+    --ash: #ccc;
+    --bone: #e8e8e8;
+    --void: #000000;
+    --fog: #111;
+    --rot: #1a1a1a;
+    --glow-red: rgba(200, 200, 200, 0.4);
+    --glow-amber: rgba(180, 180, 180, 0.2);
+}
+
+html, body {
+    height: 100%;
+    background: #000;
+    color: var(--ash);
+    overflow-x: hidden;
     scrollbar-width: none;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
+    font-family: 'Share Tech Mono', monospace;
 }
 
-body::before {
-    content:"";
-    position:fixed;
-    inset:0;
-    background: radial-gradient(circle at center, transparent 20%, #000 100%);
-    z-index: 5;
+/* Background room — hidden until gate dismissed */
+#bg {
+    position: fixed;
+    inset: 0;
+    background: url("bg.jpg") center center / cover no-repeat;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity 2.5s ease;
+    filter: brightness(0.45) saturate(0.6) contrast(1.1);
+}
+#bg.visible { opacity: 1; }
+
+/* Dark overlay so content stays readable over bg */
+#bg-overlay {
+    position: fixed;
+    inset: 0;
+    background:
+        radial-gradient(ellipse at center, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.75) 100%),
+        linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.2) 40%, rgba(0,0,0,0.7) 100%);
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 2.5s ease;
     pointer-events: none;
 }
-
-body::after { 
-    content:""; 
-    position:fixed; 
-    inset:0; 
-    background:rgba(0,0,0,0.85); 
-    z-index:-1; 
-}
+#bg-overlay.visible { opacity: 1; }
 
 ::-webkit-scrollbar { display: none; }
 
-#enterGate { 
-    position:fixed; 
-    inset:0; 
-    background:#000; 
-    display:flex; 
-    align-items:center; 
-    justify-content:center; 
-    z-index:5000; 
+/* === CURSOR === */
+#cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    border: 1px solid #666;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 99999;
+    transition: transform 0.1s ease;
+    mix-blend-mode: difference;
+    transform: translate(-50%, -50%);
+}
+#cursor-dot {
+    position: fixed;
+    width: 3px; height: 3px;
+    background: #fff;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 99999;
+    transform: translate(-50%, -50%);
 }
 
-#enterText { 
-    font-size:12px; 
-    letter-spacing:6px; 
-    color:#555; 
-    animation: pulse 3s cubic-bezier(0.4, 0, 0.2, 1) infinite; 
-    padding: 20px; 
-    transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+/* === NOISE OVERLAY === */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    opacity: 0.04;
+    z-index: 9998;
+    pointer-events: none;
+    background-image: url("https://media.discordapp.net/attachments/1233881531404124202/1510947790937784341/cross2.jpg?ex=6a214e49&is=6a1ffcc9&hm=40ade487cb21c3063551cac54fa91ba8ec307ea5d206ffcb064402b5fac76265&=&format=webp");
+    background-repeat: repeat;
+    background-size: 200px 200px;
+    animation: noiseShift 0.5s steps(1) infinite;
 }
 
-#enterText:hover { 
-    color: #fff; 
-    text-shadow: 0 0 12px rgba(255,255,255,0.3);
-    transform: scale(1.02);
+@keyframes noiseShift {
+    0%   { background-position: 0 0; }
+    25%  { background-position: -50px 20px; }
+    50%  { background-position: 30px -40px; }
+    75%  { background-position: -20px 50px; }
+    100% { background-position: 0 0; }
 }
 
-@keyframes pulse { 0%,100%{opacity:0.3;} 50%{opacity:1;} }
-.fadeOut { animation:gateFade 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+/* Vignette */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 30%, #000 100%);
+    z-index: 9997;
+    pointer-events: none;
+}
+
+/* === SCANLINES === */
+#scanlines {
+    position: fixed;
+    inset: 0;
+    z-index: 9996;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(0,0,0,0.15) 2px,
+        rgba(0,0,0,0.15) 4px
+    );
+    animation: scanMove 8s linear infinite;
+}
+@keyframes scanMove {
+    0%   { background-position: 0 0; }
+    100% { background-position: 0 100px; }
+}
+
+/* === BLOOD DRIP TOP === */
+#drips {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 80px;
+    z-index: 9995;
+    pointer-events: none;
+    display: flex;
+    gap: 0;
+}
+.drip {
+    flex: 1;
+    position: relative;
+}
+.drip::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    background: linear-gradient(to bottom, #555, transparent);
+    animation: dripDown var(--dur) var(--delay) ease-in infinite;
+}
+@keyframes dripDown {
+    0%   { height: 0; opacity: 0; }
+    10%  { opacity: 1; }
+    60%  { height: var(--h); opacity: 1; }
+    100% { height: var(--h); opacity: 0; }
+}
+
+/* === ENTER GATE === */
+#enterGate {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 50000;
+    gap: 20px;
+}
+
+.gate-sigil {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 64px;
+    color: #aaa;
+    text-shadow: 0 0 40px rgba(200,200,200,0.5), 0 0 80px rgba(255,255,255,0.2);
+    animation: sigilPulse 4s ease-in-out infinite;
+    line-height: 1;
+}
+@keyframes sigilPulse {
+    0%,100% { opacity: 0.4; text-shadow: 0 0 20px rgba(200,200,200,0.4); transform: scale(1); }
+    50% { opacity: 1; text-shadow: 0 0 60px rgba(255,255,255,0.5), 0 0 100px rgba(255,255,255,0.2); transform: scale(1.03); }
+}
+
+#enterText {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 8px;
+    color: #333;
+    animation: textPulse 3s ease-in-out infinite;
+    transition: all 0.5s ease;
+    text-transform: uppercase;
+    padding: 16px 30px;
+    border: 1px solid #222;
+    position: relative;
+    overflow: hidden;
+}
+#enterText::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--blood);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+    z-index: -1;
+}
+#enterText:hover::before { transform: scaleX(1); }
+#enterText:hover { color: #fff; border-color: var(--blood); letter-spacing: 10px; }
+@keyframes textPulse { 0%,100%{opacity:0.3;} 50%{opacity:1;} }
+
+.gate-sub {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 11px;
+    color: #333;
+    letter-spacing: 3px;
+    animation: textPulse 5s ease-in-out infinite 1s;
+}
+
+.fadeOut { animation: gateFade 2s cubic-bezier(0.16,1,0.3,1) forwards; }
 @keyframes gateFade { to { opacity:0; visibility:hidden; pointer-events:none; } }
 
-#mascot { 
-    position: fixed; 
-    top: 120px;
-    left: 50%; 
-    margin-left: -225px;
-    width: 750px; 
-    height: 75vh; 
-    background: url("mascot.jpg") center top no-repeat; 
-    background-size: contain; 
-    opacity: 0.5; 
-    pointer-events: none; 
-    z-index: 6; 
-    filter: grayscale(60%) brightness(1.3); 
+/* === MASCOT (DANGLING FIGURE) === */
+#mascot-wrap {
+    position: fixed;
+    top: 0;
+    right: 12%;
+    width: 520px;
+    height: auto;
+    pointer-events: none;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: transparent;
+    mix-blend-mode: screen;
 }
 
-@keyframes swing { 
-    0% { transform: rotate(-3deg); } 
-    100% { transform: rotate(3deg); } 
+/* The rope anchor line from top of screen */
+#mascot-wrap::before {
+    content: "";
+    display: block;
+    width: 1px;
+    height: 0px; /* no extra rope needed, image has rope built in */
+    background: transparent;
 }
 
-header { text-align:center; padding:50px 0 20px; position: relative; z-index: 10; }
-.title { font-size:26px; letter-spacing:8px; font-weight:700; text-transform:uppercase; color: #777; }
-.subtitle { font-size:11px; letter-spacing:3px; color: #444; margin-top:8px; }
+#mascot {
+    width: 480px;
+    height: auto;
+    display: block;
+    opacity: 1;
+    filter: brightness(1.1) contrast(1.15);
+    transform-origin: top center;
+    will-change: transform;
+}
 
-.topLinks { position:fixed; top:25px; right:30px; font-family: Arial, sans-serif; font-size:11px; font-weight:bold; letter-spacing:2px; text-align:right; z-index:20; }
-.topLinks a { display:block; color:#666; text-decoration:none; margin-bottom:10px; transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1); }
-.topLinks a:hover { color:#fff; letter-spacing: 3px; text-shadow: 0 0 8px rgba(255,255,255,0.4); }
+/* Soft light that follows the dangling figure */
+#mascot-light {
+    position: fixed;
+    bottom: 30px;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center,
+        rgba(255,255,255,0.12) 0%,
+        rgba(255,255,255,0.05) 35%,
+        transparent 70%);
+    pointer-events: none;
+    z-index: 5;
+    transform: translateX(-50%);
+    filter: blur(8px);
+    will-change: left;
+}
 
-.layout { padding:40px; display: flex; position: relative; z-index: 10;}
-.rosterGrid { display:grid; grid-template-columns:repeat(2,70px); gap:25px 20px; z-index:10; }
+/* === HEADER === */
+header {
+    text-align: center;
+    padding: 60px 0 30px;
+    position: relative;
+    z-index: 10;
+}
 
-.tile { text-align:center; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
-.tile:hover { opacity:0.8; transform: scale(0.92) translateY(2px); }
-.pfp { width:60px; height:60px; border:1px solid #111; background:#000 center/cover no-repeat; filter:grayscale(100%) brightness(0.65); transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
-.tile:hover .pfp { border-color: #555; filter:grayscale(100%) brightness(1); box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
-.name { margin-top:6px; font-size:9px; letter-spacing:2px; color: #555; transition: 0.3s; }
-.tile:hover .name { color: #ddd; }
+.title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 38px;
+    font-weight: 900;
+    letter-spacing: 6px;
+    color: #e8e8e8;
+    text-shadow: 0 0 2px #000, 0 0 20px rgba(255,255,255,0.5), 2px 2px 8px rgba(0,0,0,0.9), 0 0 60px rgba(255,255,255,0.15);
+    animation: titleGlitch 8s steps(1) infinite;
+    text-transform: uppercase;
+}
+@keyframes titleGlitch {
+    0%,92%,100% {
+        text-shadow: 0 0 30px rgba(255,255,255,0.3), 0 0 60px rgba(255,255,255,0.1);
+        transform: none;
+        filter: none;
+    }
+    93% {
+        text-shadow: -2px 0 #fff, 2px 0 #888;
+        transform: translateX(-2px);
+        filter: blur(0.5px);
+    }
+    94% {
+        text-shadow: 2px 0 #fff, -2px 0 #aaa;
+        transform: translateX(2px);
+    }
+    95% {
+        transform: none;
+        text-shadow: 0 0 30px rgba(255,255,255,0.3);
+    }
+    96% {
+        transform: translateX(-1px) skewX(-5deg);
+        filter: blur(1px);
+    }
+    97% { transform: none; filter: none; }
+}
 
-.modal { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; z-index:1000; visibility: hidden; pointer-events: none; }
+.subtitle {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: #bbb;
+    margin-top: 10px;
+    text-shadow: 0 0 8px rgba(0,0,0,1), 1px 1px 4px #000;
+    animation: subtitlePulse 6s ease-in-out infinite;
+}
+@keyframes subtitlePulse {
+    0%,100%{ opacity: 0.4; }
+    50%{ opacity: 0.9; color: #aaa; }
+}
+
+/* decorative line */
+header::after {
+    content: "— ✦ —";
+    display: block;
+    font-size: 12px;
+    color: #888;
+    letter-spacing: 8px;
+    margin-top: 16px;
+    opacity: 0.8;
+    text-shadow: 0 0 6px rgba(0,0,0,1);
+}
+
+/* === TOP LINKS === */
+.topLinks {
+    position: fixed;
+    top: 28px; right: 32px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    text-align: right;
+    z-index: 200;
+}
+.topLinks a {
+    display: block;
+    color: #ccc;
+    text-decoration: none;
+    margin-bottom: 16px;
+    transition: all 0.4s ease;
+    position: relative;
+    padding: 4px 0;
+    text-shadow: 0 0 8px rgba(0,0,0,1), 1px 1px 6px #000;
+}
+.topLinks a::before {
+    content: "▸ ";
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    color: #fff;
+}
+.topLinks a:hover::before { opacity: 1; }
+.topLinks a:hover {
+    color: #fff;
+    text-shadow: 0 0 14px rgba(255,255,255,0.5);
+    letter-spacing: 6px;
+}
+
+/* === LAYOUT + ROSTER === */
+.layout {
+    padding: 30px 50px 60px;
+    display: flex;
+    position: relative;
+    z-index: 10;
+}
+
+.rosterGrid {
+    display: grid;
+    grid-template-columns: repeat(2, 80px);
+    gap: 30px 25px;
+}
+
+.tile {
+    text-align: center;
+    transition: all 0.5s cubic-bezier(0.16,1,0.3,1);
+    position: relative;
+}
+.tile:hover { transform: translateY(-4px) scale(0.95); }
+
+.pfp {
+    width: 65px; height: 65px;
+    border: 1px solid #222;
+    background: #000;
+    filter: grayscale(100%) brightness(0.75) contrast(1.1);
+    transition: all 0.5s ease;
+    position: relative;
+    overflow: hidden;
+}
+.pfp img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: all 0.5s ease;
+}
+/* Red glow on hover */
+.tile:hover .pfp {
+    border-color: #888;
+    filter: grayscale(0%) brightness(1.1) contrast(1.0);
+    box-shadow: 0 0 20px rgba(255,255,255,0.2), 0 0 40px rgba(255,255,255,0.1);
+}
+
+/* scratch effect over pfp */
+.pfp::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 3px,
+        rgba(0,0,0,0.15) 3px,
+        rgba(0,0,0,0.15) 4px
+    );
+    pointer-events: none;
+}
+
+.name {
+    margin-top: 8px;
+    font-size: 7px;
+    letter-spacing: 2px;
+    color: #999;
+    transition: 0.4s;
+    font-family: 'Share Tech Mono', monospace;
+    text-shadow: 0 0 6px rgba(0,0,0,1);
+}
+.tile:hover .name {
+    color: #ddd;
+    text-shadow: 0 0 8px rgba(255,255,255,0.2);
+}
+
+/* === MODAL === */
+.modal {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    visibility: hidden;
+    pointer-events: none;
+}
 .modal.open { visibility: visible; pointer-events: auto; }
 
-.backdrop { position:absolute; inset:0; background:rgba(0,0,0,0.8); backdrop-filter: blur(4px); opacity: 0; transition: opacity 0.4s ease; }
+.backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.92);
+    backdrop-filter: blur(6px) sepia(30%);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
 .modal.open .backdrop { opacity: 1; }
 
-.card { 
-    position:relative; 
-    width:550px; 
-    background:#050505; 
-    border:1px solid #1a1a1a; 
-    display: flex; 
-    min-height: 260px; 
-    opacity: 0; 
-    transform: scale(0.95) translateY(15px); 
-    transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1); 
-    box-shadow: 0 20px 40px rgba(0,0,0,0.95);
+.card {
+    position: relative;
+    width: 560px;
+    background: #080808;
+    border: 1px solid #333;
+    display: flex;
+    min-height: 280px;
+    opacity: 0;
+    transform: scale(0.93) translateY(20px);
+    transition: all 0.6s cubic-bezier(0.19,1,0.22,1);
+    box-shadow: 0 0 60px rgba(107,0,0,0.4), 0 30px 60px rgba(0,0,0,0.98), inset 0 0 40px rgba(0,0,0,0.5);
+    overflow: hidden;
 }
 .modal.open .card { opacity: 1; transform: scale(1) translateY(0); }
 
-.cardSidebar { width: 180px; padding: 30px; border-right: 1px solid #1a1a1a; display: flex; flex-direction: column; background: #020202; align-items: center; }
-.pfpBig { width:120px; height:120px; margin-bottom:20px; border:1px solid #222; background:center/cover no-repeat; filter: grayscale(100%) brightness(0.7); } 
-.cardName { font-size:16px; letter-spacing:4px; font-weight:bold; color:#777; text-transform:uppercase; }
+/* top blood drip inside card */
+.card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(to right, transparent, #777, #aaa, #777, transparent);
+    z-index: 5;
+    animation: redLinePulse 3s ease-in-out infinite;
+}
+@keyframes redLinePulse {
+    0%,100%{ opacity: 0.4; }
+    50%{ opacity: 1; box-shadow: 0 0 10px var(--blood); }
+}
+
+.cardSidebar {
+    width: 190px;
+    padding: 35px 25px;
+    border-right: 1px solid #222;
+    display: flex;
+    flex-direction: column;
+    background: #060606;
+    align-items: center;
+    position: relative;
+}
+.cardSidebar::after {
+    content: "";
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 60%;
+    background: linear-gradient(to top, rgba(60,0,0,0.1), transparent);
+    pointer-events: none;
+}
+
+.pfpBig {
+    width: 120px; height: 120px;
+    margin-bottom: 18px;
+    border: 1px solid #333;
+    background: #000;
+    filter: grayscale(90%) brightness(0.65) contrast(1.2);
+    box-shadow: 0 0 25px rgba(107,0,0,0.3);
+    transition: filter 0.5s ease;
+    overflow: hidden;
+}
+.pfpBig img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.modal.open .pfpBig {
+    animation: pfpReveal 0.8s ease forwards 0.3s;
+}
+@keyframes pfpReveal {
+    from { filter: grayscale(100%) brightness(0.2); }
+    to { filter: grayscale(90%) brightness(0.65) contrast(1.2); }
+}
+
+.cardName {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: #999;
+    text-transform: uppercase;
+    text-shadow: 0 0 15px rgba(255,255,255,0.2);
+}
 
 .cardMain { flex: 1; display: flex; flex-direction: column; }
-.cardHeader { font-size: 9px; color: #555; letter-spacing: 3px; padding: 15px 25px; border-bottom: 1px solid #1a1a1a; background: #030303; }
-.cardStatus { flex: 1; font-size:11px; line-height:1.8; padding:25px; color:#8c8c8c; background: #050505; }
-.cardStatus::after { content: "_"; animation: blink 1s step-end infinite; }
-@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
-.cardActions { display:grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #1a1a1a; }
-
-.pill { padding:15px 10px; font-size:9px; letter-spacing:3px; color:#555; text-decoration:none; border-right: 1px solid #1a1a1a; border-bottom: 1px solid #1a1a1a; text-align: center; background: #020202; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
-.pill:hover { background:#0a0a0a; color:#eee; text-shadow: 0 0 5px rgba(255,255,255,0.2); }
-
-.trail { 
-    position:fixed; 
-    top:0; 
-    left:0; 
-    width:2px; 
-    height:2px; 
-    background:#fff; 
-    border-radius: 50%;
-    pointer-events:none; 
-    z-index:10000; 
-    animation:fadeTrail 0.7s cubic-bezier(0.21, 1.05, 0.3, 1) forwards; 
-    box-shadow: 0 0 5px rgba(255,255,255,0.8);
-    will-change: transform, opacity;
+.cardHeader {
+    font-size: 8px;
+    color: #444;
+    letter-spacing: 4px;
+    padding: 12px 25px;
+    border-bottom: 1px solid #222;
+    background: #060606;
+    font-family: 'Share Tech Mono', monospace;
+    animation: headerBlink 5s step-end infinite;
 }
-@keyframes fadeTrail { 
-    0% { opacity: 0.8; transform: translate(var(--x), var(--y)) scale(1); }
-    100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 15px)) scale(0); } 
+@keyframes headerBlink {
+    0%,88%,100%{ opacity:1; }
+    89%,93%{ opacity:0.2; }
+}
+
+.cardStatus {
+    flex: 1;
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 13px;
+    line-height: 2;
+    padding: 28px 25px;
+    color: #888;
+    background: #080808;
+    letter-spacing: 1px;
+}
+.cardStatus::after {
+    content: "█";
+    color: #aaa;
+    animation: blink 0.8s step-end infinite;
+    font-style: normal;
+    font-size: 10px;
+}
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0;} }
+
+.cardActions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid #222;
+}
+.pill {
+    padding: 14px 10px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 4px;
+    color: #2a0000;
+    text-decoration: none;
+    border-right: 1px solid #222;
+    text-align: center;
+    background: #060606;
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+}
+.pill::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #333;
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+    z-index: 0;
+}
+.pill:hover::before { transform: scaleY(1); }
+.pill:hover { color: #fff; text-shadow: 0 0 6px rgba(255,200,200,0.3); }
+.pill span { position: relative; z-index: 1; }
+
+/* === AMBIENT PARTICLES === */
+#particles { position: fixed; inset: 0; pointer-events: none; z-index: 7; }
+
+/* === CURSOR TRAIL === */
+.trail {
+    position: fixed;
+    top: 0; left: 0;
+    width: 3px; height: 3px;
+    background: #888;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 99990;
+    animation: trailFade 0.9s ease-out forwards;
+    box-shadow: 0 0 4px #666;
+    will-change: opacity, transform;
+}
+@keyframes trailFade {
+    0%  { opacity: 0.7; transform: translate(var(--x), var(--y)) scale(1.5); }
+    100%{ opacity: 0; transform: translate(var(--x), calc(var(--y) + 20px)) scale(0); }
+}
+
+/* === HEARTBEAT LINE === */
+#heartbeat {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    opacity: 0.15;
+    pointer-events: none;
+}
+
+/* === GLITCH OVERLAY (rare) === */
+#glitchOverlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0;
+    background: repeating-linear-gradient(
+        0deg,
+        rgba(255,0,0,0.03) 0px,
+        rgba(255,0,0,0.03) 1px,
+        transparent 1px,
+        transparent 4px
+    );
 }
 </style>
 </head>
 <body>
 
-<div id="enterGate"><div id="enterText">PROCEED</div></div>
-<div id="mascot"></div>
+<!-- Background -->
+<div id="bg"></div>
+<div id="bg-overlay"></div>
+
+<!-- Custom cursor -->
+<div id="cursor"></div>
+<div id="cursor-dot"></div>
+
+<!-- Scanlines -->
+<div id="scanlines"></div>
+
+<!-- Glitch overlay -->
+<div id="glitchOverlay"></div>
+
+<!-- Blood drips top -->
+<div id="drips"></div>
+
+<!-- Heartbeat SVG -->
+<svg id="heartbeat" width="300" height="30" viewBox="0 0 300 30">
+    <polyline points="0,15 40,15 50,5 60,25 70,3 80,27 90,15 150,15 160,5 170,25 180,3 190,27 200,15 300,15"
+        stroke="#6b0000" stroke-width="1" fill="none"
+        stroke-dasharray="400" stroke-dashoffset="400">
+        <animate attributeName="stroke-dashoffset" values="400;0;0;400" dur="4s" repeatCount="indefinite" keyTimes="0;0.4;0.8;1"/>
+    </polyline>
+</svg>
+
+<div id="enterGate">
+    <div class="gate-sigil">Holy X Trinity</div>
+    <div id="enterText">View</div>
+    <div class="gate-sub">abandon all hope, ye who proceed</div>
+</div>
+
+<div id="mascot-wrap">
+    <img id="mascot" src="mascot_dangle.png" alt="" style="background:transparent;">
+</div>
+<div id="mascot-light"></div>
 
 <div class="topLinks">
-    <a href="https://t.me/com" target="_blank">Telegram</a>
-    <a href="https://doxbin.com/user/seria" target="_blank">Doxbin</a>
+    <a href="" target="_blank">Archive</a>
+    <a href="https://t.me" target="_blank">Telegram</a>
+    <a href="https://doxbin.com" target="_blank">Doxbin</a>
 </div>
 
 <header>
-    <div class="title">HxT ⛧ </div>
-    <div class="subtitle"> Anti Pedophilia -  A </div>
+    <div class="title">HxT ROSTER </div>
+    <div class="subtitle">DON'T BETRAY GOD</div>
 </header>
 
 <main class="layout">
@@ -193,133 +745,270 @@ header { text-align:center; padding:50px 0 20px; position: relative; z-index: 10
             <div class="cardName" id="mName"></div>
         </div>
         <div class="cardMain">
-            <div class="cardHeader">NODE_01 // SESSION_ACTIVE</div>
+            <div class="cardHeader" id="cardHeaderTxt">SYS_BREACH // IDENTITY_EXPOSED</div>
             <div class="cardStatus" id="mStatus"></div>
             <div class="cardActions" id="actions"></div>
         </div>
     </div>
 </div>
 
+<canvas id="particles"></canvas>
+
 <audio id="ambience" loop>
     <source src="reminiscent.mp3" type="audio/mpeg">
 </audio>
 
 <script>
-console.log("%c[SYSTEM] Access logged. Nothing to see here.", "color:#444; font-family:monospace; font-size:11px;");
+const dripsEl = document.getElementById("drips");
+for(let i = 0; i < 30; i++){
+    const d = document.createElement("div");
+    d.className = "drip";
+    const h = 20 + Math.random() * 60;
+    const dur = (2 + Math.random() * 4).toFixed(1) + "s";
+    const delay = (Math.random() * 8).toFixed(1) + "s";
+    d.style.setProperty("--h", h + "px");
+    d.style.setProperty("--dur", dur);
+    d.style.setProperty("--delay", delay);
+    dripsEl.appendChild(d);
+}
+
+const cursor = document.getElementById("cursor");
+const cursorDot = document.getElementById("cursor-dot");
+let mx = 0, my = 0;
+document.addEventListener("mousemove", e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + "px";
+    cursor.style.top = my + "px";
+    cursorDot.style.left = mx + "px";
+    cursorDot.style.top = my + "px";
+});
+
+const canvas = document.getElementById("particles");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+window.addEventListener("resize", () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+
+const particles = Array.from({length:60}, () => ({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    r: Math.random() * 1.2 + 0.2,
+    dx: (Math.random() - 0.5) * 0.3,
+    dy: -(Math.random() * 0.4 + 0.1),
+    opacity: Math.random() * 0.4 + 0.05,
+    life: Math.random()
+}));
+
+function animParticles(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p => {
+        p.x += p.dx + Math.sin(p.life * 3) * 0.2;
+        p.y += p.dy;
+        p.life += 0.005;
+        if(p.y < -5) { p.y = canvas.height + 5; p.x = Math.random() * canvas.width; }
+        const flicker = 0.5 + 0.5 * Math.sin(p.life * 7);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${160 + Math.floor(flicker*80)},${160 + Math.floor(flicker*80)},${160 + Math.floor(flicker*80)},${p.opacity * flicker * 0.5})`;
+        ctx.fill();
+    });
+    requestAnimationFrame(animParticles);
+}
+animParticles();
+
+const glitch = document.getElementById("glitchOverlay");
+function triggerGlitch(){
+    glitch.style.opacity = "1";
+    document.body.style.transform = `translateX(${(Math.random()-0.5)*4}px)`;
+    setTimeout(()=>{
+        glitch.style.opacity = "0";
+        document.body.style.transform = "none";
+    }, 80 + Math.random() * 100);
+    setTimeout(triggerGlitch, 5000 + Math.random() * 15000);
+}
+setTimeout(triggerGlitch, 3000);
 
 const members = [
-    { name: "Honored", img: "honored.jpg", status: "Being Wrong isnt always right...", telegram:"https://t.me/larpteen", doxbin:"https://doxbin.com/user/oppressionist" },
-    { name: "Oppressionist", img: "Opp.jpg", status: "Corruption is for the weak", telegram:"https://t.me/oppressionist", doxbin:"https://doxbin.com/user/oppressionist" },
-    { name: "percivist", img: "percivist.jpg", status: "Nigga what??", telegram:"https://t.me/percivist", doxbin:"https://doxbin.com/user/perivist" },
-    { name: "Seria", img: "seria.jpg", status: "i miss my exs", telegram:"https://t.me/seria", doxbin:"https://doxbin.com/user/seria" }
+    {
+        name: "OPPRESSIONIST",
+        img: "https://i.pinimg.com/originals/3a/ba/dd/3abaddc7db64ec0f303061e73fa2cefe.gif",              
+        status: "i'd rather be the villain in your story than a witness to your atrophy - Oppressionist | Founder and Owner of HxT",
+        telegram: ""
+    },
+    {
+        name: "HONORED",
+        img: "https://i.pinimg.com/736x/f2/58/f5/f258f5de5c448e31ee935347df5b25ea.jpg",             
+        status: "Only God can Judge a saint - Seria | Founder and Owner of HxT ",
+        telegram: "https://t.me/larpteen",
+        doxbin: "https://doxbin.com/user/seria"
+    },
+    {
+        name: "SUN",
+        img: "https://media.discordapp.net/attachments/1511095586743521502/1511787351993618523/discord_pfp.jpg?ex=6a21b930&is=6a2067b0&hm=ab49aa9d09962a6d90e5b42f17d09496b06220c4d64654412c403574bcd5bca0&=&format=webp&width=822&height=548",              // <-- paste URL or filename here
+        status: "silence is golden - Sun | Member of HxT",
+        telegram: "https://t.me",
+        doxbin: "https://doxbin.com"
+    },
+  
+   {
+        name: "Radio ",
+        img: "https://media.discordapp.net/attachments/1511531345837559839/1511533082228817940/IMG_6156.jpg?ex=6a217521&is=6a2023a1&hm=81f9aca16c8ed93cc0faa8d13a130026b2562df8a2a756a23954821ab68b16ad&=&format=webp&width=439&height=457",            // <-- paste URL or filename here
+        status: "Save the world - Radio | Member of HxT Ext group",
+        telegram: "https://t.me",
+        doxbin: "https://doxbin.com"
+    },
+    
+    {
+        name: "voidSSR",
+        img: "https://media.discordapp.net/attachments/1511114333906665603/1511835458949222431/626387474f36bd11eac5a186ef401654.jpg?ex=6a21e5fd&is=6a20947d&hm=cac8559b037ed09b0a231f7e71e4bf5277e3cab6ce114850c404c1112684b3ea&=&format=webp&width=698&height=696",              // <-- paste URL or filename here
+        status: "Shallow waters - Void | Member of HxT ",
+        telegram: "https://t.me/vlouge",
+        doxbin: "https://doxbin.com/user/"
+    },
+    {
+        name: "perceivist",
+        img: "https://media.discordapp.net/attachments/1511072515894804524/1511839592850915388/IMG_7745.jpg?ex=6a21e9d7&is=6a209857&hm=c9a185fc451920fc7fe962069af3b9d10b41957f60545a5d98cc7b6d1be0060c&=&format=webp&width=822&height=617",              // <-- paste URL or filename here
+        status: "physical wounds heal - percevist  | Member of HxT ",
+        telegram: "https://t.me/tempelovchaos",
+        doxbin: "https://doxbin.com/user/tempelovchaos"
+    }
 ];
 
 const roster = document.getElementById("roster");
 const modal = document.getElementById("modal");
 const statusBox = document.getElementById("mStatus");
 let timer = null;
-let keys = "";
 
 members.forEach(m => {
     const tile = document.createElement("div");
     tile.className = "tile";
-    tile.innerHTML = `<div class="pfp" style="background-image:url('${m.img}')"></div><div class="name">${m.name}</div>`;
+    tile.innerHTML = `
+        <div class="pfp">
+            <img src="${m.img}" alt="${m.name}" onerror="this.style.opacity='0'">
+        </div>
+        <div class="name">${m.name}</div>`;
     tile.addEventListener("click", () => showProfile(m));
     roster.appendChild(tile);
 });
 
+const headers = ["SYS_BREACH // IDENTITY_EXPOSED","SOUL_INDEXED // DATA_EXTRACTED","FLESH_LOGGED // PRESENCE_DETECTED","NODE_CONDEMNED // SESSION_ACTIVE"];
+
 function showProfile(m) {
-    if (timer) clearTimeout(timer); 
-    
+    if(timer) clearTimeout(timer);
     modal.classList.add("open");
-    document.getElementById("mPfp").style.backgroundImage = `url('${m.img}')`;
+    document.getElementById("mPfp").innerHTML = `<img src="${m.img}" alt="${m.name}" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.opacity='0'">`;
     document.getElementById("mName").textContent = m.name;
+    document.getElementById("cardHeaderTxt").textContent = headers[Math.floor(Math.random()*headers.length)];
     document.getElementById("actions").innerHTML = "";
-    
     statusBox.textContent = "";
     let i = 0;
-    
-    function typeChar() {
-        if (i < m.status.length) {
+    function typeChar(){
+        if(i < m.status.length){
             statusBox.textContent += m.status[i++];
-            let delay = Math.random() * 40 + 30; 
-            if (m.status[i - 1] === " ") delay += 50; 
+            let delay = Math.random()*50 + 35;
+            if(m.status[i-1]===" ") delay += 60;
             timer = setTimeout(typeChar, delay);
         }
     }
-    
     typeChar();
-    
     if(m.telegram) addBtn("TELEGRAM", m.telegram);
     if(m.doxbin) addBtn("DOXBIN", m.doxbin);
 }
 
-function addBtn(txt, url) {
+function addBtn(txt, url){
     const a = document.createElement("a");
     a.className = "pill";
-    a.href = url;
-    a.target = "_blank";
-    a.textContent = txt;
+    a.href = url; a.target = "_blank";
+    a.innerHTML = `<span>${txt}</span>`;
     document.getElementById("actions").appendChild(a);
 }
 
-function closePop() {
+function closePop(){
     modal.classList.remove("open");
-    if (timer) clearTimeout(timer);
+    if(timer) clearTimeout(timer);
 }
-
 document.getElementById("modalBackdrop").addEventListener("click", closePop);
 
-document.getElementById("enterText").addEventListener("click", (e) => {
+document.getElementById("enterText").addEventListener("click", e => {
     e.stopPropagation();
     document.getElementById("enterGate").classList.add("fadeOut");
-    
+    setTimeout(() => {
+        document.getElementById("bg").classList.add("visible");
+        document.getElementById("bg-overlay").classList.add("visible");
+    }, 300);
     const audio = document.getElementById("ambience");
     audio.volume = 0;
-    audio.play().then(() => {
+    audio.play().then(()=>{
         let vol = 0;
-        const fadeInterval = setInterval(() => {
-            if (vol < 0.2) {
-                vol += 0.01;
-                audio.volume = Math.min(vol, 0.2);
-            } else {
-                clearInterval(fadeInterval);
-            }
-        }, 50); 
-    }).catch(err => console.log("Audio play prevented by browser."));
+        const fi = setInterval(()=>{
+            if(vol < 0.18){ vol += 0.008; audio.volume = Math.min(vol, 0.18); }
+            else clearInterval(fi);
+        }, 60);
+    }).catch(()=>{});
+});
+
+let lastTrail = 0;
+document.addEventListener("mousemove", e => {
+    const now = performance.now();
+    if(now - lastTrail < 30) return;
+    lastTrail = now;
+    requestAnimationFrame(()=>{
+        const t = document.createElement("div");
+        t.className = "trail";
+        t.style.setProperty("--x", e.clientX + "px");
+        t.style.setProperty("--y", e.clientY + "px");
+        document.body.appendChild(t);
+        setTimeout(()=>t.remove(), 900);
+    });
 });
 
 document.addEventListener("contextmenu", e => e.preventDefault());
 document.addEventListener("keydown", e => {
-    if (e.key === "F12" || (e.ctrlKey && e.shiftKey && (e.key === "I" || e.key === "J" || e.key === "C")) || (e.ctrlKey && e.key === "u")) {
-        e.preventDefault();
-    }
-    
+    if(e.key==="F12"||(e.ctrlKey&&e.shiftKey&&["I","J","C"].includes(e.key))||(e.ctrlKey&&e.key==="u")) e.preventDefault();
+});
+
+let keys = "";
+document.addEventListener("keydown", e => {
     keys += e.key.toLowerCase();
     if(keys.length > 10) keys = keys.slice(-10);
-    if(keys.includes("void")) {
-        document.body.style.filter = "invert(1)";
-        setTimeout(() => document.body.style.filter = "none", 150);
-        keys = "";
+    if(keys.includes("void")){
+        document.body.style.filter = "invert(1) hue-rotate(180deg)";
+        setTimeout(()=>document.body.style.filter="none", 200);
+        keys="";
     }
 });
 
-let lastTrailTime = 0;
-document.addEventListener("mousemove", e => {
-    const now = performance.now();
-    if (now - lastTrailTime < 25) return; 
-    lastTrailTime = now;
+(function() {
+    const mascotEl = document.getElementById("mascot");
+    const lightEl  = document.getElementById("mascot-light");
+    const wrap     = document.getElementById("mascot-wrap");
 
-    window.requestAnimationFrame(() => {
-        const t = document.createElement("div");
-        t.className = "trail";
-        t.style.setProperty('--x', e.clientX + "px");
-        t.style.setProperty('--y', e.clientY + "px");
-        document.body.appendChild(t);
-        setTimeout(() => t.remove(), 700);
-    });
-});
+    const amplitudeDeg = 5;      // max swing angle in degrees
+    const periodMs     = 3800;   // full swing cycle in ms (tweak for speed feel)
+
+    function tick(ts) {
+        // Pure sine wave — constant amplitude forever
+        const angle    = amplitudeDeg * Math.sin((2 * Math.PI * ts) / periodMs);
+        const angleRad = angle * (Math.PI / 180);
+
+        mascotEl.style.transform = `rotate(${angle}deg)`;
+
+        const wrapRect = wrap.getBoundingClientRect();
+        const pivotX   = wrapRect.left + wrapRect.width / 2;
+        const figH     = mascotEl.offsetHeight;
+        const lightX   = pivotX + Math.sin(angleRad) * figH * 0.85;
+        lightEl.style.left = lightX + "px";
+
+        requestAnimationFrame(tick);
+    }
+
+    requestAnimationFrame(tick);
+})();
+
+console.log("%c[ℭ-oas] you were warned.", "color:#888; font-family:'Courier New',monospace; font-size:12px;");
 </script>
-<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v833ccba57c9e4d2798f2e76cebdd09a11778172276447" integrity="sha512-57MDmcccJXYtNnH+ZiBwzC4jb2rvgVCEokYN+L/nLlmO8rfYT/gIpW2A569iJ/3b+0UEasghjuZH/ma3wIs/EQ==" data-cf-beacon='{"version":"2024.11.0","token":"f261299162ba4b22be11a58ed542b0d6","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>

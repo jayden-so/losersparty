@@ -43,7 +43,6 @@ html, body {
 }
 #bg.visible { opacity: 1; }
 
-/* Dark overlay so content stays readable over bg */
 #bg-overlay {
     position: fixed;
     inset: 0;
@@ -59,7 +58,6 @@ html, body {
 
 ::-webkit-scrollbar { display: none; }
 
-/* === CURSOR === */
 #cursor {
     position: fixed;
     width: 12px; height: 12px;
@@ -81,7 +79,6 @@ html, body {
     transform: translate(-50%, -50%);
 }
 
-/* === NOISE OVERLAY === */
 body::before {
     content: "";
     position: fixed;
@@ -103,7 +100,6 @@ body::before {
     100% { background-position: 0 0; }
 }
 
-/* Vignette */
 body::after {
     content: "";
     position: fixed;
@@ -113,7 +109,6 @@ body::after {
     pointer-events: none;
 }
 
-/* === SCANLINES === */
 #scanlines {
     position: fixed;
     inset: 0;
@@ -133,7 +128,6 @@ body::after {
     100% { background-position: 0 100px; }
 }
 
-/* === BLOOD DRIP TOP === */
 #drips {
     position: fixed;
     top: 0; left: 0; right: 0;
@@ -164,7 +158,6 @@ body::after {
     100% { height: var(--h); opacity: 0; }
 }
 
-/* === ENTER GATE === */
 #enterGate {
     position: fixed;
     inset: 0;
@@ -229,7 +222,6 @@ body::after {
 .fadeOut { animation: gateFade 2s cubic-bezier(0.16,1,0.3,1) forwards; }
 @keyframes gateFade { to { opacity:0; visibility:hidden; pointer-events:none; } }
 
-/* === MASCOT (DANGLING FIGURE) === */
 #mascot-wrap {
     position: fixed;
     top: 0;
@@ -245,12 +237,11 @@ body::after {
     mix-blend-mode: screen;
 }
 
-/* The rope anchor line from top of screen */
 #mascot-wrap::before {
     content: "";
     display: block;
     width: 1px;
-    height: 0px; /* no extra rope needed, image has rope built in */
+    height: 0px; 
     background: transparent;
 }
 
@@ -264,7 +255,6 @@ body::after {
     will-change: transform;
 }
 
-/* Soft light that follows the dangling figure */
 #mascot-light {
     position: fixed;
     bottom: 30px;
@@ -282,7 +272,6 @@ body::after {
     will-change: left;
 }
 
-/* === HEADER === */
 header {
     text-align: center;
     padding: 60px 0 30px;
@@ -341,7 +330,6 @@ header {
     50%{ opacity: 0.9; color: #aaa; }
 }
 
-/* decorative line */
 header::after {
     content: "— ✦ —";
     display: block;
@@ -353,7 +341,6 @@ header::after {
     text-shadow: 0 0 6px rgba(0,0,0,1);
 }
 
-/* === TOP LINKS === */
 .topLinks {
     position: fixed;
     top: 28px; right: 32px;
@@ -387,7 +374,6 @@ header::after {
     letter-spacing: 6px;
 }
 
-/* === LAYOUT + ROSTER === */
 .layout {
     padding: 30px 50px 60px;
     display: flex;
@@ -423,14 +409,12 @@ header::after {
     display: block;
     transition: all 0.5s ease;
 }
-/* Red glow on hover */
 .tile:hover .pfp {
     border-color: #888;
     filter: grayscale(0%) brightness(1.1) contrast(1.0);
     box-shadow: 0 0 20px rgba(255,255,255,0.2), 0 0 40px rgba(255,255,255,0.1);
 }
 
-/* scratch effect over pfp */
 .pfp::after {
     content: "";
     position: absolute;
@@ -459,7 +443,6 @@ header::after {
     text-shadow: 0 0 8px rgba(255,255,255,0.2);
 }
 
-/* === MODAL === */
 .modal {
     position: fixed;
     inset: 0;
@@ -497,7 +480,6 @@ header::after {
 }
 .modal.open .card { opacity: 1; transform: scale(1) translateY(0); }
 
-/* top blood drip inside card */
 .card::before {
     content: "";
     position: absolute;
@@ -633,10 +615,8 @@ header::after {
 .pill:hover { color: #fff; text-shadow: 0 0 6px rgba(255,200,200,0.3); }
 .pill span { position: relative; z-index: 1; }
 
-/* === AMBIENT PARTICLES === */
 #particles { position: fixed; inset: 0; pointer-events: none; z-index: 7; }
 
-/* === CURSOR TRAIL === */
 .trail {
     position: fixed;
     top: 0; left: 0;
@@ -654,7 +634,6 @@ header::after {
     100%{ opacity: 0; transform: translate(var(--x), calc(var(--y) + 20px)) scale(0); }
 }
 
-/* === HEARTBEAT LINE === */
 #heartbeat {
     position: fixed;
     bottom: 20px;
@@ -665,7 +644,6 @@ header::after {
     pointer-events: none;
 }
 
-/* === GLITCH OVERLAY (rare) === */
 #glitchOverlay {
     position: fixed;
     inset: 0;
@@ -684,24 +662,18 @@ header::after {
 </head>
 <body>
 
-<!-- Background -->
 <div id="bg"></div>
 <div id="bg-overlay"></div>
 
-<!-- Custom cursor -->
 <div id="cursor"></div>
 <div id="cursor-dot"></div>
 
-<!-- Scanlines -->
 <div id="scanlines"></div>
 
-<!-- Glitch overlay -->
 <div id="glitchOverlay"></div>
 
-<!-- Blood drips top -->
 <div id="drips"></div>
 
-<!-- Heartbeat SVG -->
 <svg id="heartbeat" width="300" height="30" viewBox="0 0 300 30">
     <polyline points="0,15 40,15 50,5 60,25 70,3 80,27 90,15 150,15 160,5 170,25 180,3 190,27 200,15 300,15"
         stroke="#6b0000" stroke-width="1" fill="none"
@@ -722,9 +694,9 @@ header::after {
 <div id="mascot-light"></div>
 
 <div class="topLinks">
-    <a href="" target="_blank">Archive</a>
+    <a href="https://discord.gg/same" target="_blank">Archive</a>
     <a href="https://t.me" target="_blank">Telegram</a>
-    <a href="https://doxbin.com" target="_blank">Doxbin</a>
+    <a href="https://doxbin.com/user/seria" target="_blank">Doxbin</a>
 </div>
 
 <header>
@@ -754,7 +726,7 @@ header::after {
 <canvas id="particles"></canvas>
 
 <audio id="ambience" loop>
-    <source src="reminiscent.mp3" type="audio/mpeg">
+    <source src="song1.mp3" type="audio/mpeg">
 </audio>
 
 <script>
@@ -985,11 +957,10 @@ document.addEventListener("keydown", e => {
     const lightEl  = document.getElementById("mascot-light");
     const wrap     = document.getElementById("mascot-wrap");
 
-    const amplitudeDeg = 5;      // max swing angle in degrees
-    const periodMs     = 3800;   // full swing cycle in ms (tweak for speed feel)
+    const amplitudeDeg = 5;      
+    const periodMs     = 3800;   
 
     function tick(ts) {
-        // Pure sine wave — constant amplitude forever
         const angle    = amplitudeDeg * Math.sin((2 * Math.PI * ts) / periodMs);
         const angleRad = angle * (Math.PI / 180);
 

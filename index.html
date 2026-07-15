@@ -332,14 +332,22 @@ header {
     50%{ opacity: 0.9; color: var(--sig); }
 }
 
-header::after {
-<a href="https://discord.gg/RVMKJmHpT" target="_blank"> — ◈ Discord ◈</a>     display: block;
+.discord-link {
+    display: block;
+    margin-top: 16px;
     font-size: 10px;
     color: var(--sig-dim);
     letter-spacing: 6px;
-    margin-top: 16px;
+    text-decoration: none;
     opacity: 0.8;
     text-shadow: 0 0 6px rgba(0,0,0,1);
+    transition: all 0.3s ease;
+}
+
+.discord-link:hover {
+    color: #fff;
+    opacity: 1;
+    text-shadow: 0 0 12px rgba(255,255,255,0.5);
 }
 
 .topLinks {
@@ -690,7 +698,7 @@ header::after {
 </div>
 
 <div id="mascot-wrap">
-    <img id="mascot" src="mascot.jpg" alt="" style="background:transparent;">
+    <img id="mascot" src="mascotsoon" alt="" style="background:transparent;">
 </div>
 <div id="mascot-light"></div>
 
@@ -703,6 +711,12 @@ header::after {
 <header>
     <div class="title">SPYDERSEC</div>
     <div class="subtitle">DON'T BETRAY GOD</div>
+
+    <a class="discord-link"
+       href="https://discord.gg/RVMKJmHpT"
+       target="_blank">
+        - Discord -
+    </a>
 </header>
 
 <main class="layout">

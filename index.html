@@ -12,15 +12,17 @@
 }
 
 :root {
-    --blood: #888;
-    --deep-blood: #555;
-    --ash: #ccc;
-    --bone: #e8e8e8;
+    --blood: #b3121f;
+    --deep-blood: #5c0810;
+    --ash: #bfe8c4;
+    --bone: #eafbef;
     --void: #000000;
-    --fog: #111;
-    --rot: #1a1a1a;
-    --glow-red: rgba(200, 200, 200, 0.4);
-    --glow-amber: rgba(180, 180, 180, 0.2);
+    --fog: #060a07;
+    --rot: #0d130e;
+    --sig: #eef0ec;
+    --sig-dim: #7a7d78;
+    --glow-red: rgba(179, 18, 31, 0.45);
+    --glow-amber: rgba(57, 255, 20, 0.22);
 }
 
 html, body {
@@ -148,7 +150,7 @@ body::after {
     left: 50%;
     transform: translateX(-50%);
     width: 2px;
-    background: linear-gradient(to bottom, #555, transparent);
+    background: linear-gradient(to bottom, var(--sig-dim), transparent);
     animation: dripDown var(--dur) var(--delay) ease-in infinite;
 }
 @keyframes dripDown {
@@ -170,61 +172,59 @@ body::after {
     gap: 20px;
 }
 
-.gate-sigil {
-    font-family: 'Cinzel Decorative', serif;
-    font-size: 64px;
-    color: #aaa;
-    text-shadow: 0 0 40px rgba(200,200,200,0.5), 0 0 80px rgba(255,255,255,0.2);
-    animation: sigilPulse 4s ease-in-out infinite;
-    line-height: 1;
-}
-@keyframes sigilPulse {
-    0%,100% { opacity: 0.4; text-shadow: 0 0 20px rgba(200,200,200,0.4); transform: scale(1); }
-    50% { opacity: 1; text-shadow: 0 0 60px rgba(255,255,255,0.5), 0 0 100px rgba(255,255,255,0.2); transform: scale(1.03); }
-}
-
-#enterText {
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 8px;
-    color: #333;
-    animation: textPulse 3s ease-in-out infinite;
-    transition: all 0.5s ease;
-    text-transform: uppercase;
-    padding: 16px 30px;
-    border: 1px solid #222;
-    position: relative;
-    overflow: hidden;
-}
-#enterText::before {
+#enterGate::before {
     content: "";
     position: absolute;
     inset: 0;
-    background: var(--blood);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.4s ease;
-    z-index: -1;
+    background:
+        repeating-linear-gradient(0deg, rgba(238,240,236,0.03) 0px, rgba(238,240,236,0.03) 1px, transparent 1px, transparent 3px);
+    pointer-events: none;
 }
-#enterText:hover::before { transform: scaleX(1); }
-#enterText:hover { color: #fff; border-color: var(--blood); letter-spacing: 10px; }
-@keyframes textPulse { 0%,100%{opacity:0.3;} 50%{opacity:1;} }
+
+.gate-classified {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 6px;
+    color: var(--sig-dim);
+    text-transform: uppercase;
+    animation: textPulse 2.4s ease-in-out infinite;
+}
+
+.gate-type {
+    font-family: 'Share Tech Mono', monospace;
+    font-weight: 700;
+    font-size: clamp(24px, 5vw, 56px);
+    letter-spacing: 4px;
+    color: var(--sig);
+    text-shadow: 0 0 20px rgba(238,240,236,0.55), 0 0 60px rgba(238,240,236,0.2);
+    text-transform: uppercase;
+    line-height: 1.2;
+    min-height: 1.2em;
+    text-align: center;
+    padding: 0 20px;
+}
+.gate-cursor {
+    display: inline-block;
+    color: var(--sig);
+    animation: blink 0.7s step-end infinite;
+}
 
 .gate-sub {
-    font-family: 'IM Fell English', serif;
-    font-style: italic;
+    font-family: 'Share Tech Mono', monospace;
     font-size: 11px;
-    color: #333;
-    letter-spacing: 3px;
+    color: var(--blood);
+    letter-spacing: 4px;
+    text-transform: uppercase;
     animation: textPulse 5s ease-in-out infinite 1s;
 }
+@keyframes textPulse { 0%,100%{opacity:0.3;} 50%{opacity:1;} }
 
-.fadeOut { animation: gateFade 2s cubic-bezier(0.16,1,0.3,1) forwards; }
+.fadeOut { animation: gateFade 1.4s cubic-bezier(0.16,1,0.3,1) forwards; }
 @keyframes gateFade { to { opacity:0; visibility:hidden; pointer-events:none; } }
 
 #mascot-wrap {
     position: fixed;
-    top: 0;
+    top: 160px;
     right: 12%;
     width: 520px;
     height: auto;
@@ -296,12 +296,12 @@ header {
         filter: none;
     }
     93% {
-        text-shadow: -2px 0 #fff, 2px 0 #888;
+        text-shadow: -2px 0 #eee, 2px 0 #888;
         transform: translateX(-2px);
         filter: blur(0.5px);
     }
     94% {
-        text-shadow: 2px 0 #fff, -2px 0 #aaa;
+        text-shadow: 2px 0 #eee, -2px 0 var(--blood);
         transform: translateX(2px);
     }
     95% {
@@ -316,26 +316,26 @@ header {
 }
 
 .subtitle {
-    font-family: 'IM Fell English', serif;
-    font-style: italic;
+    font-family: 'Share Tech Mono', monospace;
+    font-style: normal;
     font-size: 11px;
     letter-spacing: 4px;
-    color: #bbb;
+    color: var(--ash);
     margin-top: 10px;
     text-shadow: 0 0 8px rgba(0,0,0,1), 1px 1px 4px #000;
     animation: subtitlePulse 6s ease-in-out infinite;
 }
 @keyframes subtitlePulse {
     0%,100%{ opacity: 0.4; }
-    50%{ opacity: 0.9; color: #aaa; }
+    50%{ opacity: 0.9; color: var(--sig); }
 }
 
 header::after {
-    content: "— ✦ —";
+    content: "— ◈ CLASSIFIED ◈ —";
     display: block;
-    font-size: 12px;
-    color: #888;
-    letter-spacing: 8px;
+    font-size: 10px;
+    color: var(--sig-dim);
+    letter-spacing: 6px;
     margin-top: 16px;
     opacity: 0.8;
     text-shadow: 0 0 6px rgba(0,0,0,1);
@@ -564,18 +564,18 @@ header::after {
 
 .cardStatus {
     flex: 1;
-    font-family: 'IM Fell English', serif;
-    font-style: italic;
+    font-family: 'Share Tech Mono', monospace;
+    font-style: normal;
     font-size: 13px;
     line-height: 2;
     padding: 28px 25px;
-    color: #888;
+    color: var(--ash);
     background: #080808;
     letter-spacing: 1px;
 }
 .cardStatus::after {
     content: "█";
-    color: #aaa;
+    color: var(--sig);
     animation: blink 0.8s step-end infinite;
     font-style: normal;
     font-size: 10px;
@@ -592,7 +592,7 @@ header::after {
     font-family: 'Share Tech Mono', monospace;
     font-size: 8px;
     letter-spacing: 4px;
-    color: #2a0000;
+    color: var(--sig-dim);
     text-decoration: none;
     border-right: 1px solid #222;
     text-align: center;
@@ -605,14 +605,14 @@ header::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: #333;
+    background: var(--deep-blood);
     transform: scaleY(0);
     transform-origin: bottom;
     transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
     z-index: 0;
 }
 .pill:hover::before { transform: scaleY(1); }
-.pill:hover { color: #fff; text-shadow: 0 0 6px rgba(255,200,200,0.3); }
+.pill:hover { color: #fff; text-shadow: 0 0 6px rgba(179,18,31,0.5); }
 .pill span { position: relative; z-index: 1; }
 
 #particles { position: fixed; inset: 0; pointer-events: none; z-index: 7; }
@@ -621,12 +621,12 @@ header::after {
     position: fixed;
     top: 0; left: 0;
     width: 3px; height: 3px;
-    background: #888;
+    background: var(--sig-dim);
     border-radius: 50%;
     pointer-events: none;
     z-index: 99990;
     animation: trailFade 0.9s ease-out forwards;
-    box-shadow: 0 0 4px #666;
+    box-shadow: 0 0 4px var(--sig-dim);
     will-change: opacity, transform;
 }
 @keyframes trailFade {
@@ -683,13 +683,13 @@ header::after {
 </svg>
 
 <div id="enterGate">
-    <div class="gate-sigil">Holy X Trinity</div>
-    <div id="enterText">View</div>
+    <div class="gate-classified">classification: eyes only // decrypting</div>
+    <div class="gate-type"><span id="gateTypeText"></span><span class="gate-cursor">_</span></div>
     <div class="gate-sub">abandon all hope, ye who proceed</div>
 </div>
 
 <div id="mascot-wrap">
-    <img id="mascot" src="mascot_dangle.png" alt="" style="background:transparent;">
+    <img id="mascot" src="mascot.jpg" alt="" style="background:transparent;">
 </div>
 <div id="mascot-light"></div>
 
@@ -700,7 +700,7 @@ header::after {
 </div>
 
 <header>
-    <div class="title">HxT ROSTER </div>
+    <div class="title">SPYDERSEC</div>
     <div class="subtitle">DON'T BETRAY GOD</div>
 </header>
 
@@ -726,7 +726,7 @@ header::after {
 <canvas id="particles"></canvas>
 
 <audio id="ambience" loop>
-    <source src="song1.mp3" type="audio/mpeg">
+    <source src="reminiscent.mp3" type="audio/mpeg">
 </audio>
 
 <script>
@@ -783,7 +783,7 @@ function animParticles(){
         const flicker = 0.5 + 0.5 * Math.sin(p.life * 7);
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${160 + Math.floor(flicker*80)},${160 + Math.floor(flicker*80)},${160 + Math.floor(flicker*80)},${p.opacity * flicker * 0.5})`;
+        ctx.fillStyle = `rgba(${180 + Math.floor(flicker*60)},${180 + Math.floor(flicker*60)},${180 + Math.floor(flicker*60)},${p.opacity * flicker * 0.5})`;
         ctx.fill();
     });
     requestAnimationFrame(animParticles);
@@ -818,7 +818,7 @@ const members = [
     },
     {
         name: "Mossad",
-        img: "mossad.jpg",
+        img: "mossad.png",
         status: "Intelligence is the ability to avoid doing work, yet getting the work done. - Mossad | Member of HxT",
         telegram: "https://t.me/informationawarenessoffice",
         doxbin: "https://doxbin.com"
@@ -865,7 +865,7 @@ members.forEach(m => {
     roster.appendChild(tile);
 });
 
-const headers = ["SYS_BREACH // IDENTITY_EXPOSED","SOUL_INDEXED // DATA_EXTRACTED","FLESH_LOGGED // PRESENCE_DETECTED","NODE_CONDEMNED // SESSION_ACTIVE"];
+const headers = ["SYS_BREACH // IDENTITY_EXPOSED","OSINT_TRACE // DOSSIER_COMPILED","ASSET_INDEXED // PRESENCE_DETECTED","NODE_CONDEMNED // SESSION_ACTIVE"];
 
 function showProfile(m) {
     if(timer) clearTimeout(timer);
@@ -903,23 +903,45 @@ function closePop(){
 }
 document.getElementById("modalBackdrop").addEventListener("click", closePop);
 
-document.getElementById("enterText").addEventListener("click", e => {
-    e.stopPropagation();
-    document.getElementById("enterGate").classList.add("fadeOut");
-    setTimeout(() => {
-        document.getElementById("bg").classList.add("visible");
-        document.getElementById("bg-overlay").classList.add("visible");
-    }, 300);
-    const audio = document.getElementById("ambience");
-    audio.volume = 0;
-    audio.play().then(()=>{
-        let vol = 0;
-        const fi = setInterval(()=>{
-            if(vol < 0.18){ vol += 0.008; audio.volume = Math.min(vol, 0.18); }
-            else clearInterval(fi);
-        }, 60);
-    }).catch(()=>{});
-});
+(function(){
+    const enterGate = document.getElementById("enterGate");
+    const gateTypeText = document.getElementById("gateTypeText");
+    const gateMessage = "SPYDERSEC INTELLIGENCE";
+    let revealed = false;
+
+    function revealSite(){
+        if(revealed) return;
+        revealed = true;
+        enterGate.classList.add("fadeOut");
+        setTimeout(() => {
+            document.getElementById("bg").classList.add("visible");
+            document.getElementById("bg-overlay").classList.add("visible");
+        }, 300);
+        const audio = document.getElementById("ambience");
+        audio.volume = 0;
+        audio.play().then(()=>{
+            let vol = 0;
+            const fi = setInterval(()=>{
+                if(vol < 0.18){ vol += 0.008; audio.volume = Math.min(vol, 0.18); }
+                else clearInterval(fi);
+            }, 60);
+        }).catch(()=>{});
+    }
+
+    let gi = 0;
+    function typeGate(){
+        if(gi < gateMessage.length){
+            gateTypeText.textContent += gateMessage[gi++];
+            setTimeout(typeGate, 70 + Math.random() * 60);
+        } else {
+            setTimeout(revealSite, 1100);
+        }
+    }
+
+    // Allow clicking/tapping to skip straight in.
+    enterGate.addEventListener("click", revealSite);
+    setTimeout(typeGate, 600);
+})();
 
 let lastTrail = 0;
 document.addEventListener("mousemove", e => {

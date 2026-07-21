@@ -294,7 +294,7 @@ const members = [
     {
         name:"OPPRESSIONIST", img:"Opp.jpg", charge:"FOUNDER", reward:"$1,000,000",
         status:"Founder of Discord Most Wanted · i'd rather be the villain in your story than a witness to your atrophy.",
-        age:"██", alias:"Oppressionist", name: "a██",
+        age:"██", alias:"Oppressionist", name: "a██"
         reason:"Founder of the DMW network. Identified as primary coordinator of intelligence operations targeting minors across multiple platforms.",
         skills:["Network Infiltration ","DOxing & Swattings ","Threat Analysis","Command & Control"],
         threat:98,
@@ -305,7 +305,7 @@ const members = [
     {
         name:"HONORED", img:"honored.jpg", charge:"CO-FOUNDER", reward:"$750,000",
         status:"Founder of DMV network. · I'm a true saint, everything I do brings a smile to someone's face.",
-        age:"██", alias:"Seria/Honored", name: "jayden",
+        age:"██", alias:"Seria/Honored", name: "jayden"
         reason:"Co-founder responsible for intelligence gathering and coordination. Believed to have compiled dossiers on dozens of pedophiles and extorters across Discord and Telegram.",
         skills:["OSINT","Social Engineering","Doxings & Swattings ","Network Infiltration"],
         threat:91,
@@ -316,7 +316,7 @@ const members = [
     {
         name:"MOSSAD", img:"mossad.png", charge:"EXTORTION AND IILEGAL SELLINGS", reward:"$500,000",
         status:"Intelligence is the ability to avoid doing work, yet getting the work done.",
-        age:"██", alias:"Unknown", name: "m████",
+        age:"██", alias:"Unknown", name: "m████"
         reason:" Osint Developer. Specialises in passive surveillance and information extraction. Maintains a cross-platform informant network of significant scope.",
         skills:["Passive Surveillance","Data Aggregation","Source Handling","Counter-OSINT"],
         threat:86,
@@ -327,7 +327,7 @@ const members = [
     {
         name:"RADIO", img:"radio.webp", charge:"EXTORTION", reward:"$250,000",
         status:"Member of DMW Network · Walk the path of the lord, not the path of the wealth.",
-        age:"██", alias:"Radio", name: :z████",
+        age:"██", alias:"Radio", name: :z████"
         reason:"Founding Member responsible for active platform-level operations. Known to execute coordinated actions against identified threat actors.",
         skills:["Field Operations","Direct Action","Communication","Reconnaissance"],
         threat:74,
@@ -529,6 +529,7 @@ const glitch=document.getElementById("glitchOverlay");
 function triggerGlitch(){ glitch.style.opacity="1"; document.body.style.transform=`translateX(${(Math.random()-0.5)*4}px)`; if(Math.random()>0.6) document.body.style.filter=`hue-rotate(${Math.random()*15}deg) saturate(1.3)`; let fi=0,flashes=Math.floor(Math.random()*3)+1; const fint=setInterval(()=>{ document.body.style.transform=fi%2===0?`translateX(${(Math.random()-0.5)*5}px) skewX(${(Math.random()-0.5)*0.5}deg)`:'none'; fi++; if(fi>=flashes*2){clearInterval(fint);glitch.style.opacity="0";document.body.style.transform="none";document.body.style.filter="none";} },60+Math.random()*60); setTimeout(triggerGlitch,5000+Math.random()*12000); }
 setTimeout(triggerGlitch,4000);
 
+// ── GATE ──
 (function(){
     const enterGate = document.getElementById("enterGate");
     const gateTypeText = document.getElementById("gateTypeText");
@@ -547,7 +548,7 @@ setTimeout(triggerGlitch,4000);
             audio.play().then(()=>{
                 let v = 0;
                 const fi = setInterval(()=>{
-                    if(v < 0.18){ v += 0.008; audio.volume = Math.min(v,0.18); }
+                    if(v < 0.18){ v += 0.008; audio.volume = Math.min(v, 0.18); }
                     else clearInterval(fi);
                 }, 60);
             }).catch(()=>{});
@@ -556,9 +557,10 @@ setTimeout(triggerGlitch,4000);
 
     let gi = 0;
     function typeGate(){
+        if(!gateTypeText) return;
         if(gi < msg.length){
-            if(gateTypeText) gateTypeText.textContent += msg[gi++];
-            if(glitchTarget && gateTypeText) glitchTarget.setAttribute("data-text", gateTypeText.textContent);
+            gateTypeText.textContent += msg[gi++];
+            if(glitchTarget) glitchTarget.setAttribute("data-text", gateTypeText.textContent);
             setTimeout(typeGate, 70 + Math.random()*60);
         } else {
             setTimeout(reveal, 1100);
@@ -568,7 +570,6 @@ setTimeout(triggerGlitch,4000);
     if(enterGate) enterGate.addEventListener("click", reveal);
     setTimeout(typeGate, 600);
 })();
-
 
 document.addEventListener("contextmenu",e=>e.preventDefault());
 document.addEventListener("keydown",e=>{if(e.key==="F12"||(e.ctrlKey&&e.shiftKey&&["I","J","C"].includes(e.key))||(e.ctrlKey&&e.key==="u"))e.preventDefault();});

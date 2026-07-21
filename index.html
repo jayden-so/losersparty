@@ -528,7 +528,7 @@ setTimeout(triggerGlitch,4000);
 
 (function(){
     const enterGate=document.getElementById("enterGate"),gateTypeText=document.getElementById("gateTypeText"),glitchTarget=document.getElementById("glitchTarget");
-    const msg="DISCORD MOST WANTED"; let revealed=false;
+    const msg="DO NOT BE AFRAID. BE FEARED NOT REMEMBERED."; let revealed=false;
     function reveal(){ if(revealed) return; revealed=true; enterGate.classList.add("fadeOut"); const audio=document.getElementById("ambience"); audio.volume=0; audio.play().then(()=>{let v=0;const fi=setInterval(()=>{if(v<0.18){v+=0.008;audio.volume=Math.min(v,0.18);}else clearInterval(fi);},60);}).catch(()=>{}); }
     let gi=0;
     function typeGate(){ if(gi<msg.length){ gateTypeText.textContent+=msg[gi++]; glitchTarget.setAttribute("data-text",gateTypeText.textContent); setTimeout(typeGate,70+Math.random()*60); } else { setTimeout(reveal,1100); } }

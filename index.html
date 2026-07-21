@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>SIA.gov</title>
+<title>SIA.gov — Most Wanted</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=IM+Fell+English:ital@0;1&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Share+Tech+Mono&family=Oswald:wght@400;700;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="sia.png">
 
 <style>
@@ -14,907 +14,1035 @@
 }
 
 :root {
-    --blood: #b3121f;
-    --deep-blood: #5c0810;
-    --ash: #bfe8c4;
-    --bone: #eafbef;
-    --void: #000000;
-    --fog: #060a07;
-    --rot: #0d130e;
-    --sig: #eef0ec;
-    --sig-dim: #7a7d78;
-    --glow-red: rgba(179, 18, 31, 0.45);
-    --glow-amber: rgba(57, 255, 20, 0.22);
+    --cork: #7a5530;
+    --cork-light: #9a7040;
+    --paper: #f2e8d0;
+    --paper-dark: #e0d0a8;
+    --paper-aged: #d4c48a;
+    --ink: #1a1208;
+    --fbi-red: #cc1010;
+    --fbi-red-dark: #8a0a0a;
+    --pin-red: #dd2222;
+    --string: #c0392b;
+    --stamp-red: rgba(180,10,10,0.88);
+    --redact: #111111;
 }
 
 html, body {
     height: 100%;
-    background: #000;
-    color: var(--ash);
+    background: var(--cork);
+    color: var(--ink);
     overflow-x: hidden;
-    scrollbar-width: none;
+    scrollbar-width: thin;
+    scrollbar-color: #5a3a1a #3a2010;
     font-family: 'Share Tech Mono', monospace;
 }
 
-#bg {
-    position: fixed;
-    inset: 0;
-    background: url("bg.jpg") center center / cover no-repeat;
-    z-index: 0;
-    opacity: 0;
-    transition: opacity 2.5s ease;
-    filter: brightness(0.45) saturate(0.6) contrast(1.1);
-}
-#bg.visible { opacity: 1; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #3a2010; }
+::-webkit-scrollbar-thumb { background: #6a4020; border-radius: 3px; }
 
-#bg-overlay {
-    position: fixed;
-    inset: 0;
-    background:
-        radial-gradient(ellipse at center, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.75) 100%),
-        linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.2) 40%, rgba(0,0,0,0.7) 100%);
-    z-index: 1;
-    opacity: 0;
-    transition: opacity 2.5s ease;
-    pointer-events: none;
-}
-#bg-overlay.visible { opacity: 1; }
-
-::-webkit-scrollbar { display: none; }
-
+/* ── CUSTOM CURSOR ── */
 #cursor {
-    position: fixed;
-    width: 12px; height: 12px;
-    border: 1px solid #666;
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 99999;
-    transition: transform 0.1s ease;
-    mix-blend-mode: difference;
-    transform: translate(-50%, -50%);
+    position: fixed; width: 14px; height: 14px;
+    border: 2px solid var(--fbi-red);
+    pointer-events: none; z-index: 99999;
+    transition: transform 0.08s ease;
+    mix-blend-mode: multiply;
+    transform: translate(-50%,-50%);
 }
 #cursor-dot {
-    position: fixed;
-    width: 3px; height: 3px;
-    background: #fff;
+    position: fixed; width: 4px; height: 4px;
+    background: var(--fbi-red);
     border-radius: 50%;
-    pointer-events: none;
-    z-index: 99999;
-    transform: translate(-50%, -50%);
+    pointer-events: none; z-index: 99999;
+    transform: translate(-50%,-50%);
 }
 
-body::before {
+/* ── CORK BOARD BACKGROUND ── */
+#board-bg {
+    position: fixed; inset: 0; z-index: 0;
+    background-color: var(--cork);
+    background-image:
+        repeating-linear-gradient( 45deg, rgba(0,0,0,0.04) 0px, rgba(0,0,0,0.04) 1px, transparent 1px, transparent 14px),
+        repeating-linear-gradient(-45deg, rgba(0,0,0,0.04) 0px, rgba(0,0,0,0.04) 1px, transparent 1px, transparent 14px),
+        repeating-linear-gradient( 90deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 7px),
+        repeating-linear-gradient(  0deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 7px);
+    background-size: 28px 28px, 28px 28px, 14px 14px, 14px 14px;
+}
+#board-bg::after {
     content: "";
-    position: fixed;
-    inset: 0;
-    opacity: 0.04;
-    z-index: 9998;
-    pointer-events: none;
-    background-image: url("https://media.discordapp.net/attachments/1233881531404124202/1510947790937784341/cross2.jpg?ex=6a214e49&is=6a1ffcc9&hm=40ade487cb21c3063551cac54fa91ba8ec307ea5d206ffcb064402b5fac76265&=&format=webp");
-    background-repeat: repeat;
-    background-size: 200px 200px;
-    animation: noiseShift 0.5s steps(1) infinite;
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.55) 100%);
 }
 
-@keyframes noiseShift {
-    0%   { background-position: 0 0; }
-    25%  { background-position: -50px 20px; }
-    50%  { background-position: 30px -40px; }
-    75%  { background-position: -20px 50px; }
-    100% { background-position: 0 0; }
+/* ── STRING CANVAS ── */
+#string-canvas {
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 2;
 }
 
-body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background: radial-gradient(ellipse at center, transparent 30%, #000 100%);
-    z-index: 9997;
-    pointer-events: none;
-}
-
-#scanlines {
-    position: fixed;
-    inset: 0;
-    z-index: 9996;
-    pointer-events: none;
-    background: repeating-linear-gradient(
-        to bottom,
-        transparent 0px,
-        transparent 2px,
-        rgba(0,0,0,0.15) 2px,
-        rgba(0,0,0,0.15) 4px
-    );
-    animation: scanMove 8s linear infinite;
-}
-@keyframes scanMove {
-    0%   { background-position: 0 0; }
-    100% { background-position: 0 100px; }
-}
-
-#drips {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    height: 80px;
-    z-index: 9995;
-    pointer-events: none;
-    display: flex;
-    gap: 0;
-}
-.drip {
-    flex: 1;
-    position: relative;
-}
-.drip::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 2px;
-    background: linear-gradient(to bottom, var(--sig-dim), transparent);
-    animation: dripDown var(--dur) var(--delay) ease-in infinite;
-}
-@keyframes dripDown {
-    0%   { height: 0; opacity: 0; }
-    10%  { opacity: 1; }
-    60%  { height: var(--h); opacity: 1; }
-    100% { height: var(--h); opacity: 0; }
-}
-
+/* ── ENTRY GATE ── */
 #enterGate {
-    position: fixed;
-    inset: 0;
-    background: #000;
+    position: fixed; inset: 0;
+    background: #0a0a0a;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     z-index: 50000;
-    gap: 20px;
+    gap: 18px;
 }
-
 #enterGate::before {
     content: "";
-    position: absolute;
-    inset: 0;
-    background:
-        repeating-linear-gradient(0deg, rgba(238,240,236,0.03) 0px, rgba(238,240,236,0.03) 1px, transparent 1px, transparent 3px);
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 4px);
     pointer-events: none;
 }
-
 .gate-classified {
     font-family: 'Share Tech Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 6px;
-    color: var(--sig-dim);
-    text-transform: uppercase;
+    font-size: 10px; letter-spacing: 6px;
+    color: #555; text-transform: uppercase;
     animation: textPulse 2.4s ease-in-out infinite;
 }
-
 .gate-type {
-    font-family: 'Share Tech Mono', monospace;
-    font-weight: 700;
-    font-size: clamp(24px, 5vw, 56px);
-    letter-spacing: 4px;
-    color: var(--sig);
-    text-shadow: 0 0 20px rgba(238,240,236,0.55), 0 0 60px rgba(238,240,236,0.2);
-    text-transform: uppercase;
-    line-height: 1.2;
-    min-height: 1.2em;
-    text-align: center;
-    padding: 0 20px;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 900; font-size: clamp(24px, 5vw, 58px);
+    letter-spacing: 6px; color: #e8e0cc;
+    text-shadow: 0 0 30px rgba(220,210,180,0.4), 0 0 80px rgba(200,180,140,0.15);
+    text-transform: uppercase; line-height: 1.2;
+    min-height: 1.3em; text-align: center; padding: 0 20px;
 }
 .gate-cursor {
-    display: inline-block;
-    color: var(--sig);
+    display: inline-block; color: var(--fbi-red);
     animation: blink 0.7s step-end infinite;
 }
-
 .gate-sub {
     font-family: 'Share Tech Mono', monospace;
-    font-size: 11px;
-    color: var(--blood);
-    letter-spacing: 4px;
-    text-transform: uppercase;
+    font-size: 10px; color: #664444;
+    letter-spacing: 4px; text-transform: uppercase;
     animation: textPulse 5s ease-in-out infinite 1s;
 }
-@keyframes textPulse { 0%,100%{opacity:0.3;} 50%{opacity:1;} }
-
-.fadeOut { animation: gateFade 1.4s cubic-bezier(0.16,1,0.3,1) forwards; }
+@keyframes textPulse { 0%,100%{opacity:0.25;} 50%{opacity:1;} }
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0;} }
+.fadeOut { animation: gateFade 1.2s cubic-bezier(0.16,1,0.3,1) forwards; }
 @keyframes gateFade { to { opacity:0; visibility:hidden; pointer-events:none; } }
 
-#mascot-wrap {
-    position: fixed;
-    top: 160px;
-    right: 12%;
-    width: 520px;
-    height: auto;
+/* ── SCANLINES ── */
+#scanlines {
+    position: fixed; inset: 0; z-index: 9000;
     pointer-events: none;
-    z-index: 6;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    background: transparent;
-    mix-blend-mode: screen;
+    background: repeating-linear-gradient(to bottom, transparent 0px, transparent 2px, rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 4px);
+    animation: scanMove 10s linear infinite;
 }
+@keyframes scanMove { 0%{background-position:0 0;} 100%{background-position:0 80px;} }
 
-#mascot-wrap::before {
-    content: "";
-    display: block;
-    width: 1px;
-    height: 0px; 
-    background: transparent;
-}
-
-#mascot {
-    width: 480px;
-    height: auto;
-    display: block;
-    opacity: 1;
-    filter: brightness(1.1) contrast(1.15);
-    transform-origin: top center;
-    will-change: transform;
-}
-
-#mascot-light {
-    position: fixed;
-    bottom: 30px;
-    width: 160px;
-    height: 160px;
-    border-radius: 50%;
-    background: radial-gradient(ellipse at center,
-        rgba(255,255,255,0.12) 0%,
-        rgba(255,255,255,0.05) 35%,
-        transparent 70%);
-    pointer-events: none;
-    z-index: 5;
-    transform: translateX(-50%);
-    filter: blur(8px);
-    will-change: left;
-}
-
-header {
+/* ── HEADER ── */
+#site-header {
+    position: relative; z-index: 10;
     text-align: center;
-    padding: 60px 0 30px;
-    position: relative;
-    z-index: 10;
+    padding: 38px 20px 22px;
+    border-bottom: 3px solid rgba(0,0,0,0.35);
+    background: rgba(0,0,0,0.52);
+    backdrop-filter: blur(2px);
 }
-
-.title {
-    font-family: 'Cinzel Decorative', serif;
-    font-size: 38px;
-    font-weight: 900;
-    letter-spacing: 6px;
-    color: #e8e8e8;
-    text-shadow: 0 0 2px #000, 0 0 20px rgba(255,255,255,0.5), 2px 2px 8px rgba(0,0,0,0.9), 0 0 60px rgba(255,255,255,0.15);
-    animation: titleGlitch 8s steps(1) infinite;
+.fbi-seal-row {
+    display: flex; align-items: center; justify-content: center;
+    gap: 18px; margin-bottom: 10px;
+}
+.fbi-seal {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    border: 2px solid rgba(200,180,120,0.6);
+    background: radial-gradient(circle at 40% 35%, rgba(200,160,60,0.25), rgba(120,60,10,0.1));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 0 14px rgba(200,150,50,0.2), inset 0 0 12px rgba(0,0,0,0.4);
+    animation: sealPulse 4s ease-in-out infinite;
+}
+@keyframes sealPulse { 0%,100%{box-shadow:0 0 12px rgba(200,150,50,0.2);} 50%{box-shadow:0 0 28px rgba(200,150,50,0.45);} }
+.fbi-agency {
+    font-family: 'Oswald', sans-serif; font-weight: 700;
+    font-size: 11px; letter-spacing: 5px;
+    color: rgba(200,185,145,0.75);
+    text-transform: uppercase;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+}
+.fbi-title {
+    font-family: 'Oswald', sans-serif; font-weight: 900;
+    font-size: clamp(28px, 4vw, 44px);
+    letter-spacing: 6px; color: #f0e6c8;
+    text-shadow: 0 0 20px rgba(200,160,80,0.3), 2px 2px 8px rgba(0,0,0,0.9);
+    text-transform: uppercase;
+    animation: titleFlicker 9s steps(1) infinite;
+}
+@keyframes titleFlicker {
+    0%,88%,100%{opacity:1; transform:none;}
+    89%{opacity:0.7; transform:translateX(-1px);}
+    90%{opacity:1; transform:translateX(1px);}
+    91%{transform:none;}
+}
+.fbi-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px; letter-spacing: 5px;
+    color: rgba(180,50,50,0.9);
+    text-transform: uppercase; margin-top: 6px;
+    animation: textPulse 6s ease-in-out infinite 0.5s;
+}
+.header-meta {
+    display: flex; justify-content: center; gap: 40px;
+    margin-top: 14px; font-size: 9px; letter-spacing: 3px;
+    color: rgba(160,145,110,0.6); font-family: 'Share Tech Mono', monospace;
     text-transform: uppercase;
 }
-@keyframes titleGlitch {
-    0%,92%,100% {
-        text-shadow: 0 0 30px rgba(255,255,255,0.3), 0 0 60px rgba(255,255,255,0.1);
-        transform: none;
-        filter: none;
-    }
-    93% {
-        text-shadow: -2px 0 #eee, 2px 0 #888;
-        transform: translateX(-2px);
-        filter: blur(0.5px);
-    }
-    94% {
-        text-shadow: 2px 0 #eee, -2px 0 var(--blood);
-        transform: translateX(2px);
-    }
-    95% {
-        transform: none;
-        text-shadow: 0 0 30px rgba(255,255,255,0.3);
-    }
-    96% {
-        transform: translateX(-1px) skewX(-5deg);
-        filter: blur(1px);
-    }
-    97% { transform: none; filter: none; }
+.header-meta span { animation: textPulse 4s ease-in-out infinite; }
+.header-meta span:nth-child(2){ animation-delay: 1s; }
+.header-meta span:nth-child(3){ animation-delay: 2s; }
+
+/* ── BOARD LAYOUT ── */
+#board {
+    position: relative; z-index: 10;
+    padding: 50px 60px 80px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 44px 50px;
+    min-height: 100vh;
 }
 
-.subtitle {
-    font-family: 'Share Tech Mono', monospace;
-    font-style: normal;
-    font-size: 11px;
-    letter-spacing: 4px;
-    color: var(--ash);
-    margin-top: 10px;
-    text-shadow: 0 0 8px rgba(0,0,0,1), 1px 1px 4px #000;
-    animation: subtitlePulse 6s ease-in-out infinite;
-}
-@keyframes subtitlePulse {
-    0%,100%{ opacity: 0.4; }
-    50%{ opacity: 0.9; color: var(--sig); }
-}
-
-.discord-link {
-    display: block;
-    margin-top: 16px;
-    font-size: 10px;
-    color: var(--sig-dim);
-    letter-spacing: 6px;
-    text-decoration: none;
-    opacity: 0.8;
-    text-shadow: 0 0 6px rgba(0,0,0,1);
-    transition: all 0.3s ease;
-}
-
-.discord-link:hover {
-    color: #fff;
-    opacity: 1;
-    text-shadow: 0 0 12px rgba(255,255,255,0.5);
-}
-
-.topLinks {
-    position: fixed;
-    top: 28px; right: 32px;
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 13px;
-    font-weight: bold;
-    letter-spacing: 4px;
-    text-align: right;
-    z-index: 200;
-}
-.topLinks a {
-    display: block;
-    color: #ccc;
-    text-decoration: none;
-    margin-bottom: 16px;
-    transition: all 0.4s ease;
+/* ── WANTED CARD ── */
+.wanted-card {
     position: relative;
-    padding: 4px 0;
-    text-shadow: 0 0 8px rgba(0,0,0,1), 1px 1px 6px #000;
+    width: 200px;
+    animation: cardDrop 0.7s cubic-bezier(0.34,1.56,0.64,1) both;
+    transition: filter 0.3s ease;
+    z-index: 5;
 }
-.topLinks a::before {
-    content: "▸ ";
+.wanted-card:hover { z-index: 20; filter: brightness(1.05); }
+
+@keyframes cardDrop {
+    from { opacity:0; transform: var(--rot) translateY(-40px) scale(0.85); }
+    to   { opacity:1; transform: var(--rot); }
+}
+
+/* PUSH PIN */
+.pin {
+    position: absolute;
+    top: -14px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 30;
+    width: 20px; height: 20px;
+    cursor: none !important;
+}
+.pin-head {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #ff6666, #aa1111 60%, #660000);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.6), inset 0 1px 2px rgba(255,200,200,0.4);
+    border: 1px solid rgba(0,0,0,0.3);
+    animation: pinWobble 6s ease-in-out infinite var(--pin-delay, 0s);
+}
+@keyframes pinWobble {
+    0%,100%{transform:rotate(-3deg);} 25%{transform:rotate(2deg);} 50%{transform:rotate(-1deg);} 75%{transform:rotate(3deg);}
+}
+.pin-shadow {
+    position: absolute; bottom: -4px; left: 50%;
+    transform: translateX(-50%);
+    width: 12px; height: 4px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 50%; filter: blur(2px);
+}
+
+/* PAPER */
+.card-paper {
+    background: var(--paper);
+    border: 1px solid rgba(0,0,0,0.2);
+    box-shadow:
+        3px 3px 0 rgba(0,0,0,0.12),
+        6px 6px 12px rgba(0,0,0,0.35),
+        inset 0 0 30px rgba(180,150,80,0.08);
+    padding: 14px 12px 12px;
+    transform: var(--rot);
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.3s ease;
+    cursor: none !important;
+    overflow: hidden;
+    position: relative;
+}
+.wanted-card:hover .card-paper {
+    transform: var(--rot) scale(1.06) translateY(-6px);
+    box-shadow:
+        4px 6px 0 rgba(0,0,0,0.15),
+        8px 18px 30px rgba(0,0,0,0.55),
+        inset 0 0 30px rgba(180,150,80,0.1);
+}
+
+/* Paper texture overlay */
+.card-paper::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent 0px, transparent 18px, rgba(0,0,0,0.025) 18px, rgba(0,0,0,0.025) 19px);
+    pointer-events: none; z-index: 1;
+}
+/* Aged corner fold */
+.card-paper::after {
+    content: "";
+    position: absolute; bottom: 0; right: 0;
+    width: 18px; height: 18px;
+    background: linear-gradient(225deg, var(--paper-aged) 50%, var(--paper-dark) 50%);
+    pointer-events: none; z-index: 2;
+}
+
+/* WANTED banner */
+.wanted-banner {
+    background: var(--fbi-red);
+    color: #fff;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 900;
+    font-size: 22px;
+    letter-spacing: 5px;
+    text-align: center;
+    padding: 4px 0 3px;
+    margin-bottom: 8px;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.4);
+    position: relative; z-index: 3;
+    animation: stampIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+    animation-delay: var(--stamp-delay, 0s);
+}
+@keyframes stampIn {
+    from { transform: scale(0.6) skewX(-5deg); opacity:0; }
+    to   { transform: scale(1) skewX(0deg); opacity:1; }
+}
+
+/* Photo */
+.card-photo-wrap {
+    position: relative; z-index: 3;
+    background: #1a1a1a;
+    width: 100%; aspect-ratio: 1;
+    overflow: hidden;
+    border: 2px solid #2a2a2a;
+    box-shadow: inset 0 0 15px rgba(0,0,0,0.4);
+}
+.card-photo-wrap img {
+    width: 100%; height: 100%; object-fit: cover; object-position: top;
+    display: block;
+    filter: grayscale(100%) contrast(1.15) brightness(0.82) sepia(10%);
+    transition: filter 0.4s ease;
+}
+.wanted-card:hover .card-photo-wrap img {
+    filter: grayscale(60%) contrast(1.1) brightness(0.95);
+}
+/* photo frame lines */
+.card-photo-wrap::before {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+        linear-gradient(rgba(0,0,0,0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,0,0,0.08) 1px, transparent 1px);
+    background-size: 20px 20px; z-index: 1; pointer-events:none;
+}
+/* mugshot measurement lines */
+.card-photo-wrap::after {
+    content: ""; position: absolute; bottom: 0; left: 0; right: 0;
+    height: 18px;
+    background: rgba(0,0,0,0.7);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 2;
+}
+
+/* Mugshot ruler text overlay */
+.mugshot-ruler {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 18px; background: rgba(0,0,0,0.75);
+    z-index: 4;
+    display: flex; align-items: center; justify-content: center;
+    gap: 6px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 6px; letter-spacing: 2px; color: rgba(255,255,255,0.6);
+}
+
+/* No photo fallback */
+.no-photo {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 50px; opacity: 0.15;
+    background: #0d0d0d;
+}
+
+/* Card bottom info */
+.card-info { position: relative; z-index: 3; margin-top: 8px; }
+.card-name {
+    font-family: 'Oswald', sans-serif; font-weight: 700;
+    font-size: 13px; letter-spacing: 2px;
+    color: var(--ink); text-transform: uppercase;
+    text-align: center; line-height: 1.2;
+    border-bottom: 1px solid rgba(0,0,0,0.18);
+    padding-bottom: 5px; margin-bottom: 5px;
+}
+.card-meta {
+    display: flex; justify-content: space-between;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 6px; letter-spacing: 1px;
+    color: rgba(30,20,5,0.5);
+}
+.card-case { color: var(--fbi-red-dark); font-size: 6px; letter-spacing: 1px; }
+
+/* ACTIVE THREAT stamp watermark */
+.card-stamp {
+    position: absolute;
+    top: 38%; left: 50%; transform: translate(-50%,-50%) rotate(-22deg);
+    font-family: 'Oswald', sans-serif; font-weight: 900;
+    font-size: 16px; letter-spacing: 3px;
+    color: var(--stamp-red);
+    border: 2px solid var(--stamp-red);
+    padding: 2px 6px;
     opacity: 0;
     transition: opacity 0.3s ease;
-    color: #fff;
+    white-space: nowrap;
+    z-index: 10; pointer-events: none;
+    text-shadow: none;
 }
-.topLinks a:hover::before { opacity: 1; }
-.topLinks a:hover {
-    color: #fff;
-    text-shadow: 0 0 14px rgba(255,255,255,0.5);
-    letter-spacing: 6px;
-}
+.wanted-card:hover .card-stamp { opacity: 1; }
 
-.layout {
-    padding: 30px 50px 60px;
-    display: flex;
-    position: relative;
-    z-index: 10;
-}
-
-.rosterGrid {
-    display: grid;
-    grid-template-columns: repeat(2, 80px);
-    gap: 30px 25px;
-}
-
-.tile {
-    text-align: center;
-    transition: all 0.5s cubic-bezier(0.16,1,0.3,1);
-    position: relative;
-}
-.tile:hover { transform: translateY(-4px) scale(0.95); }
-
-.pfp {
-    width: 65px; height: 65px;
-    border: 1px solid #222;
-    background: #000;
-    filter: grayscale(100%) brightness(0.75) contrast(1.1);
-    transition: all 0.5s ease;
-    position: relative;
-    overflow: hidden;
-}
-.pfp img {
-    width: 100%; height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: all 0.5s ease;
-}
-.tile:hover .pfp {
-    border-color: #888;
-    filter: grayscale(0%) brightness(1.1) contrast(1.0);
-    box-shadow: 0 0 20px rgba(255,255,255,0.2), 0 0 40px rgba(255,255,255,0.1);
-}
-
-.pfp::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: repeating-linear-gradient(
-        -45deg,
-        transparent,
-        transparent 3px,
-        rgba(0,0,0,0.15) 3px,
-        rgba(0,0,0,0.15) 4px
-    );
-    pointer-events: none;
-}
-
-.name {
-    margin-top: 8px;
-    font-size: 7px;
-    letter-spacing: 2px;
-    color: #999;
-    transition: 0.4s;
-    font-family: 'Share Tech Mono', monospace;
-    text-shadow: 0 0 6px rgba(0,0,0,1);
-}
-.tile:hover .name {
-    color: #ddd;
-    text-shadow: 0 0 8px rgba(255,255,255,0.2);
-}
-
+/* ── DOSSIER MODAL ── */
 .modal {
-    position: fixed;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-    visibility: hidden;
-    pointer-events: none;
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 10000;
+    visibility: hidden; pointer-events: none;
 }
 .modal.open { visibility: visible; pointer-events: auto; }
 
 .backdrop {
-    position: absolute;
-    inset: 0;
-    background: rgba(0,0,0,0.92);
-    backdrop-filter: blur(6px) sepia(30%);
-    opacity: 0;
-    transition: opacity 0.5s ease;
+    position: absolute; inset: 0;
+    background: rgba(10,6,2,0.88);
+    backdrop-filter: blur(5px);
+    opacity: 0; transition: opacity 0.4s ease;
 }
 .modal.open .backdrop { opacity: 1; }
 
-.card {
+.dossier {
     position: relative;
-    width: 560px;
-    background: #080808;
-    border: 1px solid #333;
-    display: flex;
-    min-height: 280px;
-    opacity: 0;
-    transform: scale(0.93) translateY(20px);
-    transition: all 0.6s cubic-bezier(0.19,1,0.22,1);
-    box-shadow: 0 0 60px rgba(107,0,0,0.4), 0 30px 60px rgba(0,0,0,0.98), inset 0 0 40px rgba(0,0,0,0.5);
+    width: min(700px, 95vw);
+    max-height: 88vh;
     overflow: hidden;
+    opacity: 0;
+    transform: scale(0.92) translateY(24px) rotate(-0.5deg);
+    transition: all 0.55s cubic-bezier(0.19,1,0.22,1);
 }
-.modal.open .card { opacity: 1; transform: scale(1) translateY(0); }
+.modal.open .dossier { opacity:1; transform: scale(1) translateY(0) rotate(0); }
 
-.card::before {
-    content: "";
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 2px;
-    background: linear-gradient(to right, transparent, #777, #aaa, #777, transparent);
-    z-index: 5;
-    animation: redLinePulse 3s ease-in-out infinite;
+/* Folder tab */
+.dossier-tab {
+    display: flex; gap: 0;
+    position: relative; z-index: 2;
 }
-@keyframes redLinePulse {
-    0%,100%{ opacity: 0.4; }
-    50%{ opacity: 1; box-shadow: 0 0 10px var(--blood); }
+.tab-item {
+    padding: 7px 20px 0;
+    background: var(--paper-aged);
+    font-family: 'Oswald', sans-serif; font-weight: 700;
+    font-size: 9px; letter-spacing: 3px; color: var(--ink);
+    text-transform: uppercase; opacity: 0.7;
+    border-top: 2px solid rgba(0,0,0,0.15);
+    border-right: 1px solid rgba(0,0,0,0.15);
+    clip-path: polygon(0 30%, 5px 0%, calc(100% - 5px) 0%, 100% 30%, 100% 100%, 0 100%);
+    height: 28px;
 }
+.tab-item.active { background: var(--paper); opacity: 1; border-top-color: var(--fbi-red); }
 
-.cardSidebar {
-    width: 190px;
-    padding: 35px 25px;
-    border-right: 1px solid #222;
+/* Folder body */
+.dossier-body {
+    background: var(--paper);
+    border: 2px solid rgba(0,0,0,0.2);
+    box-shadow: 0 0 60px rgba(0,0,0,0.8), 6px 6px 0 rgba(0,0,0,0.12);
     display: flex;
-    flex-direction: column;
-    background: #060606;
-    align-items: center;
+    overflow-y: auto;
+    max-height: calc(88vh - 28px);
     position: relative;
 }
-.cardSidebar::after {
+
+/* Dossier sidebar */
+.d-sidebar {
+    width: 200px; min-width: 200px;
+    background: var(--paper-dark);
+    border-right: 2px solid rgba(0,0,0,0.15);
+    padding: 24px 18px;
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+    position: relative;
+}
+.d-sidebar::before {
     content: "";
-    position: absolute;
-    bottom: 0; left: 0; right: 0;
-    height: 60%;
-    background: linear-gradient(to top, rgba(60,0,0,0.1), transparent);
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent 0px, transparent 22px, rgba(0,0,0,0.04) 22px, rgba(0,0,0,0.04) 23px);
     pointer-events: none;
 }
-
-.pfpBig {
-    width: 120px; height: 120px;
-    margin-bottom: 18px;
-    border: 1px solid #333;
-    background: #000;
-    filter: grayscale(90%) brightness(0.65) contrast(1.2);
-    box-shadow: 0 0 25px rgba(107,0,0,0.3);
-    transition: filter 0.5s ease;
+.d-photo {
+    width: 140px; height: 140px;
+    border: 3px solid rgba(0,0,0,0.25);
     overflow: hidden;
+    box-shadow: 2px 2px 8px rgba(0,0,0,0.35);
+    position: relative;
 }
-.pfpBig img {
-    width: 100%; height: 100%;
-    object-fit: cover;
-    display: block;
+.d-photo img {
+    width: 100%; height: 100%; object-fit: cover; object-position: top; display: block;
+    filter: grayscale(80%) contrast(1.1) brightness(0.85);
+    animation: photoReveal 0.9s ease forwards 0.3s;
+    opacity: 0;
 }
-.modal.open .pfpBig {
-    animation: pfpReveal 0.8s ease forwards 0.3s;
+@keyframes photoReveal { to { opacity:1; } }
+.d-photo-ruler {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 20px;
+    background: rgba(0,0,0,0.8);
+    font-family: 'Share Tech Mono', monospace; font-size: 7px;
+    color: rgba(255,255,255,0.7); letter-spacing: 1px;
+    display: flex; align-items: center; justify-content: center;
 }
-@keyframes pfpReveal {
-    from { filter: grayscale(100%) brightness(0.2); }
-    to { filter: grayscale(90%) brightness(0.65) contrast(1.2); }
+.d-name {
+    font-family: 'Oswald', sans-serif; font-weight: 900;
+    font-size: 15px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--ink); text-align: center;
+    border-bottom: 1px solid rgba(0,0,0,0.2); padding-bottom: 8px; width: 100%;
+}
+.d-case-block {
+    font-family: 'Share Tech Mono', monospace; font-size: 8px;
+    color: rgba(30,20,5,0.55); letter-spacing: 1px; width: 100%;
+    line-height: 1.9;
+}
+.d-wanted-stamp {
+    font-family: 'Oswald', sans-serif; font-weight: 900;
+    font-size: 13px; letter-spacing: 2px;
+    color: #fff; background: var(--fbi-red);
+    padding: 3px 10px; text-align: center; width: 100%;
+    animation: stampIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both 0.5s;
+    opacity: 0; animation-fill-mode: forwards;
+}
+.d-fingerprint {
+    font-size: 36px; opacity: 0.08; margin-top: auto;
 }
 
-.cardName {
-    font-family: 'Cinzel Decorative', serif;
-    font-size: 13px;
-    letter-spacing: 3px;
-    color: #999;
-    text-transform: uppercase;
-    text-shadow: 0 0 15px rgba(255,255,255,0.2);
+/* Dossier main content */
+.d-main {
+    flex: 1; display: flex; flex-direction: column;
+    padding: 0;
 }
-
-.cardMain { flex: 1; display: flex; flex-direction: column; }
-
-.cardHeader {
-    font-size: 8px;
-    color: #444;
-    letter-spacing: 4px;
-    padding: 12px 25px;
-    border-bottom: 1px solid #222;
-    background: #060606;
-    font-family: 'Share Tech Mono', monospace;
+.d-header {
+    border-bottom: 2px solid rgba(0,0,0,0.1);
+    padding: 14px 22px 10px;
+    background: rgba(0,0,0,0.03);
+    position: relative;
+}
+.d-header-title {
+    font-family: 'Oswald', sans-serif; font-weight: 900;
+    font-size: 12px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--fbi-red); margin-bottom: 3px;
+}
+.d-header-sub {
+    font-family: 'Share Tech Mono', monospace; font-size: 8px;
+    letter-spacing: 2px; color: rgba(30,20,5,0.45); text-transform: uppercase;
     animation: headerBlink 5s step-end infinite;
 }
-@keyframes headerBlink {
-    0%,88%,100%{ opacity:1; }
-    89%,93%{ opacity:0.2; }
+@keyframes headerBlink { 0%,88%,100%{opacity:1;} 89%,92%{opacity:0.2;} }
+/* Classification band */
+.d-class-band {
+    background: var(--fbi-red); color: #fff;
+    font-family: 'Oswald', sans-serif; font-weight: 700;
+    font-size: 9px; letter-spacing: 5px; text-align: center;
+    padding: 3px 0; text-transform: uppercase;
 }
 
-.cardStatus {
-    flex: 1;
-    font-family: 'Share Tech Mono', monospace;
-    font-style: normal;
-    font-size: 13px;
-    line-height: 2;
-    padding: 28px 25px;
-    color: var(--ash);
-    background: #080808;
-    letter-spacing: 1px;
+.d-status {
+    flex: 1; padding: 22px;
+    font-family: 'Special Elite', serif;
+    font-size: 14px; line-height: 1.9;
+    color: var(--ink);
+    background: repeating-linear-gradient(0deg, transparent 0px, transparent 26px, rgba(0,0,0,0.04) 26px, rgba(0,0,0,0.04) 27px);
 }
-.cardStatus::after {
+.d-status::after {
     content: "█";
-    color: var(--sig);
+    color: var(--fbi-red); font-size: 10px;
     animation: blink 0.8s step-end infinite;
-    font-style: normal;
-    font-size: 10px;
 }
-@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0;} }
 
-.cardActions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    border-top: 1px solid #222;
+.d-actions {
+    display: flex; border-top: 2px solid rgba(0,0,0,0.12);
 }
-.pill {
-    padding: 14px 10px;
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 8px;
-    letter-spacing: 4px;
-    color: var(--sig-dim);
-    text-decoration: none;
-    border-right: 1px solid #222;
-    text-align: center;
-    background: #060606;
-    transition: all 0.4s ease;
-    position: relative;
-    overflow: hidden;
+.d-pill {
+    flex: 1; padding: 13px 8px;
+    font-family: 'Share Tech Mono', monospace; font-size: 8px;
+    letter-spacing: 4px; color: rgba(30,20,5,0.55);
+    text-decoration: none; text-align: center;
+    border-right: 1px solid rgba(0,0,0,0.1);
+    background: var(--paper-dark);
+    transition: all 0.3s ease; text-transform: uppercase;
+    position: relative; overflow: hidden;
 }
-.pill::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--deep-blood);
-    transform: scaleY(0);
-    transform-origin: bottom;
-    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
-    z-index: 0;
+.d-pill::before {
+    content: ""; position: absolute; inset: 0;
+    background: var(--fbi-red-dark);
+    transform: scaleY(0); transform-origin: bottom;
+    transition: transform 0.35s cubic-bezier(0.16,1,0.3,1);
 }
-.pill:hover::before { transform: scaleY(1); }
-.pill:hover { color: #fff; text-shadow: 0 0 6px rgba(179,18,31,0.5); }
-.pill span { position: relative; z-index: 1; }
+.d-pill:hover::before { transform: scaleY(1); }
+.d-pill:hover { color: #f0e6c8; }
+.d-pill span { position: relative; z-index: 1; }
 
-#particles { position: fixed; inset: 0; pointer-events: none; z-index: 7; }
+/* ── PARTICLES ── */
+#particles { position: fixed; inset: 0; pointer-events: none; z-index: 4; }
 
+/* ── TRAIL ── */
 .trail {
-    position: fixed;
-    top: 0; left: 0;
+    position: fixed; top: 0; left: 0;
     width: 3px; height: 3px;
-    background: var(--sig-dim);
+    background: var(--fbi-red);
     border-radius: 50%;
-    pointer-events: none;
-    z-index: 99990;
-    animation: trailFade 0.9s ease-out forwards;
-    box-shadow: 0 0 4px var(--sig-dim);
-    will-change: opacity, transform;
+    pointer-events: none; z-index: 99990;
+    animation: trailFade 0.8s ease-out forwards;
+    opacity: 0.5;
 }
 @keyframes trailFade {
-    0%  { opacity: 0.7; transform: translate(var(--x), var(--y)) scale(1.5); }
-    100%{ opacity: 0; transform: translate(var(--x), calc(var(--y) + 20px)) scale(0); }
+    0%  { opacity:0.6; transform: translate(var(--x), var(--y)) scale(1.6); }
+    100%{ opacity:0; transform: translate(var(--x), calc(var(--y) + 18px)) scale(0); }
 }
 
-#heartbeat {
-    position: fixed;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 20;
-    opacity: 0.15;
-    pointer-events: none;
-}
-
+/* ── GLITCH OVERLAY ── */
 #glitchOverlay {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 9999;
+    position: fixed; inset: 0; pointer-events: none; z-index: 9999;
     opacity: 0;
-    background: repeating-linear-gradient(
-        0deg,
-        rgba(255,0,0,0.03) 0px,
-        rgba(255,0,0,0.03) 1px,
-        transparent 1px,
-        transparent 4px
-    );
+    background: repeating-linear-gradient(0deg, rgba(200,0,0,0.04) 0px, rgba(200,0,0,0.04) 1px, transparent 1px, transparent 4px);
 }
+
+/* ── BOTTOM TICKER ── */
+#ticker {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    z-index: 200;
+    background: var(--fbi-red);
+    border-top: 1px solid rgba(0,0,0,0.3);
+    padding: 5px 0;
+    overflow: hidden;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px; letter-spacing: 3px;
+    color: rgba(255,255,255,0.9);
+    white-space: nowrap;
+}
+.ticker-inner {
+    display: inline-block;
+    animation: tickerScroll 35s linear infinite;
+}
+@keyframes tickerScroll {
+    from { transform: translateX(100vw); }
+    to   { transform: translateX(-100%); }
+}
+
+/* ── TOP NAV ── */
+.topLinks {
+    position: fixed; top: 22px; right: 28px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px; font-weight: bold;
+    letter-spacing: 4px; text-align: right; z-index: 200;
+}
+.topLinks a {
+    display: block; color: rgba(200,185,140,0.6);
+    text-decoration: none; margin-bottom: 12px;
+    transition: all 0.3s ease;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+}
+.topLinks a:hover { color: #fff; letter-spacing: 6px; }
+
+/* ── HEARTBEAT ── */
+#heartbeat {
+    position: fixed; bottom: 26px; left: 50%;
+    transform: translateX(-50%); z-index: 20;
+    opacity: 0.12; pointer-events: none;
+}
+
+/* Spotlight sweep */
+#spotlight {
+    position: fixed; inset: 0; pointer-events: none; z-index: 3;
+    background: radial-gradient(ellipse 180px 240px at var(--sx,50%) var(--sy,50%), rgba(255,245,200,0.04) 0%, transparent 70%);
+    transition: --sx 0.1s, --sy 0.1s;
+}
+
+/* TOP security clearance bar */
+#clearance-bar {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 300; background: var(--fbi-red);
+    padding: 3px 16px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'Share Tech Mono', monospace; font-size: 8px;
+    letter-spacing: 3px; color: rgba(255,255,255,0.85);
+    border-bottom: 1px solid rgba(0,0,0,0.25);
+}
+#clearance-bar .cl-right { text-align: right; }
 </style>
 </head>
 <body>
 
-<div id="bg"></div>
-<div id="bg-overlay"></div>
+<div id="board-bg"></div>
+<div id="spotlight"></div>
+<canvas id="string-canvas"></canvas>
+<canvas id="particles"></canvas>
 
 <div id="cursor"></div>
 <div id="cursor-dot"></div>
-
 <div id="scanlines"></div>
-
 <div id="glitchOverlay"></div>
 
-<div id="drips"></div>
+<!-- Security clearance bar -->
+<div id="clearance-bar">
+    <span>⬛ TOP SECRET // SCI // NOFORN</span>
+    <span id="cl-time" class="cl-right">LOADING...</span>
+</div>
 
-<svg id="heartbeat" width="300" height="30" viewBox="0 0 300 30">
-    <polyline points="0,15 40,15 50,5 60,25 70,3 80,27 90,15 150,15 160,5 170,25 180,3 190,27 200,15 300,15"
-        stroke="#6b0000" stroke-width="1" fill="none"
-        stroke-dasharray="400" stroke-dashoffset="400">
-        <animate attributeName="stroke-dashoffset" values="400;0;0;400" dur="4s" repeatCount="indefinite" keyTimes="0;0.4;0.8;1"/>
-    </polyline>
-</svg>
-
+<!-- Entry gate -->
 <div id="enterGate">
-    <div class="gate-classified">Those who abadon their humanity are no longer human.</div>
+    <div class="gate-classified">Those who abandon their humanity are no longer human.</div>
     <div class="gate-type"><span id="gateTypeText"></span><span class="gate-cursor">_</span></div>
-    <div class="gate-sub">Anti pedophile . Anti Exortion . rightousness is the key to god</div>
+    <div class="gate-sub">Anti pedophile · Anti Extortion · Righteousness is the key to god</div>
 </div>
 
-<div id="mascot-wrap">
-    <img id="mascot" src="mascotsoon" alt="" style="background:transparent;">
-</div>
-<div id="mascot-light"></div>
-
+<!-- Top nav -->
 <div class="topLinks">
     <a href="https://discord.gg/same" target="_blank">Archive</a>
     <a href="https://t.me" target="_blank">Telegram</a>
     <a href="https://doxbin.com/user/seria" target="_blank">Doxbin</a>
 </div>
 
-<header>
-    <div class="title">SPYDERSEC</div>
-    <div class="subtitle">DON'T BETRAY GOD</div>
-
-    <a class="discord-link"
-       href="https://discord.gg/RVMKJmHpT"
-       target="_blank">
-        - JOIN THE OFFICIAL DISCORD -
-    </a>
-</header>
-
-<main class="layout">
-    <div class="rosterGrid" id="roster"></div>
-</main>
-
-<div class="modal" id="modal">
-    <div class="backdrop" id="modalBackdrop"></div>
-    <div class="card">
-        <div class="cardSidebar">
-            <div class="pfpBig" id="mPfp"></div>
-            <div class="cardName" id="mName"></div>
+<!-- Header -->
+<div id="site-header">
+    <div class="fbi-seal-row">
+        <div class="fbi-seal">🕵</div>
+        <div>
+            <div class="fbi-agency">Spydersec Intelligence Agency — Established MMXXIV</div>
+            <div class="fbi-title">MOST WANTED</div>
+            <div class="fbi-sub">Active Threat Registry · All Subjects Considered Dangerous</div>
         </div>
-        <div class="cardMain">
-            <div class="cardHeader" id="cardHeaderTxt">God Is // Our True Savior</div>
-            <div class="cardStatus" id="mStatus"></div>
-            <div class="cardActions" id="actions"></div>
-        </div>
+        <div class="fbi-seal">🕵</div>
+    </div>
+    <div class="header-meta">
+        <span>CASE STATUS: ACTIVE</span>
+        <span id="header-count">SUBJECTS: LOADING</span>
+        <span>REWARD: JUSTICE</span>
     </div>
 </div>
 
-<canvas id="particles"></canvas>
+<!-- Board of pinned wanted posters -->
+<main id="board"></main>
+
+<!-- Bottom ticker -->
+<div id="ticker">
+    <span class="ticker-inner">
+        ★ SPYDERSEC INTELLIGENCE AGENCY ★ ALL SUBJECTS ARE CONSIDERED ARMED AND DANGEROUS ★ IF YOU HAVE INFORMATION CONTACT HEADQUARTERS ★ DO NOT APPROACH WITHOUT AUTHORIZATION ★ ANTI-PEDOPHILE · ANTI-EXTORTION · RIGHTEOUSNESS IS THE KEY TO GOD ★ THESE INDIVIDUALS ARE WANTED IN CONNECTION WITH OPERATIONS OF EXTREME SIGNIFICANCE ★ REWARD OFFERED ★
+    </span>
+</div>
+
+<!-- Heartbeat -->
+<svg id="heartbeat" width="260" height="26" viewBox="0 0 260 26">
+    <polyline points="0,13 35,13 43,4 52,22 60,2 68,24 76,13 130,13 138,4 147,22 155,2 163,24 171,13 260,13"
+        stroke="#8a0a0a" stroke-width="1" fill="none"
+        stroke-dasharray="360" stroke-dashoffset="360">
+        <animate attributeName="stroke-dashoffset" values="360;0;0;360" dur="4s" repeatCount="indefinite" keyTimes="0;0.4;0.8;1"/>
+    </polyline>
+</svg>
+
+<!-- Dossier Modal -->
+<div class="modal" id="modal">
+    <div class="backdrop" id="modalBackdrop"></div>
+    <div class="dossier">
+        <div class="dossier-tab">
+            <div class="tab-item active">Case File</div>
+            <div class="tab-item">Intelligence</div>
+            <div class="tab-item">Redacted</div>
+        </div>
+        <div class="dossier-body">
+            <div class="d-sidebar">
+                <div class="d-photo" id="mPfp"></div>
+                <div class="d-name" id="mName"></div>
+                <div class="d-wanted-stamp">⚠ WANTED</div>
+                <div class="d-case-block" id="mCase"></div>
+                <div class="d-fingerprint">🖐</div>
+            </div>
+            <div class="d-main">
+                <div class="d-class-band">Top Secret · Spydersec Intelligence · Eyes Only</div>
+                <div class="d-header">
+                    <div class="d-header-title" id="dHeaderTitle">Intelligence Dossier</div>
+                    <div class="d-header-sub" id="dHeaderSub">SIA-GOV // SUBJECT FILE // CLEARANCE REQUIRED</div>
+                </div>
+                <div class="d-status" id="mStatus"></div>
+                <div class="d-actions" id="actions"></div>
+            </div>
+        </div>
+    </div>
+</div>
 
 <audio id="ambience" loop>
     <source src="reminiscent.mp3" type="audio/mpeg">
 </audio>
 
 <script>
-const dripsEl = document.getElementById("drips");
-for(let i = 0; i < 30; i++){
-    const d = document.createElement("div");
-    d.className = "drip";
-    const h = 20 + Math.random() * 60;
-    const dur = (2 + Math.random() * 4).toFixed(1) + "s";
-    const delay = (Math.random() * 8).toFixed(1) + "s";
-    d.style.setProperty("--h", h + "px");
-    d.style.setProperty("--dur", dur);
-    d.style.setProperty("--delay", delay);
-    dripsEl.appendChild(d);
+// ── CLOCK ──
+function updateClock(){
+    const now = new Date();
+    const pad = n => String(n).padStart(2,'0');
+    document.getElementById("cl-time").textContent =
+        `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} UTC`;
 }
+setInterval(updateClock, 1000); updateClock();
 
+// ── CURSOR ──
 const cursor = document.getElementById("cursor");
 const cursorDot = document.getElementById("cursor-dot");
 let mx = 0, my = 0;
 document.addEventListener("mousemove", e => {
     mx = e.clientX; my = e.clientY;
-    cursor.style.left = mx + "px";
-    cursor.style.top = my + "px";
-    cursorDot.style.left = mx + "px";
-    cursorDot.style.top = my + "px";
+    cursor.style.left = mx + "px"; cursor.style.top = my + "px";
+    cursorDot.style.left = mx + "px"; cursorDot.style.top = my + "px";
+    // spotlight
+    document.getElementById("spotlight").style.background =
+        `radial-gradient(ellipse 200px 260px at ${mx}px ${my}px, rgba(255,245,200,0.045) 0%, transparent 70%)`;
 });
 
+// ── TRAIL ──
+let lastTrail = 0;
+document.addEventListener("mousemove", e => {
+    const now = performance.now();
+    if(now - lastTrail < 40) return;
+    lastTrail = now;
+    requestAnimationFrame(()=>{
+        const t = document.createElement("div");
+        t.className = "trail";
+        t.style.setProperty("--x", e.clientX + "px");
+        t.style.setProperty("--y", e.clientY + "px");
+        document.body.appendChild(t);
+        setTimeout(()=>t.remove(), 800);
+    });
+});
+
+// ── PARTICLES ──
 const canvas = document.getElementById("particles");
 const ctx = canvas.getContext("2d");
-canvas.width = window.innerWidth;
-canvas.height = window.innerHeight;
+canvas.width = window.innerWidth; canvas.height = window.innerHeight;
 window.addEventListener("resize", () => {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    canvas.width = window.innerWidth; canvas.height = window.innerHeight;
 });
-
-const particles = Array.from({length:60}, () => ({
+const particles = Array.from({length:45}, () => ({
     x: Math.random() * window.innerWidth,
     y: Math.random() * window.innerHeight,
-    r: Math.random() * 1.2 + 0.2,
-    dx: (Math.random() - 0.5) * 0.3,
-    dy: -(Math.random() * 0.4 + 0.1),
-    opacity: Math.random() * 0.4 + 0.05,
+    r: Math.random() * 1 + 0.2,
+    dx: (Math.random()-0.5)*0.25,
+    dy: -(Math.random()*0.3+0.08),
+    opacity: Math.random()*0.25+0.04,
     life: Math.random()
 }));
-
 function animParticles(){
     ctx.clearRect(0,0,canvas.width,canvas.height);
     particles.forEach(p => {
-        p.x += p.dx + Math.sin(p.life * 3) * 0.2;
-        p.y += p.dy;
-        p.life += 0.005;
-        if(p.y < -5) { p.y = canvas.height + 5; p.x = Math.random() * canvas.width; }
-        const flicker = 0.5 + 0.5 * Math.sin(p.life * 7);
+        p.x += p.dx + Math.sin(p.life*3)*0.15;
+        p.y += p.dy; p.life += 0.004;
+        if(p.y < -5){ p.y = canvas.height+5; p.x = Math.random()*canvas.width; }
+        const f = 0.5+0.5*Math.sin(p.life*6);
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${180 + Math.floor(flicker*60)},${180 + Math.floor(flicker*60)},${180 + Math.floor(flicker*60)},${p.opacity * flicker * 0.5})`;
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(180,120,60,${p.opacity*f*0.6})`;
         ctx.fill();
     });
     requestAnimationFrame(animParticles);
 }
 animParticles();
 
+// ── GLITCH ──
 const glitch = document.getElementById("glitchOverlay");
 function triggerGlitch(){
     glitch.style.opacity = "1";
-    document.body.style.transform = `translateX(${(Math.random()-0.5)*4}px)`;
-    setTimeout(()=>{
-        glitch.style.opacity = "0";
-        document.body.style.transform = "none";
-    }, 80 + Math.random() * 100);
-    setTimeout(triggerGlitch, 5000 + Math.random() * 15000);
+    document.body.style.transform = `translateX(${(Math.random()-0.5)*3}px)`;
+    setTimeout(()=>{ glitch.style.opacity = "0"; document.body.style.transform = "none"; }, 80+Math.random()*80);
+    setTimeout(triggerGlitch, 6000+Math.random()*14000);
 }
-setTimeout(triggerGlitch, 3000);
+setTimeout(triggerGlitch, 4000);
 
+// ── MEMBERS ──
 const members = [
     {
         name: "OPPRESSIONIST",
-        img: "Opp.jpg",              
-        status: "Founder of SIA | i'd rather be the villain in your story than a witness to your atrophy - Oppressionist",
-        telegram: ""
+        img: "Opp.jpg",
+        status: "Founder of SIA | i'd rather be the villain in your story than a witness to your atrophy.",
+        telegram: "",
+        doxbin: "",
+        charge: "FOUNDING OPERATOR",
+        reward: "$1,000,000"
     },
     {
         name: "HONORED",
-        img: "https://i.pinimg.com/736x/f2/58/f5/f258f5de5c448e31ee935347df5b25ea.jpg",             
-        status: "Founder of SIA | Im a true saint, everything i do brings a smile to someones face. - honored",
+        img: "honored.jpg",
+        status: "Founder of SIA | Im a true saint, everything i do brings a smile to someones face.",
         telegram: "https://t.me/larpteen",
-        doxbin: "https://doxbin.com/user/seria"
+        doxbin: "https://doxbin.com/user/seria",
+        charge: "CO-FOUNDER // INTELLIGENCE",
+        reward: "$750,000"
     },
     {
-        name: "Mossad",
+        name: "MOSSAD",
         img: "mossad.png",
-        status: "Intelligence is the ability to avoid doing work, yet getting the work done. - Mossad | Lead Intelligence Networker",
+        status: "Intelligence is the ability to avoid doing work, yet getting the work done. — Lead Intelligence Networker",
         telegram: "https://t.me/informationawarenessoffice",
-        doxbin: "https://doxbin.com/user/informationawarenessoffice"
+        doxbin: "https://doxbin.com/user/informationawarenessoffice",
+        charge: "LEAD INTELLIGENCE",
+        reward: "$500,000"
     },
-  
-   {
-        name: "Radio ",
+    {
+        name: "RADIO",
         img: "radio.webp",
-        status: "Member of SiA | Walk the path of the lord, not the path of the wealth. - Radio",
+        status: "Member of SIA | Walk the path of the lord, not the path of the wealth.",
         telegram: "https://t.me",
-        doxbin: "https://doxbin.com"
+        doxbin: "https://doxbin.com",
+        charge: "FIELD OPERATIVE",
+        reward: "$250,000"
     },
-    
     {
-        name: "mors",
+        name: "MORS",
         img: "mors.webp",
-        status: " Member of SIA | Every path has its downfall, be the one who leads now follows. ",
+        status: "Member of SIA | Every path has its downfall, be the one who leads not follows.",
         telegram: "https://t.me/satanicplayground",
-        doxbin: "https://doxbin.com/user/"
+        doxbin: "https://doxbin.com/user/",
+        charge: "FIELD OPERATIVE",
+        reward: "$250,000"
     },
     {
-        name: "perceive",
-        img: "perc.jpg",
-        status: "Member of SIA | physical wounds heal - percevist ",
-        telegram: "/https://t.me/perceivist",
-        doxbin: "https://doxbin.com/user/tempelovchaos"
+        name: "PERCEIVE",
+        img: "percivist.jpg",
+        status: "Member of SIA | Physical wounds heal.",
+        telegram: "https://t.me/perceivist",
+        doxbin: "https://doxbin.com/user/tempelovchaos",
+        charge: "SURVEILLANCE SPECIALIST",
+        reward: "$250,000"
     },
- {
-        name: "torment",
+    {
+        name: "TORMENT",
         img: "torment.webp",
-        status: "Member of SIA | This nigga cant think of anything - honored ",
-        telegram: "/https://t.me/rceddddd",
-        doxbin: " "
-    },
+        status: "Member of SIA | Feared by many, known by few.",
+        telegram: "https://t.me/rceddddd",
+        doxbin: "",
+        charge: "ENFORCEMENT",
+        reward: "$200,000"
+    }
 ];
 
-const roster = document.getElementById("roster");
+document.getElementById("header-count").textContent = `SUBJECTS: ${members.length}`;
+
+// ── BUILD BOARD ──
+const board = document.getElementById("board");
+const caseNums = members.map(() => "SIA-" + String(Math.floor(Math.random()*90000+10000)) + "-" + String.fromCharCode(65+Math.floor(Math.random()*26)));
+const rotations = members.map(() => (Math.random()*10-5).toFixed(1) + "deg");
+const pinDelays = members.map(() => (Math.random()*0.8).toFixed(2) + "s");
+const stampDelays = members.map((_, i) => (i*0.12 + 0.2).toFixed(2) + "s");
+
+members.forEach((m, i) => {
+    const card = document.createElement("div");
+    card.className = "wanted-card";
+    const rot = `rotate(${rotations[i]})`;
+    card.style.setProperty("--rot", rot);
+    card.style.animationDelay = (i * 0.1) + "s";
+    card.style.setProperty("--stamp-delay", stampDelays[i]);
+
+    card.innerHTML = `
+        <div class="pin" style="--pin-delay:${pinDelays[i]}">
+            <div class="pin-head"></div>
+            <div class="pin-shadow"></div>
+        </div>
+        <div class="card-paper">
+            <div class="card-stamp">ACTIVE THREAT</div>
+            <div class="wanted-banner" style="--stamp-delay:${stampDelays[i]}">WANTED</div>
+            <div class="card-photo-wrap">
+                <img src="${m.img}" alt="${m.name}" onerror="this.parentElement.innerHTML='<div class=no-photo>?</div>'">
+                <div class="mugshot-ruler">SIA GOV · ${caseNums[i]} · SUBJECT ID</div>
+            </div>
+            <div class="card-info">
+                <div class="card-name">${m.name}</div>
+                <div class="card-meta">
+                    <span class="card-case">${caseNums[i]}</span>
+                    <span>${m.reward}</span>
+                </div>
+            </div>
+        </div>`;
+
+    card.addEventListener("click", () => showProfile(m, i));
+    board.appendChild(card);
+});
+
+// ── RED STRINGS (draw after layout) ──
+const stringCanvas = document.getElementById("string-canvas");
+const sCtx = stringCanvas.getContext("2d");
+function drawStrings(){
+    stringCanvas.width = window.innerWidth;
+    stringCanvas.height = window.innerHeight;
+    const cards = document.querySelectorAll(".wanted-card");
+    if(cards.length < 2) return;
+    const centers = Array.from(cards).map(c => {
+        const r = c.getBoundingClientRect();
+        return { x: r.left + r.width/2, y: r.top + r.height*0.08 + window.scrollY };
+    });
+
+    // Connect pairs in a web pattern
+    const pairs = [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[0,3],[1,4],[2,5],[0,6]];
+    pairs.forEach(([a,b]) => {
+        if(!centers[a] || !centers[b]) return;
+        const ax = centers[a].x, ay = centers[a].y - window.scrollY;
+        const bx = centers[b].x, by = centers[b].y - window.scrollY;
+        const cp1x = ax + (bx-ax)*0.3 + (Math.random()-0.5)*40;
+        const cp1y = ay + (by-ay)*0.3 + (Math.random()-0.5)*30;
+        sCtx.beginPath();
+        sCtx.moveTo(ax, ay);
+        sCtx.quadraticCurveTo(cp1x, cp1y, bx, by);
+        sCtx.strokeStyle = "rgba(160,20,20,0.45)";
+        sCtx.lineWidth = 1.2;
+        sCtx.setLineDash([]);
+        sCtx.stroke();
+    });
+}
+// Draw after a short delay to let cards render
+setTimeout(drawStrings, 800);
+window.addEventListener("resize", () => setTimeout(drawStrings, 200));
+
+// ── MODAL ──
 const modal = document.getElementById("modal");
 const statusBox = document.getElementById("mStatus");
 let timer = null;
 
-members.forEach(m => {
-    const tile = document.createElement("div");
-    tile.className = "tile";
-    tile.innerHTML = `
-        <div class="pfp">
-            <img src="${m.img}" alt="${m.name}" onerror="this.style.opacity='0'">
-        </div>
-        <div class="name">${m.name}</div>`;
-    tile.addEventListener("click", () => showProfile(m));
-    roster.appendChild(tile);
-});
+const hdrs = [
+    "SYS_BREACH // IDENTITY_EXPOSED",
+    "OSINT_TRACE // DOSSIER_COMPILED",
+    "ASSET_INDEXED // PRESENCE_DETECTED",
+    "NODE_CONDEMNED // SESSION_ACTIVE"
+];
 
-const headers = ["SYS_BREACH // IDENTITY_EXPOSED","OSINT_TRACE // DOSSIER_COMPILED","ASSET_INDEXED // PRESENCE_DETECTED","NODE_CONDEMNED // SESSION_ACTIVE"];
-
-function showProfile(m) {
+function showProfile(m, i){
     if(timer) clearTimeout(timer);
     modal.classList.add("open");
-    document.getElementById("mPfp").innerHTML = `<img src="${m.img}" alt="${m.name}" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.opacity='0'">`;
+    document.getElementById("mPfp").innerHTML =
+        `<img src="${m.img}" alt="${m.name}" onerror="this.style.opacity='0'"><div class="d-photo-ruler">${caseNums[i]}</div>`;
     document.getElementById("mName").textContent = m.name;
-    document.getElementById("cardHeaderTxt").textContent = headers[Math.floor(Math.random()*headers.length)];
+    document.getElementById("dHeaderTitle").textContent = m.charge;
+    document.getElementById("dHeaderSub").textContent = hdrs[Math.floor(Math.random()*hdrs.length)];
+    document.getElementById("mCase").innerHTML =
+        `CASE: ${caseNums[i]}<br>REWARD: ${m.reward}<br>STATUS: ACTIVE<br>THREAT LVL: EXTREME<br>SINCE: MMXXIV`;
     document.getElementById("actions").innerHTML = "";
     statusBox.textContent = "";
-    let i = 0;
+    let ci = 0;
     function typeChar(){
-        if(i < m.status.length){
-            statusBox.textContent += m.status[i++];
-            let delay = Math.random()*50 + 35;
-            if(m.status[i-1]===" ") delay += 60;
+        if(ci < m.status.length){
+            statusBox.textContent += m.status[ci++];
+            let delay = Math.random()*45 + 28;
+            if(m.status[ci-1]===" ") delay += 50;
             timer = setTimeout(typeChar, delay);
         }
     }
     typeChar();
-    if(m.telegram) addBtn("TELEGRAM", m.telegram);
-    if(m.doxbin) addBtn("DOXBIN", m.doxbin);
+    if(m.telegram && m.telegram.startsWith("http")) addBtn("TELEGRAM", m.telegram);
+    if(m.doxbin && m.doxbin.startsWith("http")) addBtn("DOXBIN", m.doxbin);
+    addBtn("JOIN SIA", "https://discord.gg/RVMKJmHpT");
 }
 
 function addBtn(txt, url){
     const a = document.createElement("a");
-    a.className = "pill";
-    a.href = url; a.target = "_blank";
+    a.className = "d-pill"; a.href = url; a.target = "_blank";
     a.innerHTML = `<span>${txt}</span>`;
     document.getElementById("actions").appendChild(a);
 }
@@ -925,6 +1053,7 @@ function closePop(){
 }
 document.getElementById("modalBackdrop").addEventListener("click", closePop);
 
+// ── GATE ──
 (function(){
     const enterGate = document.getElementById("enterGate");
     const gateTypeText = document.getElementById("gateTypeText");
@@ -935,16 +1064,12 @@ document.getElementById("modalBackdrop").addEventListener("click", closePop);
         if(revealed) return;
         revealed = true;
         enterGate.classList.add("fadeOut");
-        setTimeout(() => {
-            document.getElementById("bg").classList.add("visible");
-            document.getElementById("bg-overlay").classList.add("visible");
-        }, 300);
         const audio = document.getElementById("ambience");
         audio.volume = 0;
         audio.play().then(()=>{
             let vol = 0;
             const fi = setInterval(()=>{
-                if(vol < 0.18){ vol += 0.008; audio.volume = Math.min(vol, 0.18); }
+                if(vol < 0.18){ vol += 0.008; audio.volume = Math.min(vol,0.18); }
                 else clearInterval(fi);
             }, 60);
         }).catch(()=>{});
@@ -954,75 +1079,23 @@ document.getElementById("modalBackdrop").addEventListener("click", closePop);
     function typeGate(){
         if(gi < gateMessage.length){
             gateTypeText.textContent += gateMessage[gi++];
-            setTimeout(typeGate, 70 + Math.random() * 60);
+            setTimeout(typeGate, 70 + Math.random()*60);
         } else {
             setTimeout(revealSite, 1100);
         }
     }
 
-    // Allow clicking/tapping to skip straight in.
     enterGate.addEventListener("click", revealSite);
     setTimeout(typeGate, 600);
 })();
 
-let lastTrail = 0;
-document.addEventListener("mousemove", e => {
-    const now = performance.now();
-    if(now - lastTrail < 30) return;
-    lastTrail = now;
-    requestAnimationFrame(()=>{
-        const t = document.createElement("div");
-        t.className = "trail";
-        t.style.setProperty("--x", e.clientX + "px");
-        t.style.setProperty("--y", e.clientY + "px");
-        document.body.appendChild(t);
-        setTimeout(()=>t.remove(), 900);
-    });
-});
-
+// ── MISC ──
 document.addEventListener("contextmenu", e => e.preventDefault());
 document.addEventListener("keydown", e => {
     if(e.key==="F12"||(e.ctrlKey&&e.shiftKey&&["I","J","C"].includes(e.key))||(e.ctrlKey&&e.key==="u")) e.preventDefault();
 });
 
-let keys = "";
-document.addEventListener("keydown", e => {
-    keys += e.key.toLowerCase();
-    if(keys.length > 10) keys = keys.slice(-10);
-    if(keys.includes("void")){
-        document.body.style.filter = "invert(1) hue-rotate(180deg)";
-        setTimeout(()=>document.body.style.filter="none", 200);
-        keys="";
-    }
-});
-
-(function() {
-    const mascotEl = document.getElementById("mascot");
-    const lightEl  = document.getElementById("mascot-light");
-    const wrap     = document.getElementById("mascot-wrap");
-
-    const amplitudeDeg = 5;      
-    const periodMs     = 3800;   
-
-    function tick(ts) {
-        const angle    = amplitudeDeg * Math.sin((2 * Math.PI * ts) / periodMs);
-        const angleRad = angle * (Math.PI / 180);
-
-        mascotEl.style.transform = `rotate(${angle}deg)`;
-
-        const wrapRect = wrap.getBoundingClientRect();
-        const pivotX   = wrapRect.left + wrapRect.width / 2;
-        const figH     = mascotEl.offsetHeight;
-        const lightX   = pivotX + Math.sin(angleRad) * figH * 0.85;
-        lightEl.style.left = lightX + "px";
-
-        requestAnimationFrame(tick);
-    }
-
-    requestAnimationFrame(tick);
-})();
-
-console.log("%c[ℭ-oas] you were warned.", "color:#888; font-family:'Courier New',monospace; font-size:12px;");
+console.log("%c[SIA-GOV] You were warned.", "color:#8a0000; font-family:'Courier New',monospace; font-size:12px;");
 </script>
 </body>
 </html>

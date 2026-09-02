@@ -2,11 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>HxT.sh</title>
+<title>Holy x Trinity</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=IM+Fell+English:ital@0;1&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-<link rel="icon" type="image/png" href="sia.png">
-
 <style>
 *, *::before, *::after {
     margin: 0; padding: 0; box-sizing: border-box;
@@ -14,17 +12,15 @@
 }
 
 :root {
-    --blood: #b3121f;
-    --deep-blood: #5c0810;
-    --ash: #bfe8c4;
-    --bone: #eafbef;
+    --blood: #888;
+    --deep-blood: #555;
+    --ash: #ccc;
+    --bone: #e8e8e8;
     --void: #000000;
-    --fog: #060a07;
-    --rot: #0d130e;
-    --sig: #eef0ec;
-    --sig-dim: #7a7d78;
-    --glow-red: rgba(179, 18, 31, 0.45);
-    --glow-amber: rgba(57, 255, 20, 0.22);
+    --fog: #111;
+    --rot: #1a1a1a;
+    --glow-red: rgba(200, 200, 200, 0.4);
+    --glow-amber: rgba(180, 180, 180, 0.2);
 }
 
 html, body {
@@ -47,6 +43,7 @@ html, body {
 }
 #bg.visible { opacity: 1; }
 
+/* Dark overlay so content stays readable over bg */
 #bg-overlay {
     position: fixed;
     inset: 0;
@@ -62,6 +59,7 @@ html, body {
 
 ::-webkit-scrollbar { display: none; }
 
+/* === CURSOR === */
 #cursor {
     position: fixed;
     width: 12px; height: 12px;
@@ -83,6 +81,7 @@ html, body {
     transform: translate(-50%, -50%);
 }
 
+/* === NOISE OVERLAY === */
 body::before {
     content: "";
     position: fixed;
@@ -104,6 +103,7 @@ body::before {
     100% { background-position: 0 0; }
 }
 
+/* Vignette */
 body::after {
     content: "";
     position: fixed;
@@ -113,6 +113,7 @@ body::after {
     pointer-events: none;
 }
 
+/* === SCANLINES === */
 #scanlines {
     position: fixed;
     inset: 0;
@@ -132,6 +133,7 @@ body::after {
     100% { background-position: 0 100px; }
 }
 
+/* === BLOOD DRIP TOP === */
 #drips {
     position: fixed;
     top: 0; left: 0; right: 0;
@@ -152,7 +154,7 @@ body::after {
     left: 50%;
     transform: translateX(-50%);
     width: 2px;
-    background: linear-gradient(to bottom, var(--sig-dim), transparent);
+    background: linear-gradient(to bottom, #555, transparent);
     animation: dripDown var(--dur) var(--delay) ease-in infinite;
 }
 @keyframes dripDown {
@@ -162,6 +164,7 @@ body::after {
     100% { height: var(--h); opacity: 0; }
 }
 
+/* === ENTER GATE === */
 #enterGate {
     position: fixed;
     inset: 0;
@@ -174,59 +177,62 @@ body::after {
     gap: 20px;
 }
 
-#enterGate::before {
+.gate-sigil {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 64px;
+    color: #aaa;
+    text-shadow: 0 0 40px rgba(200,200,200,0.5), 0 0 80px rgba(255,255,255,0.2);
+    animation: sigilPulse 4s ease-in-out infinite;
+    line-height: 1;
+}
+@keyframes sigilPulse {
+    0%,100% { opacity: 0.4; text-shadow: 0 0 20px rgba(200,200,200,0.4); transform: scale(1); }
+    50% { opacity: 1; text-shadow: 0 0 60px rgba(255,255,255,0.5), 0 0 100px rgba(255,255,255,0.2); transform: scale(1.03); }
+}
+
+#enterText {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 8px;
+    color: #333;
+    animation: textPulse 3s ease-in-out infinite;
+    transition: all 0.5s ease;
+    text-transform: uppercase;
+    padding: 16px 30px;
+    border: 1px solid #222;
+    position: relative;
+    overflow: hidden;
+}
+#enterText::before {
     content: "";
     position: absolute;
     inset: 0;
-    background:
-        repeating-linear-gradient(0deg, rgba(238,240,236,0.03) 0px, rgba(238,240,236,0.03) 1px, transparent 1px, transparent 3px);
-    pointer-events: none;
+    background: var(--blood);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+    z-index: -1;
 }
-
-.gate-classified {
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 6px;
-    color: var(--sig-dim);
-    text-transform: uppercase;
-    animation: textPulse 2.4s ease-in-out infinite;
-}
-
-.gate-type {
-    font-family: 'Share Tech Mono', monospace;
-    font-weight: 700;
-    font-size: clamp(24px, 5vw, 56px);
-    letter-spacing: 4px;
-    color: var(--sig);
-    text-shadow: 0 0 20px rgba(238,240,236,0.55), 0 0 60px rgba(238,240,236,0.2);
-    text-transform: uppercase;
-    line-height: 1.2;
-    min-height: 1.2em;
-    text-align: center;
-    padding: 0 20px;
-}
-.gate-cursor {
-    display: inline-block;
-    color: var(--sig);
-    animation: blink 0.7s step-end infinite;
-}
-
-.gate-sub {
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 11px;
-    color: var(--blood);
-    letter-spacing: 4px;
-    text-transform: uppercase;
-    animation: textPulse 5s ease-in-out infinite 1s;
-}
+#enterText:hover::before { transform: scaleX(1); }
+#enterText:hover { color: #fff; border-color: var(--blood); letter-spacing: 10px; }
 @keyframes textPulse { 0%,100%{opacity:0.3;} 50%{opacity:1;} }
 
-.fadeOut { animation: gateFade 1.4s cubic-bezier(0.16,1,0.3,1) forwards; }
+.gate-sub {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 11px;
+    color: #333;
+    letter-spacing: 3px;
+    animation: textPulse 5s ease-in-out infinite 1s;
+}
+
+.fadeOut { animation: gateFade 2s cubic-bezier(0.16,1,0.3,1) forwards; }
 @keyframes gateFade { to { opacity:0; visibility:hidden; pointer-events:none; } }
 
+/* === MASCOT (DANGLING FIGURE) === */
 #mascot-wrap {
     position: fixed;
-    top: 160px;
+    top: 0;
     right: 12%;
     width: 520px;
     height: auto;
@@ -239,11 +245,12 @@ body::after {
     mix-blend-mode: screen;
 }
 
+/* The rope anchor line from top of screen */
 #mascot-wrap::before {
     content: "";
     display: block;
     width: 1px;
-    height: 0px; 
+    height: 0px; /* no extra rope needed, image has rope built in */
     background: transparent;
 }
 
@@ -257,6 +264,7 @@ body::after {
     will-change: transform;
 }
 
+/* Soft light that follows the dangling figure */
 #mascot-light {
     position: fixed;
     bottom: 30px;
@@ -274,6 +282,7 @@ body::after {
     will-change: left;
 }
 
+/* === HEADER === */
 header {
     text-align: center;
     padding: 60px 0 30px;
@@ -298,12 +307,12 @@ header {
         filter: none;
     }
     93% {
-        text-shadow: -2px 0 #eee, 2px 0 #888;
+        text-shadow: -2px 0 #fff, 2px 0 #888;
         transform: translateX(-2px);
         filter: blur(0.5px);
     }
     94% {
-        text-shadow: 2px 0 #eee, -2px 0 var(--blood);
+        text-shadow: 2px 0 #fff, -2px 0 #aaa;
         transform: translateX(2px);
     }
     95% {
@@ -318,38 +327,33 @@ header {
 }
 
 .subtitle {
-    font-family: 'Share Tech Mono', monospace;
-    font-style: normal;
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
     font-size: 11px;
     letter-spacing: 4px;
-    color: var(--ash);
+    color: #bbb;
     margin-top: 10px;
     text-shadow: 0 0 8px rgba(0,0,0,1), 1px 1px 4px #000;
     animation: subtitlePulse 6s ease-in-out infinite;
 }
 @keyframes subtitlePulse {
     0%,100%{ opacity: 0.4; }
-    50%{ opacity: 0.9; color: var(--sig); }
+    50%{ opacity: 0.9; color: #aaa; }
 }
 
-.discord-link {
+/* decorative line */
+header::after {
+    content: "— ✦ —";
     display: block;
+    font-size: 12px;
+    color: #888;
+    letter-spacing: 8px;
     margin-top: 16px;
-    font-size: 10px;
-    color: var(--sig-dim);
-    letter-spacing: 6px;
-    text-decoration: none;
     opacity: 0.8;
     text-shadow: 0 0 6px rgba(0,0,0,1);
-    transition: all 0.3s ease;
 }
 
-.discord-link:hover {
-    color: #fff;
-    opacity: 1;
-    text-shadow: 0 0 12px rgba(255,255,255,0.5);
-}
-
+/* === TOP LINKS === */
 .topLinks {
     position: fixed;
     top: 28px; right: 32px;
@@ -383,6 +387,7 @@ header {
     letter-spacing: 6px;
 }
 
+/* === LAYOUT + ROSTER === */
 .layout {
     padding: 30px 50px 60px;
     display: flex;
@@ -418,12 +423,14 @@ header {
     display: block;
     transition: all 0.5s ease;
 }
+/* Red glow on hover */
 .tile:hover .pfp {
     border-color: #888;
     filter: grayscale(0%) brightness(1.1) contrast(1.0);
     box-shadow: 0 0 20px rgba(255,255,255,0.2), 0 0 40px rgba(255,255,255,0.1);
 }
 
+/* scratch effect over pfp */
 .pfp::after {
     content: "";
     position: absolute;
@@ -452,6 +459,7 @@ header {
     text-shadow: 0 0 8px rgba(255,255,255,0.2);
 }
 
+/* === MODAL === */
 .modal {
     position: fixed;
     inset: 0;
@@ -489,6 +497,7 @@ header {
 }
 .modal.open .card { opacity: 1; transform: scale(1) translateY(0); }
 
+/* top blood drip inside card */
 .card::before {
     content: "";
     position: absolute;
@@ -573,18 +582,18 @@ header {
 
 .cardStatus {
     flex: 1;
-    font-family: 'Share Tech Mono', monospace;
-    font-style: normal;
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
     font-size: 13px;
     line-height: 2;
     padding: 28px 25px;
-    color: var(--ash);
+    color: #888;
     background: #080808;
     letter-spacing: 1px;
 }
 .cardStatus::after {
     content: "█";
-    color: var(--sig);
+    color: #aaa;
     animation: blink 0.8s step-end infinite;
     font-style: normal;
     font-size: 10px;
@@ -601,7 +610,7 @@ header {
     font-family: 'Share Tech Mono', monospace;
     font-size: 8px;
     letter-spacing: 4px;
-    color: var(--sig-dim);
+    color: #2a0000;
     text-decoration: none;
     border-right: 1px solid #222;
     text-align: center;
@@ -614,28 +623,30 @@ header {
     content: "";
     position: absolute;
     inset: 0;
-    background: var(--deep-blood);
+    background: #333;
     transform: scaleY(0);
     transform-origin: bottom;
     transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
     z-index: 0;
 }
 .pill:hover::before { transform: scaleY(1); }
-.pill:hover { color: #fff; text-shadow: 0 0 6px rgba(179,18,31,0.5); }
+.pill:hover { color: #fff; text-shadow: 0 0 6px rgba(255,200,200,0.3); }
 .pill span { position: relative; z-index: 1; }
 
+/* === AMBIENT PARTICLES === */
 #particles { position: fixed; inset: 0; pointer-events: none; z-index: 7; }
 
+/* === CURSOR TRAIL === */
 .trail {
     position: fixed;
     top: 0; left: 0;
     width: 3px; height: 3px;
-    background: var(--sig-dim);
+    background: #888;
     border-radius: 50%;
     pointer-events: none;
     z-index: 99990;
     animation: trailFade 0.9s ease-out forwards;
-    box-shadow: 0 0 4px var(--sig-dim);
+    box-shadow: 0 0 4px #666;
     will-change: opacity, transform;
 }
 @keyframes trailFade {
@@ -643,6 +654,7 @@ header {
     100%{ opacity: 0; transform: translate(var(--x), calc(var(--y) + 20px)) scale(0); }
 }
 
+/* === HEARTBEAT LINE === */
 #heartbeat {
     position: fixed;
     bottom: 20px;
@@ -653,6 +665,7 @@ header {
     pointer-events: none;
 }
 
+/* === GLITCH OVERLAY (rare) === */
 #glitchOverlay {
     position: fixed;
     inset: 0;
@@ -671,18 +684,24 @@ header {
 </head>
 <body>
 
+<!-- Background -->
 <div id="bg"></div>
 <div id="bg-overlay"></div>
 
+<!-- Custom cursor -->
 <div id="cursor"></div>
 <div id="cursor-dot"></div>
 
+<!-- Scanlines -->
 <div id="scanlines"></div>
 
+<!-- Glitch overlay -->
 <div id="glitchOverlay"></div>
 
+<!-- Blood drips top -->
 <div id="drips"></div>
 
+<!-- Heartbeat SVG -->
 <svg id="heartbeat" width="300" height="30" viewBox="0 0 300 30">
     <polyline points="0,15 40,15 50,5 60,25 70,3 80,27 90,15 150,15 160,5 170,25 180,3 190,27 200,15 300,15"
         stroke="#6b0000" stroke-width="1" fill="none"
@@ -692,31 +711,25 @@ header {
 </svg>
 
 <div id="enterGate">
-    <div class="gate-classified">HXT.</div>
-    <div class="gate-type"><span id="gateTypeText"></span><span class="gate-cursor">_</span></div>
-    <div class="gate-sub">Anti pedophile . Anti Exortion .</div>
+    <div class="gate-sigil">Holy X Trinity</div>
+    <div id="enterText">View</div>
+    <div class="gate-sub">abandon all hope.</div>
 </div>
 
 <div id="mascot-wrap">
-    <img id="mascot" src="mascotsoon" alt="" style="background:transparent;">
+    <img id="mascot" src="mascot_dangle.png" alt="" style="background:transparent;">
 </div>
 <div id="mascot-light"></div>
 
 <div class="topLinks">
-    <a href="https://discord.gg/same" target="_blank">Archive</a>
+    <a href="" target="_blank">Archive</a>
     <a href="https://t.me" target="_blank">Telegram</a>
-    <a href="https://doxbin.com/user/seria" target="_blank">Doxbin</a>
+    <a href="https://doxbin.com" target="_blank">Doxbin</a>
 </div>
 
 <header>
-    <div class="title">HxT</div>
-    <div class="subtitle">Harm X Trinity</div>
-
-    <a class="discord-link"
-       href="https://discord.gg/RVMKJmHpT"
-       target="_blank">
-        - JOIN THE OFFICIAL DISCORD -
-    </a>
+    <div class="title">HxT </div>
+    <div class="subtitle">Deceiving the Gods</div>
 </header>
 
 <main class="layout">
@@ -731,7 +744,7 @@ header {
             <div class="cardName" id="mName"></div>
         </div>
         <div class="cardMain">
-            <div class="cardHeader" id="cardHeaderTxt">God Is // Our True Savior</div>
+            <div class="cardHeader" id="cardHeaderTxt">SYS_BREACH // IDENTITY_EXPOSED</div>
             <div class="cardStatus" id="mStatus"></div>
             <div class="cardActions" id="actions"></div>
         </div>
@@ -781,17 +794,4 @@ window.addEventListener("resize", () => {
 const particles = Array.from({length:60}, () => ({
     x: Math.random() * window.innerWidth,
     y: Math.random() * window.innerHeight,
-    r: Math.random() * 1.2 + 0.2,
-    dx: (Math.random() - 0.5) * 0.3,
-    dy: -(Math.random() * 0.4 + 0.1),
-    opacity: Math.random() * 0.4 + 0.05,
-    life: Math.random()
-}));
-
-function animParticles(){
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-    particles.forEach(p => {
-        p.x += p.dx + Math.sin(p.life * 3) * 0.2;
-        p.y += p.dy;
-        p.life += 0.005;
-        if(p.y < -5) { p.y = canvas.height + 5; p.x
+    r: Math.random() * 1.2 + 0.2

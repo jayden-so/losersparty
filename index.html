@@ -333,7 +333,7 @@ header {
 }
 
 header::after {
-<a href="https://discord.gg/RVMKJmHpT" target="_blank"> — ◈ Discord ◈</a>     display: block;
+    display: block;
     font-size: 10px;
     color: var(--sig-dim);
     letter-spacing: 6px;
@@ -695,6 +695,7 @@ header::after {
 <div id="mascot-light"></div>
 
 <div class="topLinks">
+    <a href="https://discord.gg/RVMKJmHpT" target="_blank">Discord</a>
     <a href="https://discord.gg/same" target="_blank">Archive</a>
     <a href="https://t.me" target="_blank">Telegram</a>
     <a href="https://doxbin.com/user/seria" target="_blank">Doxbin</a>
@@ -753,6 +754,15 @@ document.addEventListener("mousemove", e => {
     cursor.style.top = my + "px";
     cursorDot.style.left = mx + "px";
     cursorDot.style.top = my + "px";
+
+    if (Math.random() < 0.25) {
+        const trail = document.createElement("div");
+        trail.className = "trail";
+        trail.style.setProperty("--x", mx + "px");
+        trail.style.setProperty("--y", my + "px");
+        document.body.appendChild(trail);
+        setTimeout(() => trail.remove(), 900);
+    }
 });
 
 const canvas = document.getElementById("particles");
@@ -764,7 +774,7 @@ window.addEventListener("resize", () => {
     canvas.height = window.innerHeight;
 });
 
-const particles = Array.from({length:60}, () => ({
+const particles = Array.from({length: 60}, () => ({
     x: Math.random() * window.innerWidth,
     y: Math.random() * window.innerHeight,
     r: Math.random() * 1.2 + 0.2,
@@ -774,14 +784,8 @@ const particles = Array.from({length:60}, () => ({
     life: Math.random()
 }));
 
-function animParticles(){
-    ctx.clearRect(0,0,canvas.width,canvas.height);
+function animParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     particles.forEach(p => {
         p.x += p.dx + Math.sin(p.life * 3) * 0.2;
-        p.y += p.dy;
-        p.life += 0.005;
-        if(p.y < -5) { p.y = canvas.height + 5; p.x = Math.random() * canvas.width; }
-        const flicker = 0.5 + 0.5 * Math.sin(p.life * 7);
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${180 + Math.floor(flicker*60)},${180 + 
+        p.y += p.dy

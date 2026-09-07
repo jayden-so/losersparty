@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>[SIA]</title>
+<title>SIA.gov</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=IM+Fell+English:ital@0;1&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="sia.png">
@@ -332,14 +332,22 @@ header {
     50%{ opacity: 0.9; color: var(--sig); }
 }
 
-header::after {
+.discord-link {
     display: block;
+    margin-top: 16px;
     font-size: 10px;
     color: var(--sig-dim);
     letter-spacing: 6px;
-    margin-top: 16px;
+    text-decoration: none;
     opacity: 0.8;
     text-shadow: 0 0 6px rgba(0,0,0,1);
+    transition: all 0.3s ease;
+}
+
+.discord-link:hover {
+    color: #fff;
+    opacity: 1;
+    text-shadow: 0 0 12px rgba(255,255,255,0.5);
 }
 
 .topLinks {
@@ -690,20 +698,25 @@ header::after {
 </div>
 
 <div id="mascot-wrap">
-    <img id="mascot" src="mascot.jpg" alt="" style="background:transparent;">
+    <img id="mascot" src="mascotsoon" alt="" style="background:transparent;">
 </div>
 <div id="mascot-light"></div>
 
 <div class="topLinks">
-    <a href="https://discord.gg/RVMKJmHpT" target="_blank">Discord</a>
     <a href="https://discord.gg/same" target="_blank">Archive</a>
     <a href="https://t.me" target="_blank">Telegram</a>
     <a href="https://doxbin.com/user/seria" target="_blank">Doxbin</a>
 </div>
 
 <header>
-    <div class="title">SIA</div>
+    <div class="title">SPYDERSEC</div>
     <div class="subtitle">DON'T BETRAY GOD</div>
+
+    <a class="discord-link"
+       href="https://discord.gg/RVMKJmHpT"
+       target="_blank">
+        - JOIN THE OFFICIAL DISCORD -
+    </a>
 </header>
 
 <main class="layout">
@@ -754,15 +767,6 @@ document.addEventListener("mousemove", e => {
     cursor.style.top = my + "px";
     cursorDot.style.left = mx + "px";
     cursorDot.style.top = my + "px";
-
-    if (Math.random() < 0.25) {
-        const trail = document.createElement("div");
-        trail.className = "trail";
-        trail.style.setProperty("--x", mx + "px");
-        trail.style.setProperty("--y", my + "px");
-        document.body.appendChild(trail);
-        setTimeout(() => trail.remove(), 900);
-    }
 });
 
 const canvas = document.getElementById("particles");
@@ -774,7 +778,7 @@ window.addEventListener("resize", () => {
     canvas.height = window.innerHeight;
 });
 
-const particles = Array.from({length: 60}, () => ({
+const particles = Array.from({length:60}, () => ({
     x: Math.random() * window.innerWidth,
     y: Math.random() * window.innerHeight,
     r: Math.random() * 1.2 + 0.2,
@@ -784,8 +788,241 @@ const particles = Array.from({length: 60}, () => ({
     life: Math.random()
 }));
 
-function animParticles() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+function animParticles(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
     particles.forEach(p => {
         p.x += p.dx + Math.sin(p.life * 3) * 0.2;
-        p.y += p.dy
+        p.y += p.dy;
+        p.life += 0.005;
+        if(p.y < -5) { p.y = canvas.height + 5; p.x = Math.random() * canvas.width; }
+        const flicker = 0.5 + 0.5 * Math.sin(p.life * 7);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${180 + Math.floor(flicker*60)},${180 + Math.floor(flicker*60)},${180 + Math.floor(flicker*60)},${p.opacity * flicker * 0.5})`;
+        ctx.fill();
+    });
+    requestAnimationFrame(animParticles);
+}
+animParticles();
+
+const glitch = document.getElementById("glitchOverlay");
+function triggerGlitch(){
+    glitch.style.opacity = "1";
+    document.body.style.transform = `translateX(${(Math.random()-0.5)*4}px)`;
+    setTimeout(()=>{
+        glitch.style.opacity = "0";
+        document.body.style.transform = "none";
+    }, 80 + Math.random() * 100);
+    setTimeout(triggerGlitch, 5000 + Math.random() * 15000);
+}
+setTimeout(triggerGlitch, 3000);
+
+const members = [
+    {
+        name: "OPPRESSIONIST",
+        img: "Opp.jpg",              
+        status: "Founder of SIA | i'd rather be the villain in your story than a witness to your atrophy - Oppressionist",
+        telegram: ""
+    },
+    {
+        name: "HONORED",
+        img: "https://i.pinimg.com/736x/f2/58/f5/f258f5de5c448e31ee935347df5b25ea.jpg",             
+        status: "Founder of SIA | Im a true saint, everything i do brings a smile to someones face. - honored",
+        telegram: "https://t.me/larpteen",
+        doxbin: "https://doxbin.com/user/seria"
+    },
+    {
+        name: "Mossad",
+        img: "mossad.png",
+        status: "Intelligence is the ability to avoid doing work, yet getting the work done. - Mossad | Lead Intelligence Networker",
+        telegram: "https://t.me/informationawarenessoffice",
+        doxbin: "https://doxbin.com/user/informationawarenessoffice"
+    },
+  
+   {
+        name: "Radio ",
+        img: "radio.webp",
+        status: "Member of SiA | Walk the path of the lord, not the path of the wealth. - Radio",
+        telegram: "https://t.me",
+        doxbin: "https://doxbin.com"
+    },
+    
+    {
+        name: "mors",
+        img: "mors.webp",
+        status: " Member of SIA | Every path has its downfall, be the one who leads now follows. ",
+        telegram: "https://t.me/satanicplayground",
+        doxbin: "https://doxbin.com/user/"
+    },
+    {
+        name: "perceive",
+        img: "perc.jpg",
+        status: "Member of SIA | physical wounds heal - percevist ",
+        telegram: "/https://t.me/perceivist",
+        doxbin: "https://doxbin.com/user/tempelovchaos"
+    },
+ {
+        name: "torment",
+        img: "torment.webp",
+        status: "Member of SIA | This nigga cant think of anything - honored ",
+        telegram: "/https://t.me/rceddddd",
+        doxbin: " "
+    },
+];
+
+const roster = document.getElementById("roster");
+const modal = document.getElementById("modal");
+const statusBox = document.getElementById("mStatus");
+let timer = null;
+
+members.forEach(m => {
+    const tile = document.createElement("div");
+    tile.className = "tile";
+    tile.innerHTML = `
+        <div class="pfp">
+            <img src="${m.img}" alt="${m.name}" onerror="this.style.opacity='0'">
+        </div>
+        <div class="name">${m.name}</div>`;
+    tile.addEventListener("click", () => showProfile(m));
+    roster.appendChild(tile);
+});
+
+const headers = ["SYS_BREACH // IDENTITY_EXPOSED","OSINT_TRACE // DOSSIER_COMPILED","ASSET_INDEXED // PRESENCE_DETECTED","NODE_CONDEMNED // SESSION_ACTIVE"];
+
+function showProfile(m) {
+    if(timer) clearTimeout(timer);
+    modal.classList.add("open");
+    document.getElementById("mPfp").innerHTML = `<img src="${m.img}" alt="${m.name}" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.opacity='0'">`;
+    document.getElementById("mName").textContent = m.name;
+    document.getElementById("cardHeaderTxt").textContent = headers[Math.floor(Math.random()*headers.length)];
+    document.getElementById("actions").innerHTML = "";
+    statusBox.textContent = "";
+    let i = 0;
+    function typeChar(){
+        if(i < m.status.length){
+            statusBox.textContent += m.status[i++];
+            let delay = Math.random()*50 + 35;
+            if(m.status[i-1]===" ") delay += 60;
+            timer = setTimeout(typeChar, delay);
+        }
+    }
+    typeChar();
+    if(m.telegram) addBtn("TELEGRAM", m.telegram);
+    if(m.doxbin) addBtn("DOXBIN", m.doxbin);
+}
+
+function addBtn(txt, url){
+    const a = document.createElement("a");
+    a.className = "pill";
+    a.href = url; a.target = "_blank";
+    a.innerHTML = `<span>${txt}</span>`;
+    document.getElementById("actions").appendChild(a);
+}
+
+function closePop(){
+    modal.classList.remove("open");
+    if(timer) clearTimeout(timer);
+}
+document.getElementById("modalBackdrop").addEventListener("click", closePop);
+
+(function(){
+    const enterGate = document.getElementById("enterGate");
+    const gateTypeText = document.getElementById("gateTypeText");
+    const gateMessage = "SPYDERSEC INTELLIGENCE";
+    let revealed = false;
+
+    function revealSite(){
+        if(revealed) return;
+        revealed = true;
+        enterGate.classList.add("fadeOut");
+        setTimeout(() => {
+            document.getElementById("bg").classList.add("visible");
+            document.getElementById("bg-overlay").classList.add("visible");
+        }, 300);
+        const audio = document.getElementById("ambience");
+        audio.volume = 0;
+        audio.play().then(()=>{
+            let vol = 0;
+            const fi = setInterval(()=>{
+                if(vol < 0.18){ vol += 0.008; audio.volume = Math.min(vol, 0.18); }
+                else clearInterval(fi);
+            }, 60);
+        }).catch(()=>{});
+    }
+
+    let gi = 0;
+    function typeGate(){
+        if(gi < gateMessage.length){
+            gateTypeText.textContent += gateMessage[gi++];
+            setTimeout(typeGate, 70 + Math.random() * 60);
+        } else {
+            setTimeout(revealSite, 1100);
+        }
+    }
+
+    // Allow clicking/tapping to skip straight in.
+    enterGate.addEventListener("click", revealSite);
+    setTimeout(typeGate, 600);
+})();
+
+let lastTrail = 0;
+document.addEventListener("mousemove", e => {
+    const now = performance.now();
+    if(now - lastTrail < 30) return;
+    lastTrail = now;
+    requestAnimationFrame(()=>{
+        const t = document.createElement("div");
+        t.className = "trail";
+        t.style.setProperty("--x", e.clientX + "px");
+        t.style.setProperty("--y", e.clientY + "px");
+        document.body.appendChild(t);
+        setTimeout(()=>t.remove(), 900);
+    });
+});
+
+document.addEventListener("contextmenu", e => e.preventDefault());
+document.addEventListener("keydown", e => {
+    if(e.key==="F12"||(e.ctrlKey&&e.shiftKey&&["I","J","C"].includes(e.key))||(e.ctrlKey&&e.key==="u")) e.preventDefault();
+});
+
+let keys = "";
+document.addEventListener("keydown", e => {
+    keys += e.key.toLowerCase();
+    if(keys.length > 10) keys = keys.slice(-10);
+    if(keys.includes("void")){
+        document.body.style.filter = "invert(1) hue-rotate(180deg)";
+        setTimeout(()=>document.body.style.filter="none", 200);
+        keys="";
+    }
+});
+
+(function() {
+    const mascotEl = document.getElementById("mascot");
+    const lightEl  = document.getElementById("mascot-light");
+    const wrap     = document.getElementById("mascot-wrap");
+
+    const amplitudeDeg = 5;      
+    const periodMs     = 3800;   
+
+    function tick(ts) {
+        const angle    = amplitudeDeg * Math.sin((2 * Math.PI * ts) / periodMs);
+        const angleRad = angle * (Math.PI / 180);
+
+        mascotEl.style.transform = `rotate(${angle}deg)`;
+
+        const wrapRect = wrap.getBoundingClientRect();
+        const pivotX   = wrapRect.left + wrapRect.width / 2;
+        const figH     = mascotEl.offsetHeight;
+        const lightX   = pivotX + Math.sin(angleRad) * figH * 0.85;
+        lightEl.style.left = lightX + "px";
+
+        requestAnimationFrame(tick);
+    }
+
+    requestAnimationFrame(tick);
+})();
+
+console.log("%c[ℭ-oas] you were warned.", "color:#888; font-family:'Courier New',monospace; font-size:12px;");
+</script>
+</body>
+</html>

@@ -1,15 +1,15 @@
 import "dotenv/config";
 import express from "express";
 import session from "express-session";
-import SQLiteStoreFactory from "connect-sqlite3";
-import Database from "better-sqlite3";
+import connectPgSimple from "connect-pg-simple";
+import pg from "pg";
 import bcrypt from "bcryptjs";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import multer from "multer";
-import path from "node:path";
-import fs from "node:fs";
+import { v2 as cloudinary } from "cloudinary";
 import crypto from "node:crypto";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -17,31 +17,37 @@ const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const production = process.env.NODE_ENV === "production";
 const sessionSecret = process.env.SESSION_SECRET;
-if (production && (!sessionSecret || sessionSecret.length < 32)) {
-  throw new Error("Set SESSION_SECRET to a random value of at least 32 characters.");
-}
-const secret = sessionSecret || "development-only-change-this-session-secret";
-const dataDir = path.resolve(process.env.DATA_DIR || "./data");
-const uploadDir = path.resolve(process.env.UPLOAD_DIR || "./uploads");
-fs.mkdirSync(dataDir, { recursive: true });
-fs.mkdirSync(uploadDir, { recursive: true });
+if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required.");
+if (production && (!sessionSecret || sessionSecret.length < 32)) throw new Error("Set a random SESSION_SECRET of at least 32 characters.");
+if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) throw new Error("Cloudinary credentials are required.");
 
-const db = new Database(path.join(dataDir, "reminiscent.sqlite"));
-db.pragma("journal_mode = WAL");
-db.pragma("foreign_keys = ON");
-db.exec(`
+const pool = new pg.Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.DATABASE_SSL === "false" ? false : { rejectUnauthorized: false },
+  max: 5,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 10000
+});
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+  secure: true
+});
+
+await pool.query(`
   CREATE TABLE IF NOT EXISTS users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    id BIGSERIAL PRIMARY KEY,
+    username VARCHAR(24) NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
-    is_admin INTEGER NOT NULL DEFAULT 0,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    is_admin BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   );
   CREATE TABLE IF NOT EXISTS profiles (
-    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-    display_name TEXT NOT NULL DEFAULT '',
-    status TEXT NOT NULL DEFAULT '',
-    bio TEXT NOT NULL DEFAULT '',
+    user_id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    display_name VARCHAR(32) NOT NULL DEFAULT '',
+    status VARCHAR(90) NOT NULL DEFAULT '',
+    bio VARCHAR(500) NOT NULL DEFAULT '',
     avatar_url TEXT NOT NULL DEFAULT '',
     banner_url TEXT NOT NULL DEFAULT '',
     background_url TEXT NOT NULL DEFAULT '',
@@ -50,37 +56,33 @@ db.exec(`
     instagram TEXT NOT NULL DEFAULT '',
     github TEXT NOT NULL DEFAULT '',
     telegram TEXT NOT NULL DEFAULT '',
-    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   );
 `);
 
-const SQLiteStore = SQLiteStoreFactory(session);
+const PgStore = connectPgSimple(session);
 app.set("trust proxy", production ? 1 : false);
 app.disable("x-powered-by");
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" }, contentSecurityPolicy: false }));
 app.use(express.json({ limit: "40kb" }));
 app.use(express.urlencoded({ extended: false, limit: "40kb" }));
 app.use(session({
-  store: new SQLiteStore({ db: "sessions.sqlite", dir: dataDir, table: "sessions" }),
+  store: new PgStore({ pool, tableName: "user_sessions", createTableIfMissing: true }),
   name: "reminiscent.sid",
-  secret,
+  secret: sessionSecret || "development-only-change-this-session-secret",
   resave: false,
   saveUninitialized: false,
-  cookie: { httpOnly: true, secure: production, sameSite: "lax", maxAge: 1000 * 60 * 60 * 24 * 7 }
+  cookie: { httpOnly: true, secure: production, sameSite: "lax", maxAge: 7 * 24 * 60 * 60 * 1000 }
 }));
-app.use("/uploads", express.static(uploadDir, { fallthrough: false, maxAge: production ? "7d" : 0 }));
 app.use(express.static(__dirname, { index: "index.html", extensions: ["html"] }));
 
-const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 12, standardHeaders: "draft-8", legacyHeaders: false, message: { error: "Too many attempts. Try again later." } });
+const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 12, standardHeaders: "draft-8", legacyHeaders: false });
 const reserved = new Set(["api","login","register","logout","dashboard","editor","admin","uploads","assets","favicon.ico","profile.html","index.html"]);
 const usernamePattern = /^[a-zA-Z0-9_][a-zA-Z0-9_.-]{2,23}$/;
-const profileFields = ["display_name","status","bio","discord","instagram","github","telegram"];
-const urlFields = ["discord","instagram","github","telegram"];
 function cleanText(value, max) { return typeof value === "string" ? value.trim().slice(0, max) : ""; }
 function safeUrl(value) {
-  const s = cleanText(value, 500);
+  const s = cleanText(value, 1000);
   if (!s) return "";
-  if (/^\\/uploads\\/[a-zA-Z0-9-]+\\.(jpg|jpeg|png|gif|webp|avif|mp4|webm|mp3|ogg|wav|aac)$/i.test(s)) return s;
   try { const u = new URL(s); return ["https:","http:"].includes(u.protocol) ? u.toString() : null; }
   catch { return null; }
 }
@@ -93,21 +95,43 @@ function requireUser(req, res, next) {
   if (!req.session.userId) return res.status(401).json({ error: "Please log in first." });
   next();
 }
-function profileFor(userId) {
-  return db.prepare("SELECT display_name,status,bio,avatar_url,banner_url,background_url,audio_url,discord,instagram,github,telegram FROM profiles WHERE user_id=?").get(userId);
+async function profileFor(userId) {
+  const { rows } = await pool.query("SELECT display_name,status,bio,avatar_url,banner_url,background_url,audio_url,discord,instagram,github,telegram FROM profiles WHERE user_id=$1", [userId]);
+  return rows[0] || null;
 }
-function publicProfile(username) {
-  return db.prepare(`SELECT u.username,p.display_name,p.status,p.bio,p.avatar_url,p.banner_url,p.background_url,p.audio_url,p.discord,p.instagram,p.github,p.telegram
-    FROM users u JOIN profiles p ON p.user_id=u.id WHERE u.username=? COLLATE NOCASE`).get(username);
+const mediaUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 30 * 1024 * 1024, files: 1 },
+  fileFilter: (_req, file, cb) => {
+    const allowed = /^(image\/(jpeg|png|gif|webp|avif)|video\/(mp4|webm)|audio\/(mpeg|mp3|ogg|wav|mp4|aac|webm))$/i;
+    if (!allowed.test(file.mimetype)) return cb(new Error("Unsupported media type."));
+    cb(null, true);
+  }
+});
+function uploadToCloudinary(file) {
+  return new Promise((resolve, reject) => {
+    const resourceType = file.mimetype.startsWith("video/") || file.mimetype.startsWith("audio/") ? "video" : "image";
+    const stream = cloudinary.uploader.upload_stream({
+      folder: "reminiscent/profiles",
+      resource_type: resourceType,
+      use_filename: false,
+      unique_filename: true
+    }, (error, result) => error ? reject(error) : resolve(result));
+    stream.end(file.buffer);
+  });
 }
 
-app.get("/api/health", (_req, res) => res.json({ ok: true, service: "reminiscent", version: "1.0.0" }));
-app.get("/api/auth/me", (req, res) => {
+app.get("/api/health", async (_req, res) => {
+  try { await pool.query("SELECT 1"); res.json({ ok: true, service: "reminiscent", database: "connected" }); }
+  catch { res.status(503).json({ ok: false, database: "unavailable" }); }
+});
+app.get("/api/auth/me", async (req, res) => {
   if (!req.session.csrfToken) req.session.csrfToken = crypto.randomBytes(24).toString("hex");
   if (!req.session.userId) return res.json({ authenticated: false, csrfToken: req.session.csrfToken });
-  const user = db.prepare("SELECT id,username,is_admin FROM users WHERE id=?").get(req.session.userId);
+  const { rows } = await pool.query("SELECT id,username,is_admin FROM users WHERE id=$1", [req.session.userId]);
+  const user = rows[0];
   if (!user) { req.session.destroy(() => {}); return res.json({ authenticated: false, csrfToken: req.session.csrfToken }); }
-  res.json({ authenticated: true, user: { id: user.id, username: user.username, isAdmin: !!user.is_admin }, profile: profileFor(user.id), csrfToken: req.session.csrfToken });
+  res.json({ authenticated: true, user: { id: user.id, username: user.username, isAdmin: user.is_admin }, profile: await profileFor(user.id), csrfToken: req.session.csrfToken });
 });
 app.post("/api/auth/register", authLimiter, csrf, async (req, res) => {
   const username = cleanText(req.body.username, 24);
@@ -116,21 +140,21 @@ app.post("/api/auth/register", authLimiter, csrf, async (req, res) => {
   if (password.length < 10 || password.length > 128) return res.status(400).json({ error: "Password must be between 10 and 128 characters." });
   const hash = await bcrypt.hash(password, 12);
   try {
-    const isAdmin = process.env.ADMIN_USERNAME && username.toLowerCase() === process.env.ADMIN_USERNAME.toLowerCase() ? 1 : 0;
-    const result = db.prepare("INSERT INTO users(username,password_hash,is_admin) VALUES(?,?,?)").run(username, hash, isAdmin);
-    db.prepare("INSERT INTO profiles(user_id,display_name) VALUES(?,?)").run(result.lastInsertRowid, username);
-    req.session.userId = Number(result.lastInsertRowid);
+    const result = await pool.query("INSERT INTO users(username,password_hash) VALUES($1,$2) RETURNING id", [username, hash]);
+    await pool.query("INSERT INTO profiles(user_id,display_name) VALUES($1,$2)", [result.rows[0].id, username]);
+    req.session.userId = result.rows[0].id;
     req.session.csrfToken = crypto.randomBytes(24).toString("hex");
     res.status(201).json({ ok: true, username });
   } catch (error) {
-    if (String(error.code).includes("SQLITE_CONSTRAINT")) return res.status(409).json({ error: "That username is already taken." });
+    if (error.code === "23505") return res.status(409).json({ error: "That username is already taken." });
     throw error;
   }
 });
 app.post("/api/auth/login", authLimiter, csrf, async (req, res) => {
   const username = cleanText(req.body.username, 24);
   const password = typeof req.body.password === "string" ? req.body.password : "";
-  const user = db.prepare("SELECT id,password_hash FROM users WHERE username=? COLLATE NOCASE").get(username);
+  const { rows } = await pool.query("SELECT id,password_hash FROM users WHERE LOWER(username)=LOWER($1)", [username]);
+  const user = rows[0];
   if (!user || !(await bcrypt.compare(password, user.password_hash))) return res.status(401).json({ error: "Invalid username or password." });
   req.session.regenerate(error => {
     if (error) return res.status(500).json({ error: "Could not start a session." });
@@ -144,53 +168,36 @@ app.post("/api/auth/logout", requireUser, csrf, (req, res) => req.session.destro
   res.clearCookie("reminiscent.sid", { httpOnly: true, secure: production, sameSite: "lax" });
   res.json({ ok: true });
 }));
-
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, uploadDir),
-  filename: (_req, file, cb) => cb(null, crypto.randomUUID() + path.extname(file.originalname).toLowerCase())
-});
-const upload = multer({
-  storage,
-  limits: { fileSize: 30 * 1024 * 1024, files: 1 },
-  fileFilter: (_req, file, cb) => {
-    const allowed = /^(image\/(jpeg|png|gif|webp|avif)|video\/(mp4|webm)|audio\/(mpeg|mp3|ogg|wav|mp4|aac|webm))$/i;
-    if (!allowed.test(file.mimetype)) return cb(new Error("Unsupported media type."));
-    cb(null, true);
-  }
-});
-app.post("/api/media", requireUser, csrf, upload.single("file"), (req, res) => {
+app.post("/api/media", requireUser, csrf, mediaUpload.single("file"), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: "Choose a media file first." });
-  res.status(201).json({ url: "/uploads/" + req.file.filename, mimeType: req.file.mimetype, size: req.file.size });
+  const result = await uploadToCloudinary(req.file);
+  res.status(201).json({ url: result.secure_url, publicId: result.public_id, resourceType: result.resource_type, size: req.file.size });
 });
-app.put("/api/profile/me", requireUser, csrf, (req, res) => {
-  const body = req.body || {};
+app.put("/api/profile/me", requireUser, csrf, async (req, res) => {
+  const b = req.body || {};
   const values = {
-    display_name: cleanText(body.display_name, 32),
-    status: cleanText(body.status, 90),
-    bio: cleanText(body.bio, 500),
-    discord: safeUrl(body.discord), instagram: safeUrl(body.instagram),
-    github: safeUrl(body.github), telegram: safeUrl(body.telegram),
-    avatar_url: safeUrl(body.avatar_url), banner_url: safeUrl(body.banner_url),
-    background_url: safeUrl(body.background_url), audio_url: safeUrl(body.audio_url)
+    display_name: cleanText(b.display_name, 32), status: cleanText(b.status, 90), bio: cleanText(b.bio, 500),
+    discord: safeUrl(b.discord), instagram: safeUrl(b.instagram), github: safeUrl(b.github), telegram: safeUrl(b.telegram),
+    avatar_url: safeUrl(b.avatar_url), banner_url: safeUrl(b.banner_url), background_url: safeUrl(b.background_url), audio_url: safeUrl(b.audio_url)
   };
   if (Object.values(values).some(v => v === null)) return res.status(400).json({ error: "Links must be valid HTTP or HTTPS URLs." });
-  db.prepare(`UPDATE profiles SET display_name=@display_name,status=@status,bio=@bio,discord=@discord,instagram=@instagram,github=@github,telegram=@telegram,avatar_url=@avatar_url,banner_url=@banner_url,background_url=@background_url,audio_url=@audio_url,updated_at=CURRENT_TIMESTAMP WHERE user_id=@userId`).run({ ...values, userId: req.session.userId });
-  res.json({ ok: true, profile: profileFor(req.session.userId) });
+  await pool.query(`UPDATE profiles SET display_name=$1,status=$2,bio=$3,discord=$4,instagram=$5,github=$6,telegram=$7,avatar_url=$8,banner_url=$9,background_url=$10,audio_url=$11,updated_at=NOW() WHERE user_id=$12`,
+    [values.display_name,values.status,values.bio,values.discord,values.instagram,values.github,values.telegram,values.avatar_url,values.banner_url,values.background_url,values.audio_url,req.session.userId]);
+  res.json({ ok: true, profile: await profileFor(req.session.userId) });
 });
-app.get("/api/profile/:username", (req, res) => {
+app.get("/api/profile/:username", async (req, res) => {
   const username = cleanText(req.params.username, 24);
   if (!usernamePattern.test(username)) return res.status(404).json({ error: "Profile not found." });
-  const profile = publicProfile(username);
-  if (!profile) return res.status(404).json({ error: "Profile not found." });
-  res.json(profile);
+  const { rows } = await pool.query(`SELECT u.username,p.display_name,p.status,p.bio,p.avatar_url,p.banner_url,p.background_url,p.audio_url,p.discord,p.instagram,p.github,p.telegram FROM users u JOIN profiles p ON p.user_id=u.id WHERE LOWER(u.username)=LOWER($1)`, [username]);
+  if (!rows[0]) return res.status(404).json({ error: "Profile not found." });
+  res.json(rows[0]);
 });
-app.get("/api/admin/users", requireUser, (req, res) => {
-  const admin = db.prepare("SELECT is_admin FROM users WHERE id=?").get(req.session.userId);
-  if (!admin?.is_admin) return res.status(403).json({ error: "Admin access required." });
-  const users = db.prepare("SELECT u.username,u.created_at,p.display_name FROM users u JOIN profiles p ON p.user_id=u.id ORDER BY u.created_at DESC LIMIT 200").all();
-  res.json({ users });
+app.get("/api/admin/users", requireUser, async (req, res) => {
+  const { rows: admins } = await pool.query("SELECT is_admin FROM users WHERE id=$1", [req.session.userId]);
+  if (!admins[0]?.is_admin) return res.status(403).json({ error: "Admin access required." });
+  const { rows } = await pool.query("SELECT u.username,u.created_at,p.display_name FROM users u JOIN profiles p ON p.user_id=u.id ORDER BY u.created_at DESC LIMIT 200");
+  res.json({ users: rows });
 });
-
 app.get("/:username", (req, res, next) => {
   const username = req.params.username;
   if (!usernamePattern.test(username) || reserved.has(username.toLowerCase())) return next();

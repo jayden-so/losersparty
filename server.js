@@ -19,7 +19,9 @@ const production = process.env.NODE_ENV === "production";
 const sessionSecret = process.env.SESSION_SECRET;
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required.");
 if (production && (!sessionSecret || sessionSecret.length < 32)) throw new Error("Set a random SESSION_SECRET of at least 32 characters.");
-if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) throw new Error("Cloudinary credentials are required.");
+const cloudinaryUrl = process.env.CLOUDINARY_URL;
+const hasSplitCloudinaryCredentials = process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET;
+if (!cloudinaryUrl && !hasSplitCloudinaryCredentials) throw new Error("Set CLOUDINARY_URL or all three split Cloudinary credentials.");
 
 const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,
@@ -28,12 +30,16 @@ const pool = new pg.Pool({
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 10000
 });
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-  secure: true
-});
+if (cloudinaryUrl) {
+  cloudinary.config({ cloudinary_url: cloudinaryUrl, secure: true });
+} else {
+  cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET,
+    secure: true
+  });
+}
 
 await pool.query(`
   CREATE TABLE IF NOT EXISTS users (

@@ -80,6 +80,7 @@ function cleanText(value, max) { return typeof value === "string" ? value.trim()
 function safeUrl(value) {
   const s = cleanText(value, 500);
   if (!s) return "";
+  if (/^\\/uploads\\/[a-zA-Z0-9-]+\\.(jpg|jpeg|png|gif|webp|avif|mp4|webm|mp3|ogg|wav|aac)$/i.test(s)) return s;
   try { const u = new URL(s); return ["https:","http:"].includes(u.protocol) ? u.toString() : null; }
   catch { return null; }
 }

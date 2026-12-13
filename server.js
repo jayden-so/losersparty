@@ -190,6 +190,14 @@ app.post("/api/media", requireUser, csrf, mediaUpload.single("file"), async (req
 });
 app.put("/api/profile/me", requireUser, csrf, async (req, res) => {
   const b = req.body || {};
+  const username = cleanText(b.username, 24);
+  if (!usernamePattern.test(username) || reserved.has(username.toLowerCase())) return res.status(400).json({ error: "Username must be 3–24 characters and cannot use a reserved name." });
+  try {
+    await pool.query("UPDATE users SET username=$1 WHERE id=$2", [username, req.session.userId]);
+  } catch (error) {
+    if (error.code === "23505") return res.status(409).json({ error: "That username is already taken." });
+    throw error;
+  }
   const values = {
     display_name: cleanText(b.display_name, 32), status: cleanText(b.status, 90), bio: cleanText(b.bio, 500),
     discord: safeUrl(b.discord), instagram: safeUrl(b.instagram), github: safeUrl(b.github), telegram: safeUrl(b.telegram),
@@ -198,7 +206,7 @@ app.put("/api/profile/me", requireUser, csrf, async (req, res) => {
   if (Object.values(values).some(v => v === null)) return res.status(400).json({ error: "Links must be valid HTTP or HTTPS URLs." });
   await pool.query(`UPDATE profiles SET display_name=$1,status=$2,bio=$3,discord=$4,instagram=$5,github=$6,telegram=$7,avatar_url=$8,banner_url=$9,background_url=$10,audio_url=$11,updated_at=NOW() WHERE user_id=$12`,
     [values.display_name,values.status,values.bio,values.discord,values.instagram,values.github,values.telegram,values.avatar_url,values.banner_url,values.background_url,values.audio_url,req.session.userId]);
-  res.json({ ok: true, profile: await profileFor(req.session.userId) });
+  res.json({ ok: true, username, profile: await profileFor(req.session.userId) });
 });
 app.get("/api/profile/:username", async (req, res) => {
   const username = cleanText(req.params.username, 24);

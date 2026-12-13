@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080808">
+<title>Profile studio — Reminiscent</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#080808;--panel:#111;--line:#292929;--muted:#898989;--text:#f4f1f1;--red:#a51d2d;--red2:#e34b5c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:"DM Sans",sans-serif;min-height:100vh}a{color:inherit;text-decoration:none}
+.shell{width:min(1180px,calc(100% - 36px));margin:auto}header{height:72px;border-bottom:1px solid #222;display:flex;align-items:center;justify-content:space-between}.brand{font:800 20px Manrope;letter-spacing:-.8px}.brand b{color:var(--red2)}.muted{color:var(--muted);font-size:12px}
+.layout{display:grid;grid-template-columns: minmax(0,1fr) minmax(300px,.82fr);gap:22px;padding:30px 0 60px}.heading h1{font:800 27px Manrope;margin:0 0 6px}.heading p{color:#888;font-size:13px;margin:0 0 22px}
+.panel{background:#101010;border:1px solid #272727;border-radius:13px;padding:20px;margin-bottom:14px}.panel h2{font:700 14px Manrope;margin:0 0 16px;display:flex;align-items:center;gap:9px}.ico{width:29px;height:29px;border-radius:8px;background:#211014;border:1px solid #4a2029;color:#e35b6a;display:grid;place-items:center}.ico svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+label{display:block;color:#aaa;font-size:11px;margin:0 0 7px}.field{margin-bottom:14px}input,textarea{width:100%;border:1px solid #303030;border-radius:8px;background:#090909;color:#eee;padding:11px 12px;font:13px "DM Sans";outline:none}input:focus,textarea:focus{border-color:#9d3542}textarea{min-height:82px;resize:vertical}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.upload{border:1px dashed #494949;border-radius:9px;padding:13px;background:#0b0b0b}.upload input{padding:0;border:0;background:none;font-size:11px}.hint{color:#777;font-size:10px;line-height:1.6;margin-top:7px}.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.theme{border:1px solid #333;border-radius:9px;overflow:hidden;background:#080808;cursor:pointer;text-align:left;padding:0;color:#ddd}.theme.active{border-color:#bd3949;box-shadow:0 0 0 1px #bd394955}.theme img{display:block;width:100%;height:62px;object-fit:cover;opacity:.85}.theme span{display:block;padding:8px;font-size:10px}.button{border:1px solid #373737;border-radius:8px;background:#151515;color:#eee;padding:11px 14px;font:600 12px "DM Sans";cursor:pointer;display:inline-flex;align-items:center;gap:8px}.button.primary{background:#a51d2d;border-color:#a51d2d}.button:hover{filter:brightness(1.15)}.actions{display:flex;gap:9px;flex-wrap:wrap}
+.previewwrap{position:sticky;top:20px;align-self:start}.previewlabel{font-size:11px;color:#999;letter-spacing:1.5px;text-transform:uppercase;margin:4px 0 12px}.profile{border:1px solid #303030;border-radius:14px;overflow:hidden;background:#101010;box-shadow:0 30px 90px #0008}.banner{height:160px;background:linear-gradient(120deg,#260b10,#721c2a 55%,#160a0c) center/cover}.profilebody{padding:0 22px 22px}.avatar{width:82px;height:82px;margin-top:-42px;border:5px solid #101010;border-radius:50%;object-fit:cover;background:#261116}.pname{font:800 21px Manrope;margin-top:12px}.handle{font-size:11px;color:#888}.bio{font-size:13px;line-height:1.7;color:#bbb;margin:15px 0}.socials{display:flex;gap:7px;flex-wrap:wrap}.socials a{font-size:10px;color:#ddd;border:1px solid #333;border-radius:7px;padding:7px 9px}.previewgif{margin-top:16px;border-radius:9px;overflow:hidden;display:none}.previewgif img{width:100%;max-height:170px;object-fit:cover;display:block}.foot{border-top:1px solid #292929;margin-top:20px;padding-top:13px;color:#777;font-size:9px;display:flex;justify-content:space-between}.status{font-size:11px;color:#c77b84;margin-top:10px;min-height:15px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.previewwrap{position:static;grid-row:1}.preview{max-width:540px;margin:auto}.heading{margin-top:8px}}@media(max-width:520px){.shell{width:calc(100% - 24px)}.two{grid-template-columns:1fr}.panel{padding:15px}.banner{height:125px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header><a class="brand" href="index.html">reminiscent<b>.</b></a><a class="button" href="index.html">← Back home</a></header>
+<div class="layout">
+<section>
+<div class="heading"><h1>Profile studio</h1><p>Shape your page. Changes preview instantly in the panel.</p></div>
+<div class="panel">
+<h2><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4 3.3-6 8-6s7.3 2 8 6"/></svg></span> Your identity</h2>
+<div class="two"><div class="field"><label for="username">USERNAME</label><input id="username" maxlength="24" value="seria" placeholder="yourname"></div><div class="field"><label for="display">DISPLAY NAME</label><input id="display" maxlength="32" value="seria" placeholder="Display name"></div></div>
+<div class="field"><label for="bio">BIO</label><textarea id="bio" maxlength="180">just another soul on the internet.</textarea></div>
+<div class="two"><div class="field"><label>PROFILE PICTURE</label><div class="upload"><input id="avatarFile" type="file" accept="image/*"></div><div class="hint">JPG, PNG, WEBP or GIF</div></div><div class="field"><label>BANNER IMAGE</label><div class="upload"><input id="bannerFile" type="file" accept="image/*"></div><div class="hint">Static or animated image</div></div></div>
+</div>
+<div class="panel">
+<h2><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="m4 15 5-5 4 4 3-3 4 4"/></svg></span> Atmosphere & media</h2>
+<div class="field"><label>CHOOSE A STARTING LOOK</label><div class="themes">
+<button class="theme active" data-theme="blood"><img src="bg.jpeg" alt="Dark red atmosphere"><span>Blood moon</span></button>
+<button class="theme" data-theme="night"><img src="bg.jpg" alt="Dark night image"><span>After dark</span></button>
+<button class="theme" data-theme="soft"><img src="seria.jpg" alt="Portrait detail"><span>Monochrome</span></button>
+</div></div>
+<div class="field"><label for="gifFile">PROFILE GIF / ANIMATED IMAGE</label><div class="upload"><input id="gifFile" type="file" accept="image/gif,image/webp,image/png,image/jpeg"></div><div class="hint">GIF and animated WebP files are supported in the preview. Animation is preserved when the original file is used.</div></div>
+<div class="field"><label for="music">BACKGROUND MUSIC URL (OPTIONAL)</label><input id="music" type="url" placeholder="https://example.com/song.mp3"><div class="hint">Music playback will be connected when the platform backend is added.</div></div>
+</div>
+<div class="panel">
+<h2><span class="ico"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2a5 5 0 0 0 7.1 7.1l1.1-1.1"/></svg></span> Social links</h2>
+<div class="two"><div class="field"><label for="discord">DISCORD</label><input id="discord" placeholder="https://discord.com/users/..."></div><div class="field"><label for="instagram">INSTAGRAM</label><input id="instagram" placeholder="https://instagram.com/..."></div><div class="field"><label for="github">GITHUB</label><input id="github" placeholder="https://github.com/..."></div><div class="field"><label for="telegram">TELEGRAM</label><input id="telegram" placeholder="https://t.me/..."></div></div>
+<div class="actions"><button class="button primary" id="save">Save local preview</button><button class="button" id="reset">Reset preview</button></div><div class="status" id="status" role="status">Preview only — account saving will be enabled with the backend.</div>
+</div>
+</section>
+<aside class="previewwrap"><div class="previewlabel">Live profile preview</div><div class="preview">
+<article class="profile"><div class="banner" id="pBanner"></div><div class="profilebody"><img class="avatar" id="pAvatar" src="seria.jpg" alt="Profile picture"><div class="pname" id="pName">seria</div><div class="handle" id="pHandle">@seria</div><p class="bio" id="pBio">just another soul on the internet.</p><div class="socials" id="pSocials"></div><div class="previewgif" id="pGif"><img id="pGifImg" alt="Animated profile media"></div><div class="foot"><span>reminiscent.</span><span>YOUR SPACE ONLINE</span></div></div></article>
+<div class="hint" style="margin-top:12px">Your uploaded images are previewed locally on this device. They are not uploaded to a server yet.</div>
+</div></aside>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const fields=["username","display","bio","discord","instagram","github","telegram","music"];
+function update(){const u=$("username").value.trim().replace(/[^a-zA-Z0-9_.-]/g,"")||"member";$("pName").textContent=$("display").value.trim()||u;$("pHandle").textContent="@"+u;$("pBio").textContent=$("bio").value;const box=$("pSocials");box.replaceChildren();for(const key of ["discord","instagram","github","telegram"]){const val=$(key).value.trim();if(!val)continue;try{const url=new URL(val);if(!["https:","http:"].includes(url.protocol))continue;const a=document.createElement("a");a.href=url.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent=key[0].toUpperCase()+key.slice(1);box.append(a)}catch{}}}
+fields.forEach(id=>$(id).addEventListener("input",update));
+function imagePreview(input,target,callback){$(input).addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!f.type.startsWith("image/"))return;$("status").textContent="Image loaded for this local preview.";const url=URL.createObjectURL(f);callback(url)})}
+imagePreview("avatarFile","pAvatar",url=>{$("pAvatar").src=url});
+imagePreview("bannerFile","pBanner",url=>{$("pBanner").style.backgroundImage="url('"+url+"')"});
+imagePreview("gifFile","pGif",url=>{$("pGifImg").src=url;$("pGif").style.display="block"});
+document.querySelectorAll(".theme").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".theme").forEach(x=>x.classList.remove("active"));btn.classList.add("active");const t=btn.dataset.theme;$("pBanner").style.backgroundImage=t==="night"?'url("bg.jpg")':t==="soft"?'url("seria.jpg")':'url("bg.jpeg")'}));
+$("save").addEventListener("click",()=>{$("status").textContent="Preview settings saved in this browser session only. Real account saving is not connected yet.";update()});
+$("reset").addEventListener("click",()=>{fields.forEach(id=>$(id).value=id==="username"||id==="display"?"seria":id==="bio"?"just another soul on the internet.":"");$("pAvatar").src="seria.jpg";$("pBanner").style.backgroundImage="";$("pGif").style.display="none";$("pGifImg").removeAttribute("src");update();$("status").textContent="Preview reset."});
+update();
+</script>
+</body></html>
